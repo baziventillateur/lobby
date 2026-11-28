@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lobby · Organise vos sorties entre amis</title>
 <meta name="description" content="Lobby : propose des dates, invite tes amis, et verrouille la sortie dès que le quorum de oui est atteint.">
 <meta name="theme-color" content="#16141f">
@@ -10,8 +10,19 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lobby">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{if(typeof S!=="undefined"&&S.me&&S.d)render()}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null})</script>
+<script>
+(function(){var no=function(e){e.preventDefault()},o={passive:false},last=0;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,o)});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},o);
+document.addEventListener('touchend',function(e){var n=Date.now(),t=e.target;if(n-last<350&&e.touches.length===0&&!(t.closest&&t.closest('[data-a],button,a,input,select,textarea,label')))e.preventDefault();last=n},o);
+document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},o);
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='+'||e.key==='-'||e.key==='='||e.key==='0'))e.preventDefault()});
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#16141f;--surf:#211e2d;--surf2:#2a2639;--line:#3a3550;--txt:#f3eee3;--mut:#a49db8;--gold:#e8b75c;--coral:#e0765c;--sage:#8fbf8f;--sky:#8ab4d8;--ink:#1a1020;--r:16px}
@@ -140,6 +151,8 @@ textarea.in{height:76px;padding:9px 11px;resize:vertical}
 .onb h2{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;text-align:center}
 .onb p{font-size:13px;color:var(--mut);line-height:1.55;margin:0 0 10px;text-align:center}
 .onb ol,.onb ul{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.7;color:var(--txt)}
+.in::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.onb .or{display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--mut);font-size:11px;font-weight:800}.onb .or:before,.onb .or:after{content:"";flex:1;height:1px;background:var(--line)}
 .onb .dots{display:flex;justify-content:center;gap:6px;margin:12px 0}
 .onb .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:all .25s}
 .onb .dots i.on{width:22px;background:var(--gold)}
@@ -185,6 +198,70 @@ textarea.in{height:76px;padding:9px 11px;resize:vertical}
 .egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .eb{aspect-ratio:1;border-radius:11px;border:1px solid var(--line);background:#2a2639;font-size:20px;cursor:pointer;transition:transform .1s}
 .eb:hover{transform:scale(1.1)}.eb.on{border-color:var(--gold);background:#3a2f18}
+
+/* messagerie */
+.hdr{position:sticky}
+.bn{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--coral);color:var(--ink);font-size:10px;font-weight:900;font-style:normal;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg);animation:bpop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bpop{from{transform:scale(0)}}
+.bellp{position:absolute;right:12px;top:58px;width:340px;max-width:calc(100vw - 24px);z-index:30;margin:0;animation:pop .25s cubic-bezier(.2,1.3,.4,1)}
+.crow{display:flex;gap:9px;align-items:flex-start;padding:5px 0}
+.crow.click2{cursor:pointer;border-radius:10px;padding:6px 4px}.crow.click2:hover{background:rgba(255,255,255,.05)}
+.crow .ct{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.crow .ct b{font-size:12px}.crow .ct span{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .crow .ct span{display:inline;white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.crow time{font-size:10.5px;color:var(--mut);white-space:nowrap;margin-top:2px}
+.mav{margin:0;width:30px;height:30px;flex:0 0 30px;font-size:10.5px}
+.cl{margin-top:8px}
+.chatgrid{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:start}
+.threads{display:flex;flex-direction:column;gap:6px;position:sticky;top:66px}
+.thr{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#262236,#1e1b2b);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:8px 10px;cursor:pointer;text-align:left;font-size:12.5px;transition:transform .12s,border-color .12s}
+.thr:hover{transform:translateX(2px)}.thr.on{border-color:var(--gold);background:linear-gradient(180deg,#322b1a,#251f13)}
+.thr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thr i{background:var(--coral);color:var(--ink);font-style:normal;font-weight:900;font-size:10px;border-radius:9px;padding:1px 6px}
+.msgs{padding:6px 12px}
+.msg2{display:flex;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05);animation:up .3s both}
+.msg2:first-child{border-top:0}
+.msg2.nw{background:linear-gradient(90deg,rgba(224,118,92,.12),transparent);margin:0 -12px;padding-left:12px;padding-right:12px}
+.msg2.pin .mt{border-left:2px solid var(--gold);padding-left:8px}
+.mb{flex:1;min-width:0}
+.mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mh b{font-size:13px}.mh time{font-size:10.5px;color:var(--mut)}
+.mt{font-size:13.5px;line-height:1.5;margin-top:2px;word-break:break-word}
+.mt a{color:var(--sky)}
+.mimg{display:block;max-width:100%;max-height:300px;border-radius:12px;margin-top:6px;border:1px solid var(--line)}
+.quote{font-size:11.5px;color:var(--mut);border-left:3px solid var(--line);padding:2px 8px;margin:4px 0;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote b{color:var(--txt)}
+.ma{display:flex;gap:12px;margin-top:4px;opacity:.55;transition:opacity .15s}.msg2:hover .ma{opacity:1}
+.ma button{background:none;border:0;color:var(--mut);font-size:11px;font-weight:800;cursor:pointer;padding:0}.ma button:hover{color:var(--txt)}.ma .dn:hover{color:var(--coral)}
+.pinbox{border-color:rgba(232,183,92,.5);background:linear-gradient(180deg,#2d2619,#221d15)}
+.composer{position:sticky;bottom:8px;z-index:5;margin-top:10px;padding:10px}
+.crow2{display:flex;gap:8px;align-items:flex-end}
+.crow2 .in{margin:0;height:auto;min-height:38px;max-height:120px;padding:9px 11px;resize:none;flex:1;line-height:1.35}
+.rbanner{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.05);border-radius:9px;padding:6px 9px;margin-bottom:8px}
+.rbanner button,.pimg button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px}
+.pimg{position:relative;display:inline-block;margin-bottom:8px}.pimg img{height:70px;border-radius:10px;border:1px solid var(--line)}
+.pimg button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--coral);color:var(--ink);font-size:11px;font-weight:900}
+@media(max-width:900px){
+ .chatgrid{grid-template-columns:1fr}
+ .threads{flex-direction:row;overflow-x:auto;position:static;padding-bottom:4px}
+ .thr{flex:0 0 auto}.thr b{max-width:110px}
+}
+
+html,body,*{touch-action:pan-x pan-y}
+input,textarea,select{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:env(safe-area-inset-bottom);overscroll-behavior-y:none}
+.hdr .in2{padding-top:env(safe-area-inset-top);height:calc(54px + env(safe-area-inset-top))}
+.bellp{top:calc(58px + env(safe-area-inset-top))}
+button{-webkit-user-select:none;user-select:none}
+.foot{max-width:1120px;margin:0 auto;padding:6px 16px calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--mut)}
+.foot b{color:var(--txt)}
+.foot .vb{margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.foot .vl{max-width:520px;margin:10px auto 0;text-align:left;display:grid;gap:6px}
+.foot .vl div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.4}
+.foot .vl b{color:var(--gold)}.foot .vl small{display:block;color:var(--mut);font-size:10px}
+.majb{position:fixed;z-index:120;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--gold);color:var(--ink);font-size:12.5px;font-weight:900;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:tin .3s;white-space:nowrap}
+.majb button{border:0;border-radius:10px;background:var(--ink);color:var(--gold);font-weight:900;font-size:12px;padding:7px 12px;cursor:pointer}
+@media(max-width:520px){.in{font-size:16px}.crow2 .in{font-size:16px}}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -273,7 +350,7 @@ const DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-const S={look:null,lookE:null,hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
+const S={chat:null,replyTo:null,pendImg:null,draft:'',bell:false,look:null,lookE:null,hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
 
 // ---------- utilitaires ----------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2000)}
@@ -295,11 +372,11 @@ const err=e=>{console.error(e);toast(e&&e.message?e.message:'Erreur')};
 // ---------- données ----------
 async function load(){
   const q=t=>L.from(t).select('*');
-  const [p,m,pr,a,s,sv,av,ai,lg]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150)]);
+  const [p,m,pr,a,s,sv,av,ai,lg,mg,rd]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150),q('messages').order('created_at',{ascending:false}).limit(300),q('message_reads')]);
   const bad=[p,m,pr,a,s,sv,av,ai].find(r=>r.error);
   if(bad) throw bad.error;
   const names={};(pr.data||[]).forEach(x=>names[x.user_id]=x.display_name||'Ami');
-  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
+  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],msgs:(mg&&mg.data)||[],reads:Object.fromEntries(((rd&&rd.data)||[]).map(r=>[r.thread_id,r.read_at])),hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
 }
 async function refresh(){try{await load();render()}catch(e){err(e)}}
 
@@ -307,6 +384,7 @@ async function refresh(){try{await load();render()}catch(e){err(e)}}
 async function init(){
   const u=new URLSearchParams(location.search).get('j')||(location.hash.match(/j=([A-Za-z0-9]+)/)||[])[1];
   if(u) sessionStorage.setItem('lobby_join',u.toUpperCase());
+  const tp=new URLSearchParams(location.search).get('t');if(tp){sessionStorage.setItem('lobby_open',tp);history.replaceState(null,'',location.pathname)}
   const {data}=await sb.auth.getSession();
   if(!data.session){render();return}
   S.me=data.session.user;await afterLogin();
@@ -316,6 +394,7 @@ async function afterLogin(){
     await load();
     const code=sessionStorage.getItem('lobby_join');
     if(code&&S.d.hasProfile){sessionStorage.removeItem('lobby_join');await joinCode(code,true)}
+    const op=sessionStorage.getItem('lobby_open');if(op&&S.d.hasProfile){sessionStorage.removeItem('lobby_open');const [pp,aa]=op.split(':');if(S.d.projects.some(x=>x.id===pp)){S.chat={pid:pp,aid:aa||null};S.pid=pp;if(aa)S.aid=aa;S.view='chat';S.scrollEnd=true}}
   }catch(e){err(e)}
   render();
 }
@@ -333,15 +412,19 @@ function render(){
     a.innerHTML=viewLogin();return}
   if(!S.d){a.innerHTML='<div class="auth"><div class="sub">Chargement…</div></div>';return}
   if(!S.d.hasProfile){a.innerHTML=viewName();return}
+  if(S.view==='chat'&&S.chat){const t=thrId(S.chat.pid,S.chat.aid);if(unreadOf(S.chat.pid,S.chat.aid)>0){S.d.reads[t]=new Date().toISOString();L.rpc('mark_read',{p_thread:t})}}
+  const mbEl=$('mb');if(mbEl){S.draft=mbEl.value;S._mbf=document.activeElement===mbEl;S._mbs=[mbEl.selectionStart,mbEl.selectionEnd]}
   if(!S.onbChk){S.onbChk=1;if(!Onb.done())S.onb={i:0}}
   if(Push.st===null&&!Push.chk){Push.chk=1;Push.check()}
-  const key=S.view+(S.pid||'')+(S.aid||'')+(S.onb?'o':'');
-  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+confirmHTML()+(S.look?lookHTML():'');
+  const key=S.view+(S.pid||'')+(S.aid||'')+(S.chat?(S.chat.aid||S.chat.pid):'')+(S.onb?'o':'');
+  a.innerHTML=hdr()+'<div class="main">'+(S.view==='chat'?viewChat():S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+footHTML()+confirmHTML()+(S.look?lookHTML():'');
   startRealtime();
   if(key!==S._k){S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
+  const nb=$('mb');if(nb){nb.value=S.draft||'';nb.style.height='auto';nb.style.height=Math.min(120,nb.scrollHeight)+'px';if(S._mbf){nb.focus();try{nb.setSelectionRange(...(S._mbs||[nb.value.length,nb.value.length]))}catch(e){}}}
+  if(S.scrollEnd&&S.view==='chat'){S.scrollEnd=false;setTimeout(()=>scrollTo(0,document.body.scrollHeight),30)}
 }
-const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"7\" fill=\"#e8b75c\"/><path d=\"M8 6v9h8\" fill=\"none\" stroke=\"#1a1020\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>LOBBY</div>\n<div class=\"navr\"><a href=\"#how\">Comment ça marche</a><a href=\"#feat\">Fonctions</a><a href=\"#faq\">FAQ</a><button class=\"cta sm\" data-a=\"goLogin\">Se connecter</button></div></div></nav>\n<header class=\"hero\"><div class=\"wrap\"><div>\n<span class=\"pill\">● Sorties entre amis, sans prise de tête</span>\n<h2>Fini les 80 messages pour <em>choisir une date</em>.</h2>\n<p>Lobby réunit ton groupe, propose des créneaux sur un calendrier et verrouille la sortie dès que assez d’amis ont dit oui. Simple, rapide, sans mot de passe.</p>\n<div class=\"btns\"><button class=\"cta\" data-a=\"goLogin\">Commencer · c’est gratuit</button><a href=\"#how\" style=\"text-decoration:none\"><button class=\"cta alt\" type=\"button\">Voir comment ça marche</button></a></div>\n<div class=\"tr\"><span>Connexion par code e-mail</span><span>Lien d’invitation</span><span>Mobile et ordinateur</span></div>\n</div><div><svg viewBox=\"0 0 440 400\" role=\"img\" aria-label=\"Aperçu de l'application Lobby sur téléphone\">\n<defs><linearGradient id=\"ph\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2639\"/><stop offset=\"1\" stop-color=\"#1b1827\"/></linearGradient>\n<linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0c670\"/><stop offset=\"1\" stop-color=\"#d9a44a\"/></linearGradient></defs>\n<ellipse cx=\"220\" cy=\"378\" rx=\"150\" ry=\"14\" fill=\"#000\" opacity=\".35\"/>\n<g transform=\"rotate(-4 220 200)\">\n<rect x=\"118\" y=\"16\" width=\"204\" height=\"352\" rx=\"30\" fill=\"url(#ph)\" stroke=\"#4a4466\" stroke-width=\"3\"/>\n<rect x=\"190\" y=\"24\" width=\"60\" height=\"8\" rx=\"4\" fill=\"#16141f\"/>\n<text x=\"136\" y=\"62\" font-size=\"9\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#e8b75c\">LOBBY</text>\n<text x=\"136\" y=\"82\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Week-end à Lyon</text>\n<rect x=\"136\" y=\"94\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e8b75c\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"113\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto le samedi</text>\n<rect x=\"146\" y=\"123\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"123\" width=\"118\" height=\"7\" rx=\"3.5\" fill=\"#8fbf8f\"/>\n<text x=\"146\" y=\"146\" font-size=\"9\" fill=\"#a49db8\">4 oui sur 5 · prêt ✓</text>\n<rect x=\"136\" y=\"164\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"183\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text>\n<rect x=\"146\" y=\"193\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"193\" width=\"62\" height=\"7\" rx=\"3.5\" fill=\"#e0765c\"/>\n<text x=\"146\" y=\"216\" font-size=\"9\" fill=\"#a49db8\">Il reste 2 oui</text>\n<g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\">\n<text x=\"150\" y=\"250\">Lu</text><text x=\"173\" y=\"250\">Ma</text><text x=\"196\" y=\"250\">Me</text><text x=\"219\" y=\"250\">Je</text><text x=\"242\" y=\"250\">Ve</text><text x=\"265\" y=\"250\">Sa</text><text x=\"288\" y=\"250\">Di</text></g>\n<g>\n<rect x=\"138\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"161\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"184\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"207\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"230\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"253\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"url(#gd)\"/>\n<rect x=\"276\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<text x=\"265\" y=\"273\" font-size=\"10\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1a1020\">🔒</text>\n</g>\n<rect x=\"136\" y=\"294\" width=\"168\" height=\"26\" rx=\"10\" fill=\"url(#gd)\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">Je suis là ✓</text>\n<g transform=\"translate(150 344)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g><g><circle cx=\"54\" cy=\"0\" r=\"13\" fill=\"#c59ad6\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"54\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">JO</text></g></g>\n</g>\n<g class=\"fl\"><g transform=\"translate(330 70) rotate(6)\"><rect width=\"104\" height=\"46\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#1a1020\">DATE VALIDÉE</text><text x=\"12\" y=\"35\" font-size=\"13\" font-weight=\"900\" fill=\"#1a1020\">Sam. 14 · 20h</text></g></g>\n<g class=\"fl2\"><g transform=\"translate(10 150) rotate(-6)\"><rect width=\"112\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"23\" r=\"13\" fill=\"#8fbf8f\"/><text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">✓</text><text x=\"42\" y=\"20\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Léa dit oui</text><text x=\"42\" y=\"34\" font-size=\"9\" fill=\"#a49db8\">il y a 2 min</text></g></g>\n<g class=\"fl3\"><g transform=\"translate(318 270) rotate(5)\"><rect width=\"110\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">QUORUM</text><text x=\"12\" y=\"36\" font-size=\"14\" font-weight=\"900\" fill=\"#f3eee3\">3 / 5 oui</text></g></g>\n</svg></div></div></header>\n<section class=\"sect\" id=\"how\"><div class=\"wrap\"><div class=\"k\">EN 3 ÉTAPES</div><h3>Une sortie organisée en moins d’une minute</h3><p class=\"lead\">Pas de tableau à remplir, pas de sondage à relancer. Tout le monde voit où on en est.</p>\n<div class=\"steps\"><div class=\"lstep\"><span class=\"n\">01</span><svg viewBox=\"0 0 240 96\"><rect x=\"20\" y=\"14\" width=\"200\" height=\"68\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"36\" y=\"40\" font-size=\"12\" font-weight=\"900\" fill=\"#f3eee3\">Dîner de Noël</text><text x=\"36\" y=\"58\" font-size=\"10\" fill=\"#a49db8\">Code : K7M2QX</text><g transform=\"translate(150 58)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">EM</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">+</text></g></g><rect x=\"176\" y=\"22\" width=\"36\" height=\"16\" rx=\"8\" fill=\"#e8b75c\"/><text x=\"194\" y=\"33\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#1a1020\">LIEN</text></svg><b>Crée un projet</b><p>Un projet = un groupe : potes, couple, collègues. Partage le lien ou le code à 6 caractères.</p></div><div class=\"lstep\"><span class=\"n\">02</span><svg viewBox=\"0 0 240 96\"><g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\"><text x=\"40\" y=\"16\">Lu</text><text x=\"75\" y=\"16\">Ma</text><text x=\"110\" y=\"16\">Me</text><text x=\"145\" y=\"16\">Je</text><text x=\"180\" y=\"16\">Ve</text><text x=\"215\" y=\"16\">Sa</text></g><g><rect x=\"24\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"59\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/><rect x=\"94\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"129\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#e8b75c\"/><rect x=\"164\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"199\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/></g><text x=\"75\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">4</text><text x=\"215\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><rect x=\"24\" y=\"62\" width=\"206\" height=\"24\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"127\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#f3eee3\">+ Proposer un créneau</text></svg><b>Propose des dates</b><p>Ajoute des activités et des créneaux sur un calendrier du lundi au dimanche. Chacun répond oui ou non.</p></div><div class=\"lstep\"><span class=\"n\">03</span><svg viewBox=\"0 0 240 96\"><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#2a2639\" stroke-width=\"12\"/><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#8fbf8f\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-dasharray=\"214\" stroke-dashoffset=\"64\" transform=\"rotate(-90 64 48)\"/><text x=\"64\" y=\"54\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#f3eee3\">4/5</text><rect x=\"122\" y=\"22\" width=\"98\" height=\"52\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"171\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"171\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">Sam. · 20h 🔒</text></svg><b>Le quorum décide</b><p>Quand assez de « oui » sont réunis, la date et l’activité se verrouillent. Sortie prête !</p></div></div></div></section>\n<section class=\"sect\" id=\"feat\"><div class=\"wrap\"><div class=\"k\">POUR QUE ÇA RESTE SIMPLE</div><h3>Tout ce qu’il faut, rien de plus</h3><p class=\"lead\">Pensé pour s’utiliser d’une main, dans le métro, entre deux messages.</p><div class=\"feat\"><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"6\" y=\"10\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"27\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto</text><rect x=\"6\" y=\"42\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"59\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text><rect x=\"6\" y=\"74\" width=\"100\" height=\"14\" rx=\"7\" fill=\"none\" stroke=\"#e8b75c\" stroke-dasharray=\"4 3\" stroke-width=\"2\"/><text x=\"56\" y=\"84\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#e8b75c\">+ idée</text></svg><div><b>Activités en 5 secondes</b><p>Un titre suffit. Détails, lien et photos sont facultatifs.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><g transform=\"translate(14 22)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g></g><rect x=\"8\" y=\"46\" width=\"96\" height=\"9\" rx=\"4.5\" fill=\"#16141f\"/><rect x=\"8\" y=\"46\" width=\"58\" height=\"9\" rx=\"4.5\" fill=\"#e0765c\"/><text x=\"8\" y=\"76\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Il reste 2 oui</text></svg><div><b>Compteurs lisibles</b><p>« Il reste 2 oui » : tu vois l’avancement d’un coup d’œil, avec des bulles à 2 lettres.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"10\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"33\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#8fbf8f\">LIBRE</text><text x=\"33\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✓</text><rect x=\"62\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"85\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">PAS LÀ</text><text x=\"85\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✕</text></svg><div><b>Mode rapide</b><p>Une seule personne à inviter ? Propose des dates, elle répond. Pas de groupe à créer.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"22\" y=\"8\" width=\"68\" height=\"76\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><rect x=\"38\" y=\"30\" width=\"36\" height=\"28\" rx=\"6\" fill=\"#e8b75c\"/><path d=\"M44 30v-8a12 12 0 0124 0v8\" fill=\"none\" stroke=\"#e8b75c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"44\" r=\"4\" fill=\"#1a1020\"/></svg><div><b>Liens qui expirent</b><p>Chaque invitation a une date de fin précise (7 jours par défaut), renouvelable par l’admin.</p></div></div></div></div></section>\n<div class=\"band\"><div class=\"wrap\"><div><div class=\"k\" style=\"font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)\">DEUX VALIDATIONS</div><h3 style=\"font-size:clamp(22px,3.4vw,30px);margin:6px 0 0;letter-spacing:-.02em\">La date et l’activité, validées séparément</h3>\n<ul><li>L’admin choisit combien de « oui » sont nécessaires.</li><li>Seuls les « oui » comptent : pas de calcul compliqué.</li><li>Quand les deux sont verrouillés, la sortie est prête.</li></ul></div>\n<svg viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"Schéma : date validée plus activité validée égale sortie prête\"><rect x=\"6\" y=\"20\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"44\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">DATE</text><text x=\"20\" y=\"68\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Sam. 20h 🔒</text><text x=\"20\" y=\"82\" font-size=\"9\" fill=\"#a49db8\">4 oui / 3 requis</text>\n<rect x=\"6\" y=\"110\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"134\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">ACTIVITÉ</text><text x=\"20\" y=\"158\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Resto 🔒</text><text x=\"20\" y=\"172\" font-size=\"9\" fill=\"#a49db8\">5 oui / 3 requis</text>\n<path d=\"M156 55h26q14 0 14 14v18M156 145h26q14 0 14-14v-14\" fill=\"none\" stroke=\"#3a3550\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"196\" y=\"72\" width=\"158\" height=\"56\" rx=\"16\" fill=\"#e8b75c\"/><text x=\"275\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"275\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#1a1020\">C’est parti !</text></svg>\n</div></div>\n<section class=\"sect faq\" id=\"faq\"><div class=\"wrap\"><div class=\"k\">QUESTIONS</div><h3>Bon à savoir</h3><div style=\"max-width:680px;margin-top:14px\"><details><summary>C’est gratuit ?</summary><p>Oui. Pas de mot de passe : tu te connectes avec un code envoyé par e-mail.</p></details><details><summary>Qui peut voter ?</summary><p>Seuls les invités de l’activité. Seuls les « oui » comptent pour atteindre le quorum.</p></details><details><summary>Qui décide du quorum ?</summary><p>L’administrateur du projet fixe le nombre de « oui » nécessaires pour chaque activité.</p></details><details><summary>Et si je change d’avis ?</summary><p>Tu peux modifier ta réponse à tout moment. Le verrouillage se recalcule automatiquement.</p></details></div></div></section>\n<section class=\"final\"><h3>Prêt à lancer la prochaine sortie ?</h3><p>Un e-mail, un code, et ton groupe est lancé.</p><button class=\"cta\" data-a=\"goLogin\">Se connecter</button></section>\n<footer>Lobby · Sorties entre amis · lobby.paceapp.fr</footer></div>";
-function viewLanding(){return LANDING}
+const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"7\" fill=\"#e8b75c\"/><path d=\"M8 6v9h8\" fill=\"none\" stroke=\"#1a1020\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>LOBBY</div>\n<div class=\"navr\"><a href=\"#how\">Comment ça marche</a><a href=\"#feat\">Fonctions</a><a href=\"#faq\">FAQ</a><button class=\"cta sm\" data-a=\"goLogin\">Se connecter</button></div></div></nav>\n<header class=\"hero\"><div class=\"wrap\"><div>\n<span class=\"pill\">● 100 % gratuit · sorties entre amis sans prise de tête</span>\n<h2>Fini les 80 messages pour <em>choisir une date</em>.</h2>\n<p>Lobby réunit ton groupe, propose des créneaux sur un calendrier et verrouille la sortie dès que assez d’amis ont dit oui. Simple, rapide, sans mot de passe.</p>\n<div class=\"btns\"><button class=\"cta\" data-a=\"goLogin\">Créer mon compte · 100 % gratuit</button><a href=\"#how\" style=\"text-decoration:none\"><button class=\"cta alt\" type=\"button\">Voir comment ça marche</button></a></div>\n<div class=\"tr\"><span>100 % gratuit</span><span>Sans mot de passe</span><span>Mobile et ordinateur</span></div>\n</div><div><svg viewBox=\"0 0 440 400\" role=\"img\" aria-label=\"Aperçu de l'application Lobby sur téléphone\">\n<defs><linearGradient id=\"ph\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2639\"/><stop offset=\"1\" stop-color=\"#1b1827\"/></linearGradient>\n<linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0c670\"/><stop offset=\"1\" stop-color=\"#d9a44a\"/></linearGradient></defs>\n<ellipse cx=\"220\" cy=\"378\" rx=\"150\" ry=\"14\" fill=\"#000\" opacity=\".35\"/>\n<g transform=\"rotate(-4 220 200)\">\n<rect x=\"118\" y=\"16\" width=\"204\" height=\"352\" rx=\"30\" fill=\"url(#ph)\" stroke=\"#4a4466\" stroke-width=\"3\"/>\n<rect x=\"190\" y=\"24\" width=\"60\" height=\"8\" rx=\"4\" fill=\"#16141f\"/>\n<text x=\"136\" y=\"62\" font-size=\"9\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#e8b75c\">LOBBY</text>\n<text x=\"136\" y=\"82\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Week-end à Lyon</text>\n<rect x=\"136\" y=\"94\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e8b75c\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"113\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto le samedi</text>\n<rect x=\"146\" y=\"123\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"123\" width=\"118\" height=\"7\" rx=\"3.5\" fill=\"#8fbf8f\"/>\n<text x=\"146\" y=\"146\" font-size=\"9\" fill=\"#a49db8\">4 oui sur 5 · prêt ✓</text>\n<rect x=\"136\" y=\"164\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"183\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text>\n<rect x=\"146\" y=\"193\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"193\" width=\"62\" height=\"7\" rx=\"3.5\" fill=\"#e0765c\"/>\n<text x=\"146\" y=\"216\" font-size=\"9\" fill=\"#a49db8\">Il reste 2 oui</text>\n<g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\">\n<text x=\"150\" y=\"250\">Lu</text><text x=\"173\" y=\"250\">Ma</text><text x=\"196\" y=\"250\">Me</text><text x=\"219\" y=\"250\">Je</text><text x=\"242\" y=\"250\">Ve</text><text x=\"265\" y=\"250\">Sa</text><text x=\"288\" y=\"250\">Di</text></g>\n<g>\n<rect x=\"138\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"161\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"184\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"207\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"230\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"253\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"url(#gd)\"/>\n<rect x=\"276\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<text x=\"265\" y=\"273\" font-size=\"10\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1a1020\">🔒</text>\n</g>\n<rect x=\"136\" y=\"294\" width=\"168\" height=\"26\" rx=\"10\" fill=\"url(#gd)\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">Je suis là ✓</text>\n<g transform=\"translate(150 344)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g><g><circle cx=\"54\" cy=\"0\" r=\"13\" fill=\"#c59ad6\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"54\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">JO</text></g></g>\n</g>\n<g class=\"fl\"><g transform=\"translate(330 70) rotate(6)\"><rect width=\"104\" height=\"46\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#1a1020\">DATE VALIDÉE</text><text x=\"12\" y=\"35\" font-size=\"13\" font-weight=\"900\" fill=\"#1a1020\">Sam. 14 · 20h</text></g></g>\n<g class=\"fl2\"><g transform=\"translate(10 150) rotate(-6)\"><rect width=\"112\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"23\" r=\"13\" fill=\"#8fbf8f\"/><text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">✓</text><text x=\"42\" y=\"20\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Léa dit oui</text><text x=\"42\" y=\"34\" font-size=\"9\" fill=\"#a49db8\">il y a 2 min</text></g></g>\n<g class=\"fl3\"><g transform=\"translate(318 270) rotate(5)\"><rect width=\"110\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">QUORUM</text><text x=\"12\" y=\"36\" font-size=\"14\" font-weight=\"900\" fill=\"#f3eee3\">3 / 5 oui</text></g></g>\n</svg></div></div></header>\n<section class=\"sect\" id=\"how\"><div class=\"wrap\"><div class=\"k\">EN 3 ÉTAPES</div><h3>Une sortie organisée en moins d’une minute</h3><p class=\"lead\">Pas de tableau à remplir, pas de sondage à relancer. Tout le monde voit où on en est.</p>\n<div class=\"steps\"><div class=\"lstep\"><span class=\"n\">01</span><svg viewBox=\"0 0 240 96\"><rect x=\"20\" y=\"14\" width=\"200\" height=\"68\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"36\" y=\"40\" font-size=\"12\" font-weight=\"900\" fill=\"#f3eee3\">Dîner de Noël</text><text x=\"36\" y=\"58\" font-size=\"10\" fill=\"#a49db8\">Code : K7M2QX</text><g transform=\"translate(150 58)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">EM</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">+</text></g></g><rect x=\"176\" y=\"22\" width=\"36\" height=\"16\" rx=\"8\" fill=\"#e8b75c\"/><text x=\"194\" y=\"33\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#1a1020\">LIEN</text></svg><b>Crée un projet</b><p>Un projet = un groupe : potes, couple, collègues. Partage le lien ou le code à 6 caractères.</p></div><div class=\"lstep\"><span class=\"n\">02</span><svg viewBox=\"0 0 240 96\"><g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\"><text x=\"40\" y=\"16\">Lu</text><text x=\"75\" y=\"16\">Ma</text><text x=\"110\" y=\"16\">Me</text><text x=\"145\" y=\"16\">Je</text><text x=\"180\" y=\"16\">Ve</text><text x=\"215\" y=\"16\">Sa</text></g><g><rect x=\"24\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"59\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/><rect x=\"94\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"129\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#e8b75c\"/><rect x=\"164\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"199\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/></g><text x=\"75\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">4</text><text x=\"215\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><rect x=\"24\" y=\"62\" width=\"206\" height=\"24\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"127\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#f3eee3\">+ Proposer un créneau</text></svg><b>Propose des dates</b><p>Ajoute des activités et des créneaux sur un calendrier du lundi au dimanche. Chacun répond oui ou non.</p></div><div class=\"lstep\"><span class=\"n\">03</span><svg viewBox=\"0 0 240 96\"><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#2a2639\" stroke-width=\"12\"/><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#8fbf8f\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-dasharray=\"214\" stroke-dashoffset=\"64\" transform=\"rotate(-90 64 48)\"/><text x=\"64\" y=\"54\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#f3eee3\">4/5</text><rect x=\"122\" y=\"22\" width=\"98\" height=\"52\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"171\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"171\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">Sam. · 20h 🔒</text></svg><b>Le quorum décide</b><p>Quand assez de « oui » sont réunis, la date et l’activité se verrouillent. Sortie prête !</p></div></div></div></section>\n<section class=\"sect\" id=\"feat\"><div class=\"wrap\"><div class=\"k\">POUR QUE ÇA RESTE SIMPLE</div><h3>Tout ce qu’il faut, rien de plus</h3><p class=\"lead\">Pensé pour s’utiliser d’une main, dans le métro, entre deux messages.</p><div class=\"feat\"><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"6\" y=\"10\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"27\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto</text><rect x=\"6\" y=\"42\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"59\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text><rect x=\"6\" y=\"74\" width=\"100\" height=\"14\" rx=\"7\" fill=\"none\" stroke=\"#e8b75c\" stroke-dasharray=\"4 3\" stroke-width=\"2\"/><text x=\"56\" y=\"84\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#e8b75c\">+ idée</text></svg><div><b>Activités en 5 secondes</b><p>Un titre suffit. Détails, lien et photos sont facultatifs.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><g transform=\"translate(14 22)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g></g><rect x=\"8\" y=\"46\" width=\"96\" height=\"9\" rx=\"4.5\" fill=\"#16141f\"/><rect x=\"8\" y=\"46\" width=\"58\" height=\"9\" rx=\"4.5\" fill=\"#e0765c\"/><text x=\"8\" y=\"76\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Il reste 2 oui</text></svg><div><b>Compteurs lisibles</b><p>« Il reste 2 oui » : tu vois l’avancement d’un coup d’œil, avec des bulles à 2 lettres.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"10\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"33\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#8fbf8f\">LIBRE</text><text x=\"33\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✓</text><rect x=\"62\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"85\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">PAS LÀ</text><text x=\"85\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✕</text></svg><div><b>Mode rapide</b><p>Une seule personne à inviter ? Propose des dates, elle répond. Pas de groupe à créer.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"22\" y=\"8\" width=\"68\" height=\"76\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><rect x=\"38\" y=\"30\" width=\"36\" height=\"28\" rx=\"6\" fill=\"#e8b75c\"/><path d=\"M44 30v-8a12 12 0 0124 0v8\" fill=\"none\" stroke=\"#e8b75c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"44\" r=\"4\" fill=\"#1a1020\"/></svg><div><b>Liens qui expirent</b><p>Chaque invitation a une date de fin précise (7 jours par défaut), renouvelable par l’admin.</p></div></div></div></div></section>\n<div class=\"band\"><div class=\"wrap\"><div><div class=\"k\" style=\"font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)\">DEUX VALIDATIONS</div><h3 style=\"font-size:clamp(22px,3.4vw,30px);margin:6px 0 0;letter-spacing:-.02em\">La date et l’activité, validées séparément</h3>\n<ul><li>L’admin choisit combien de « oui » sont nécessaires.</li><li>Seuls les « oui » comptent : pas de calcul compliqué.</li><li>Quand les deux sont verrouillés, la sortie est prête.</li></ul></div>\n<svg viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"Schéma : date validée plus activité validée égale sortie prête\"><rect x=\"6\" y=\"20\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"44\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">DATE</text><text x=\"20\" y=\"68\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Sam. 20h 🔒</text><text x=\"20\" y=\"82\" font-size=\"9\" fill=\"#a49db8\">4 oui / 3 requis</text>\n<rect x=\"6\" y=\"110\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"134\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">ACTIVITÉ</text><text x=\"20\" y=\"158\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Resto 🔒</text><text x=\"20\" y=\"172\" font-size=\"9\" fill=\"#a49db8\">5 oui / 3 requis</text>\n<path d=\"M156 55h26q14 0 14 14v18M156 145h26q14 0 14-14v-14\" fill=\"none\" stroke=\"#3a3550\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"196\" y=\"72\" width=\"158\" height=\"56\" rx=\"16\" fill=\"#e8b75c\"/><text x=\"275\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"275\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#1a1020\">C’est parti !</text></svg>\n</div></div>\n<section class=\"sect faq\" id=\"faq\"><div class=\"wrap\"><div class=\"k\">QUESTIONS</div><h3>Bon à savoir</h3><div style=\"max-width:680px;margin-top:14px\"><details><summary>C’est gratuit ?</summary><p>Oui, Lobby est 100 % gratuit. Pas de mot de passe : tu te connectes avec un code envoyé par e-mail.</p></details><details><summary>Qui peut voter ?</summary><p>Seuls les invités de l’activité. Seuls les « oui » comptent pour atteindre le quorum.</p></details><details><summary>Qui décide du quorum ?</summary><p>L’administrateur du projet fixe le nombre de « oui » nécessaires pour chaque activité.</p></details><details><summary>Et si je change d’avis ?</summary><p>Tu peux modifier ta réponse à tout moment. Le verrouillage se recalcule automatiquement.</p></details></div></div></section>\n<section class=\"final\"><h3>Prêt à lancer la prochaine sortie ?</h3><p>100 % gratuit : un e-mail, un code, et ton groupe est lancé.</p><button class=\"cta\" data-a=\"goLogin\">Créer mon compte gratuit</button></section>\n<footer>Lobby · Sorties entre amis · lobby.paceapp.fr</footer></div>";
+function viewLanding(){return LANDING.replace('<footer>Lobby · Sorties entre amis','<footer>Lobby v'+VERSION+' · Sorties entre amis')+footHTML()}
 const MARK='<svg width="24" height="24" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="7" fill="#e8b75c"/><path d="M8 6v9h8" fill="none" stroke="#1a1020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="7" r="1.8" fill="#e0765c"/></svg>';
 const ring=(n,q,c)=>{const p=Math.min(1,n/Math.max(1,q)),C=163.4;return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#15121e" stroke-width="8"/><circle class="rg" cx="32" cy="32" r="26" fill="none" stroke="'+(c||'#8fbf8f')+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#f3eee3">'+n+'/'+q+'</text></svg>'};
 const meBubble=()=>'<span class="av" style="background:'+col(S.me.id)+'">'+esc(ini(S.me.id))+'</span>';
@@ -359,11 +442,11 @@ function viewName(){
   +'<div class="card"><input class="in" id="nm" placeholder="Ton prénom" maxlength="30"><button class="btn gold wide" data-a="saveName">Continuer</button></div></div></div>';
 }
 function hdr(){
-  const pushOn=Push.st==='on';
+  const un=S.d?totalUnread():0;
   return '<div class="hdr"><div class="in2"><button class="logo" data-a="home">'+MARK+'LOBBY</button><div class="hr">'
   +(Install.possible()?'<button class="btn gold" data-a="goOnb" data-i="1">Installer</button>':'')
-  +'<button class="ib'+(pushOn?' on':'')+'" data-a="bell" aria-label="Notifications" title="'+(pushOn?'Notifications activées':'Activer les notifications')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>'+(pushOn||Push.st===null||Push.st==='nosup'?'':'<i></i>')+'</button>'
-  +'<div class="me">'+meBubble()+'<span>'+esc(nameOf(S.me.id))+'</span></div><button class="btn ghost" data-a="logout">Déconnexion</button></div></div></div>';
+  +'<button class="ib'+(un||Push.st==='on'?' on':'')+'" data-a="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>'+(un?'<em class="bn">'+(un>9?'9+':un)+'</em>':'')+'</button>'
+  +'<div class="me">'+meBubble()+'<span>'+esc(nameOf(S.me.id))+'</span></div><button class="btn ghost" data-a="logout">Déconnexion</button></div></div>'+(S.bell?bellPanel():'')+'</div>';
 }
 function pageHead(back,title,sub){
   return '<div class="ptitle">'+(back?'<button class="back" data-a="back">‹ Retour</button>':'')+'<h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
@@ -413,7 +496,8 @@ function viewProject(){
   const st=projStats(p),admin=p.admin_id===S.me.id;
   let h=pageHead(true,p.title,'Admin : '+esc(nameOf(p.admin_id))+' · '+st.members.length+' membre'+(st.members.length>1?'s':''));
   h+='<div class="cols"><div>';
-  h+='<div class="sec" style="margin-top:0">Activités <button class="btn coral" data-a="form" data-f="act">+ Activité</button></div>';
+  h+=chatCard(p.id,null);
+  h+='<div class="sec">Activités <button class="btn coral" data-a="form" data-f="act">+ Activité</button></div>';
   h+='<div class="form'+(S.form==='act'?' show':'')+'"><div class="card"><input class="in" id="at" placeholder="Titre (ex : Restaurant)" maxlength="80"><div id="ad" class="hidden"><textarea class="in" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="Lien (https://…)"><input class="in" id="ai" placeholder="Lien d’une image (https://…)"></div><div class="row" style="gap:6px"><button class="btn ghost" data-a="det">+ Détails</button><button class="btn gold" data-a="newAct" style="flex:1">Créer</button></div></div></div>';
   if(!st.acts.length) h+='<div class="empty">Pas encore d’activité.<br>Propose-en une avec « + Activité » !</div>';
   h+=st.acts.map((a,i)=>{
@@ -453,6 +537,7 @@ function viewActivity(){
   if(actOk&&locked){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];h+='<div class="ready"><b>🎉 Sortie prête !</b><div class="sub" style="margin-top:3px;color:var(--txt)">Activité validée et date bloquée : '+esc(fmtFull(locked.starts_at))+'</div>'+[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>'}
   h+='<div class="board"><div class="stpb'+(actOk?' done':'')+'">'+ring(yesAct.length,a.quorum,actOk?'#e8b75c':'#8fbf8f')+'<div class="tx"><span class="n">ACTIVITÉ</span><span class="v">'+(actOk?'Validée':yesAct.length+' / '+a.quorum+' veulent')+'</span><span class="s">'+(actOk?'Assez de monde':'Il reste '+(a.quorum-yesAct.length)+' « oui »')+'</span></div></div>'
   +'<div class="stpb'+(locked?' done':'')+'">'+ring(locked?a.quorum:best,a.quorum,locked?'#e8b75c':'#8ab4d8')+'<div class="tx"><span class="n">DATE</span><span class="v">'+(locked?esc(fmtFull(locked.starts_at)):best+' / '+a.quorum+' sur la meilleure')+'</span><span class="s">'+(locked?'Bloquée':'Il reste '+Math.max(0,a.quorum-best)+' « oui »')+'</span></div></div></div>';
+  h+=chatCard(p.id,a.id);
   h+='<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">MON AVIS SUR L’ACTIVITÉ</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn'+(myAv&&myAv.choice==='oui'?' on':'')+'" style="flex:1;height:38px" data-a="vA" data-c="oui"'+(canVote?'':' disabled')+'>👍 Je veux</button><button class="btn no'+(myAv&&myAv.choice==='non'?' on':'')+'" style="flex:1;height:38px" data-a="vA" data-c="non"'+(canVote?'':' disabled')+'>Je ne viens pas</button></div>'
   +(canVote?'':'<div class="sub" style="margin-top:6px">Tu n’es pas invité(e) à cette activité.</div>')
   +'<div class="meta"><div class="avs">'+avs(yesAct)+'</div><span class="sub">'+voters.length+' invité'+(voters.length>1?'s':'')+' · seuil '+a.quorum+'</span></div></div>';
@@ -505,6 +590,104 @@ function lookHTML(){
   +'<input class="in" id="lkimg" placeholder="Lien d’une image (https://…)" value="'+esc(safeUrl((a.images||[])[0]))+'" style="margin-top:10px"><div class="sub" style="margin:-2px 0 10px">Laisse vide pour garder l’icône.</div>'
   +'<div class="row" style="gap:8px"><button class="btn" style="flex:1;height:38px" data-a="lkNo">Annuler</button><button class="btn gold" style="flex:1;height:38px;font-size:13px" data-a="lkSave">Enregistrer</button></div></div></div>';
 }
+
+// ---------- messagerie ----------
+const thrId=(pid,aid)=>aid||pid;
+const msgsOf=(pid,aid)=>S.d.msgs.filter(m=>m.project_id===pid&&(aid?m.activity_id===aid:!m.activity_id));
+const isUnread=m=>m.user_id!==S.me.id&&new Date(m.created_at)>new Date(S.d.reads[m.activity_id||m.project_id]||0);
+const unreadOf=(pid,aid)=>msgsOf(pid,aid).filter(isUnread).length;
+const totalUnread=()=>S.d.msgs.filter(isUnread).length;
+function rich(t){let h=esc(t);h=h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');return h.replace(/\n/g,'<br>')}
+const avU=uid=>'<span class="av mav" style="background:'+col(uid)+'" title="'+esc(nameOf(uid))+'">'+esc(ini(uid))+'</span>';
+const msgPreview=m=>(m.body||'').trim()?m.body.trim().replace(/\s+/g,' '):'📷 Photo';
+function threadTitle(pid,aid){const p=S.d.projects.find(x=>x.id===pid)||{};if(!aid)return (p.title||'Projet')+' · Général';const a=S.d.acts.find(x=>x.id===aid)||{};return (p.title||'')+' · '+(a.title||'Activité')}
+function chatCard(pid,aid){
+  const list=msgsOf(pid,aid),pins=list.filter(m=>m.pinned).slice(0,2),last=list.filter(m=>!m.pinned).slice(0,5).reverse(),un=unreadOf(pid,aid);
+  const row=(m,pin)=>'<div class="crow">'+avU(m.user_id)+'<div class="ct"><b>'+esc(nameOf(m.user_id))+'</b> <span>'+(pin?'📌 ':'')+esc(msgPreview(m).slice(0,110))+'</span></div><time>'+esc(ago(m.created_at))+'</time></div>';
+  return '<div class="card click chatc" data-a="openChat" data-p="'+pid+'" data-t="'+(aid||'')+'"><div class="row"><span class="sub" style="font-weight:900;letter-spacing:.1em">💬 MESSAGES</span><span class="row" style="gap:6px">'+(un?'<span class="chip coral">'+un+' nouveau'+(un>1?'x':'')+'</span>':'')+'<span class="chip">'+list.length+'</span></span></div>'
+   +(list.length?'<div class="cl">'+pins.map(m=>row(m,1)).join('')+last.map(m=>row(m,0)).join('')+'</div>':'<div class="lprev" style="white-space:normal">Aucun message. Lance la discussion !</div>')
+   +'<div class="btn wide" style="margin-top:8px;display:grid;place-items:center">'+(list.length>5?'Ouvrir toute la conversation':'Écrire un message')+'</div></div>';
+}
+function msgHTML(m,admin){
+  const mine=m.user_id===S.me.id,par=m.reply_to&&S.d.msgs.find(x=>x.id===m.reply_to),img=safeUrl(m.image_url);
+  return '<div class="msg2'+(m.pinned?' pin':'')+(mine?' mine':'')+(isUnread(m)?' nw':'')+'">'+avU(m.user_id)+'<div class="mb"><div class="mh"><b>'+esc(nameOf(m.user_id))+'</b><time>'+esc(fmtFull(m.created_at))+'</time>'+(m.pinned?'<span class="chip gold">📌 épinglé</span>':'')+'</div>'
+   +(par?'<div class="quote"><b>'+esc(nameOf(par.user_id))+'</b> '+esc(msgPreview(par).slice(0,100))+'</div>':(m.reply_to?'<div class="quote">message supprimé</div>':''))
+   +((m.body||'').trim()?'<div class="mt">'+rich(m.body)+'</div>':'')
+   +(img?'<a href="'+esc(img)+'" target="_blank" rel="noopener"><img class="mimg" loading="lazy" src="'+esc(img)+'" alt="Photo"></a>':'')
+   +'<div class="ma"><button data-a="reply" data-id="'+m.id+'">↩ Répondre</button>'+(admin?'<button data-a="pinMsg" data-id="'+m.id+'" data-p="'+(m.pinned?0:1)+'">'+(m.pinned?'Désépingler':'📌 Épingler')+'</button>':'')+((mine||admin)?'<button class="dn" data-a="delMsg" data-id="'+m.id+'">Supprimer</button>':'')+'</div></div></div>';
+}
+function viewChat(){
+  const c=S.chat,p=S.d.projects.find(x=>x.id===c.pid);if(!p){S.view='home';return viewHome()}
+  const admin=p.admin_id===S.me.id,acts=S.d.acts.filter(a=>a.project_id===p.id);
+  const list=msgsOf(c.pid,c.aid),asc=list.slice(0,120).reverse(),pins=list.filter(m=>m.pinned).reverse();
+  const pill=(aid,label,emoji)=>{const u=unreadOf(c.pid,aid);return '<button class="thr'+((c.aid||null)===aid?' on':'')+'" data-a="openChat" data-p="'+c.pid+'" data-t="'+(aid||'')+'"><span>'+emoji+'</span><b>'+esc(label)+'</b>'+(u?'<i>'+u+'</i>':'')+'</button>'};
+  const rp=S.replyTo&&S.d.msgs.find(x=>x.id===S.replyTo);
+  let h=pageHead(true,'Messages',esc(threadTitle(c.pid,c.aid)));
+  h+='<div class="chatgrid"><div class="threads">'+pill(null,'Général','💬')+acts.map(a=>pill(a.id,a.title,look(a).e)).join('')+'</div><div>';
+  if(pins.length) h+='<div class="card pinbox"><div class="sub" style="font-weight:900;letter-spacing:.1em;margin-bottom:6px">📌 ÉPINGLÉS</div>'+pins.map(m=>'<div class="crow">'+avU(m.user_id)+'<div class="ct"><b>'+esc(nameOf(m.user_id))+'</b> <span>'+rich(msgPreview(m).slice(0,240))+'</span></div></div>').join('')+'</div>';
+  h+='<div class="card msgs">'+(asc.length?asc.map(m=>msgHTML(m,admin)).join(''):'<div class="empty" style="border:0">Aucun message pour l’instant.<br>Écris le premier 👋</div>')+'</div>';
+  h+='<div class="composer card">'+(rp?'<div class="rbanner"><span>↩ Réponse à <b>'+esc(nameOf(rp.user_id))+'</b> : '+esc(msgPreview(rp).slice(0,70))+'</span><button data-a="replyX" aria-label="Annuler">✕</button></div>':'')
+   +(S.pendImg?'<div class="pimg"><img src="'+esc(S.pendImg)+'" alt=""><button data-a="imgX" aria-label="Retirer la photo">✕</button></div>':'')
+   +'<div class="crow2"><button class="ib" data-a="msgPick" aria-label="Ajouter une photo" title="Ajouter une photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button><textarea id="mb" class="in" rows="1" maxlength="2000" placeholder="Écrire un message… (liens acceptés)"></textarea><button class="btn gold" style="height:38px" data-a="msgSend">Envoyer</button></div><input type="file" id="mf" accept="image/*" class="hidden"></div>';
+  h+='</div></div>';
+  return h;
+}
+function bellPanel(){
+  const th={};S.d.msgs.filter(isUnread).forEach(m=>{const k=m.activity_id||m.project_id;(th[k]=th[k]||{pid:m.project_id,aid:m.activity_id,n:0,last:m}).n++});
+  const items=Object.values(th).sort((a,b)=>b.last.created_at.localeCompare(a.last.created_at));
+  const st=Push.st;
+  return '<div class="bellp card"><div class="sub" style="font-weight:900;letter-spacing:.1em;margin-bottom:6px">NOTIFICATIONS</div>'
+   +(items.length?items.slice(0,6).map(t=>'<div class="crow click2" data-a="openChat" data-p="'+t.pid+'" data-t="'+(t.aid||'')+'">'+avU(t.last.user_id)+'<div class="ct"><b>'+esc(threadTitle(t.pid,t.aid))+'</b><span>'+esc(nameOf(t.last.user_id))+' : '+esc(msgPreview(t.last).slice(0,70))+'</span></div><span class="chip coral">'+t.n+'</span></div>').join(''):'<div class="lprev" style="white-space:normal">Aucun nouveau message 🎉</div>')
+   +'<div class="row" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)"><span class="sub">Alertes sur cet appareil</span>'+(st==='on'?'<button class="btn" data-a="pushOff">Désactiver</button>':st==='nosup'?'<span class="sub">indisponible</span>':st==='denied'?'<span class="sub">bloquées</span>':'<button class="btn gold" data-a="pushOn">Activer</button>')+'</div></div>';
+}
+async function sendMsg(){
+  const ta=$('mb'),body=(ta?ta.value:S.draft||'').trim();if(!body&&!S.pendImg)return;
+  const c=S.chat;const row={project_id:c.pid,activity_id:c.aid||null,body,image_url:S.pendImg||null,reply_to:S.replyTo||null};
+  S.draft='';S.replyTo=null;S.pendImg=null;S.scrollEnd=true;
+  const {error}=await L.from('messages').insert(row);if(error){toast('Envoi impossible');console.error(error)}
+  await refresh();
+}
+async function pickImage(file){
+  if(!file||!S.chat)return;toast('Envoi de la photo…');
+  try{
+    const bmp=await createImageBitmap(file);const sc=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+    const path=S.chat.pid+'/'+uuid()+'.jpg';
+    const {error}=await sb.storage.from('lobby-img').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+    S.pendImg=sb.storage.from('lobby-img').getPublicUrl(path).data.publicUrl;render();
+  }catch(e){console.error(e);toast('Photo impossible à envoyer')}
+}
+
+// ---------- versions & mises à jour ----------
+const VERSION='1.5';
+const VERSIONS=[
+ ['1.5','28/11/2026 21:55','Messagerie par projet et par activité (réponses, photos, liens, messages épinglés), cloche de notifications, notifications sur le téléphone à chaque message, onboarding qui propose tout de suite de créer un projet ou de rejoindre avec un code, mention 100 % gratuit, version et mises à jour, plein écran sans zoom'],
+ ['1.4','28/11/2026 21:40','Une image par activité : icône automatique selon le titre, modifiable (icône ou photo)'],
+ ['1.3','28/11/2026 21:30','Historique par activité, projet et accueil, notifications en direct, confirmation et animation au renouvellement du code'],
+ ['1.2','28/11/2026 21:20','Refonte visuelle ordinateur et téléphone, animations, onboarding (installation + notifications), appli installable'],
+ ['1.1','28/11/2026 21:05','Page de présentation, connexion par code e-mail'],
+ ['1.0','28/11/2026 20:00','Première version : projets, activités, créneaux, quorum, code d’invitation, mode rapide']
+];
+const Maj={dispo:null,dernier:0,
+  cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0},
+  async enLigne(){const t=await fetch('./?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const VERSION='([0-9.]+)'/);return m?m[1]:null},
+  async verifier(){if(this.dispo||document.hidden||Date.now()-this.dernier<60000)return;this.dernier=Date.now();try{const v=await this.enLigne();if(v&&this.cmp(v,VERSION)>0){this.dispo=v;this.annoncer()}}catch(e){}},
+  annoncer(){if(document.getElementById('majb'))return;const b=document.createElement('div');b.id='majb';b.className='majb';b.innerHTML='<span>🔄 Nouvelle version '+this.dispo+'</span><button data-a="majgo">Mettre à jour</button>';document.body.appendChild(b)},
+  go(){try{localStorage.setItem('lobby_maj_de',VERSION)}catch(e){}setTimeout(()=>location.replace(location.pathname+'?maj='+Date.now()),200)},
+  async manuel(el){const st=$('majSt');if(el){el.disabled=true;el.textContent='Vérification…'}
+    try{const v=await this.enLigne();if(v&&this.cmp(v,VERSION)>0){this.dispo=v;if(st)st.textContent='🔄 Mise à jour vers la version '+v+'…';this.go();return}if(st)st.textContent='Version '+VERSION+' : tu es à jour ✅'}
+    catch(e){toast('Vérification impossible : pas de connexion ?')}
+    if(el){el.disabled=false;el.textContent='🔄 Vérifier les mises à jour'}},
+  init(){try{const q=new URLSearchParams(location.search);if(q.has('maj')){q.delete('maj');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
+    try{const de=localStorage.getItem('lobby_maj_de');if(de){localStorage.removeItem('lobby_maj_de');if(de!==VERSION)setTimeout(()=>toast('Lobby est à jour : v'+VERSION+' ✅'),1500)}}catch(e){}
+    document.addEventListener('visibilitychange',()=>this.verifier());addEventListener('focus',()=>this.verifier());setInterval(()=>this.verifier(),5*60000);setTimeout(()=>this.verifier(),4000)}};
+function footHTML(){
+  const full=S.verFull,list=VERSIONS.slice(0,full?VERSIONS.length:3);
+  return '<div class="foot">Lobby <b>v'+VERSION+'</b> · '+esc(VERSIONS[0][1])+'<div class="vb"><button class="btn" data-a="majCheck">🔄 Vérifier les mises à jour</button><button class="btn ghost" data-a="verList">'+(S.verOpen?'Masquer les nouveautés':'Nouveautés')+'</button></div><div id="majSt" style="margin-top:6px"></div>'
+   +(S.verOpen?'<div class="vl">'+list.map(v=>'<div><b>v'+esc(v[0])+'</b><small>'+esc(v[1])+'</small>'+esc(v[2])+'</div>').join('')+(VERSIONS.length>3?'<button class="btn ghost" data-a="verMore">'+(full?'Réduire':'Tout voir')+'</button>':'')+'</div>':'')+'</div>';
+}
 // ---------- historique ----------
 const LI={
  ok:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8fbf8f"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#1a1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -556,10 +739,16 @@ function confirmHTML(){
 let _rtOn=false,_rtT;
 function startRealtime(){
   if(_rtOn||!S.me)return;_rtOn=true;
-  try{sb.channel('lobby-log').on('postgres_changes',{event:'INSERT',schema:'lobby',table:'activity_log'},pl=>{
-    const e=pl.new;clearTimeout(_rtT);
-    refresh().then(()=>{if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});
-  }).subscribe()}catch(x){console.warn(x)}
+  try{sb.channel('lobby-live')
+   .on('postgres_changes',{event:'INSERT',schema:'lobby',table:'activity_log'},pl=>{
+    const e=pl.new;refresh().then(()=>{if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});})
+   .on('postgres_changes',{event:'*',schema:'lobby',table:'messages'},pl=>{
+    const m=pl.new;refresh().then(()=>{
+     if(pl.eventType==='INSERT'&&m&&m.user_id!==S.me.id){
+      const open=S.view==='chat'&&S.chat&&S.chat.pid===m.project_id&&(S.chat.aid||null)===(m.activity_id||null);
+      if(!open)toast('💬 '+nameOf(m.user_id)+' : '+msgPreview(m).slice(0,60));
+     }});})
+   .subscribe()}catch(x){console.warn(x)}
 }
 // ---------- installation + notifications ----------
 const Install={
@@ -594,7 +783,9 @@ const Onb={
   key:()=>'lobby_onb_'+(S.me?S.me.id:''),
   done(){try{return localStorage.getItem(this.key())==='1'}catch(e){return true}},
   finish(){try{localStorage.setItem(this.key(),'1')}catch(e){}S.onb=null;render()},
-  art(i){
+  art(i0){
+    const i=i0===1?9:i0===2?1:i0===3?2:0;
+    if(i===9)return '<svg viewBox="0 0 240 150"><g class="fl"><rect x="40" y="22" width="110" height="70" rx="18" fill="#e0765c"/><path d="M95 40v34M78 57h34" stroke="#1a1020" stroke-width="9" stroke-linecap="round"/></g><g class="fl2"><rect x="110" y="70" width="96" height="56" rx="16" fill="#211e2d" stroke="#e8b75c" stroke-width="2.5"/><text x="124" y="94" font-size="10" font-weight="900" fill="#a49db8">CODE</text><text x="124" y="114" font-size="18" font-weight="900" letter-spacing="3" fill="#e8b75c">K7M2QX</text></g></svg>';
     if(i===0)return '<svg viewBox="0 0 240 150"><g class="fl"><rect x="20" y="24" width="120" height="60" rx="16" fill="#211e2d" stroke="#e8b75c" stroke-width="2.5"/><text x="34" y="50" font-size="13" font-weight="900" fill="#f3eee3">Week-end à Lyon</text><rect x="34" y="62" width="92" height="8" rx="4" fill="#15121e"/><rect x="34" y="62" width="64" height="8" rx="4" fill="#8fbf8f"/></g><g class="fl2"><rect x="110" y="70" width="112" height="56" rx="16" fill="#e8b75c"/><text x="124" y="94" font-size="10" font-weight="900" fill="#1a1020">SORTIE PRÊTE</text><text x="124" y="112" font-size="14" font-weight="900" fill="#1a1020">Sam. · 20h 🔒</text></g><g transform="translate(34 112)"><circle r="13" fill="#e0765c" stroke="#211e2d" stroke-width="3"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1a1020">SA</text><circle cx="20" r="13" fill="#8ab4d8" stroke="#211e2d" stroke-width="3"/><text x="20" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1a1020">LU</text></g></svg>';
     if(i===1)return '<svg viewBox="0 0 240 150"><g class="fl"><rect x="78" y="6" width="84" height="138" rx="18" fill="#1d1a29" stroke="#4a4466" stroke-width="3"/><rect x="92" y="28" width="56" height="56" rx="16" fill="#e8b75c"/><path d="M110 42v28h20" fill="none" stroke="#1a1020" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="100" width="52" height="16" rx="8" fill="#e0765c"/><text x="120" y="112" text-anchor="middle" font-size="9" font-weight="900" fill="#1a1020">Installer</text></g><g class="fl3"><path d="M196 40v36m0 0l-12-12m12 12l12-12" fill="none" stroke="#8fbf8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
     if(i===2)return '<svg viewBox="0 0 240 150"><g class="fl"><path d="M120 22c-26 0-42 20-42 46 0 32-14 40-14 40h112s-14-8-14-40c0-26-16-46-42-46z" fill="#e8b75c"/><path d="M104 118a16 16 0 0032 0z" fill="#d9a44a"/><circle cx="160" cy="34" r="13" fill="#e0765c" stroke="#1d1a29" stroke-width="4"/></g><g class="fl2"><rect x="150" y="82" width="80" height="34" rx="12" fill="#211e2d" stroke="#8fbf8f" stroke-width="2"/><text x="162" y="97" font-size="9" font-weight="900" fill="#8fbf8f">LÉA DIT OUI</text><text x="162" y="109" font-size="8" fill="#a49db8">il y a 2 min</text></g></svg>';
@@ -604,9 +795,9 @@ const Onb={
     const inst=Install.autonome(),ps=Push.st;
     return [
      {t:'Bienvenue sur Lobby',b:'<p>Organise tes sorties entre amis en 3 gestes :</p><ol><li><b>Crée un projet</b> et invite ton groupe avec un code ou un lien</li><li><b>Propose des dates</b> sur un calendrier</li><li><b>Le quorum décide</b> : assez de « oui » et la sortie se verrouille</li></ol>',nx:'C’est parti'},
+     {t:'Lance-toi tout de suite',b:'<p>Crée ton groupe, ou rejoins celui d’un ami.</p><input class="in" id="obp" placeholder="Nom de ton projet (ex : Les copains)" maxlength="60"><button class="btn gold wide" data-a="obCreate">✨ Créer mon projet</button><div class="or"><span>ou</span></div><input class="in" id="obc" placeholder="Tu as un code ? (6 caractères)" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-weight:900"><button class="btn wide" data-a="obJoin">🔑 Rejoindre avec mon code</button>',nx:'Plus tard'},
      {t:'Installe Lobby',b:inst?'<div class="okline">✓ Lobby est déjà installée sur cet appareil</div><p>Tu la retrouves sur ton écran d’accueil.</p>':'<p>Comme une vraie appli : une icône sur ton écran, et ça s’ouvre en un clic.</p>'+(window.__bip?'<button class="btn gold wide" data-a="obInstall">Installer l’application</button>':Install.help()),nx:inst?'Suivant':'Plus tard'},
-     {t:'Reste prévenu(e)',b:ps==='on'?'<div class="okline">✓ Notifications activées sur cet appareil</div><p>Tu seras prévenu(e) des sorties.</p>':ps==='denied'?'<p>Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur, puis reviens ici.</p>':ps==='nosup'?'<p>'+(Install.ios()&&!inst?'Sur iPhone, installe d’abord Lobby sur l’écran d’accueil (étape précédente), puis rouvre-la depuis l’icône pour activer les notifications.':'Ce navigateur ne permet pas les notifications. Essaie Chrome ou Safari.')+'</p>':'<p>Une alerte la veille d’une sortie, et quand quelque chose change. Jamais de spam.</p><button class="btn gold wide" data-a="obPush">🔔 Activer les notifications</button>',nx:ps==='on'?'Suivant':'Plus tard'},
-     {t:'Tout est prêt !',b:'<p>Crée ton premier projet, ou rejoins celui d’un ami avec son code.</p>',nx:'Commencer'}
+     {t:'Reste prévenu(e)',b:ps==='on'?'<div class="okline">✓ Notifications activées sur cet appareil</div><p>Tu seras prévenu(e) des messages et des sorties.</p>':ps==='denied'?'<p>Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur, puis reviens ici.</p>':ps==='nosup'?'<p>'+(Install.ios()&&!inst?'Sur iPhone, installe d’abord Lobby sur l’écran d’accueil (étape précédente), puis rouvre-la depuis l’icône pour activer les notifications.':'Ce navigateur ne permet pas les notifications. Essaie Chrome ou Safari.')+'</p>':'<p>Un message, une réponse, une date bloquée : tu es prévenu(e) tout de suite.</p><button class="btn gold wide" data-a="obPush">🔔 Activer les notifications</button>',nx:ps==='on'?'Terminer':'Plus tard'}
     ];
   },
   html(){
@@ -646,12 +837,32 @@ async function act(btn){
     if(a==='goLanding'){S.showLogin=false;sessionStorage.removeItem('lobby_join');render();scrollTo(0,0);return}
     if(a==='home'){S.view='home';S.form=null;return render()}
     if(a==='goOnb'){S.onb={i:Number(btn.dataset.i)||0};return render()}
-    if(a==='bell'){if(Push.st==='on')await Push.disable();else{S.onb={i:2};render()}return}
+    if(a==='bell'){S.bell=!S.bell;return render()}
     if(a==='obSkip'){return Onb.finish()}
     if(a==='obPrev'){S.onb.i=Math.max(0,S.onb.i-1);return render()}
     if(a==='obNext'){if(S.onb.i>=3)return Onb.finish();S.onb.i++;return render()}
+    if(a==='obCreate'){const t=($('obp').value||'').trim();if(!t)return toast('Donne un nom à ton projet');
+      const pid=uuid();const {error}=await L.from('projects').insert({id:pid,admin_id:S.me.id,title:t});if(error)throw error;
+      await load();S.pid=pid;S.view='project';S.form=null;S.onb.i=2;toast('Projet créé 🎉');return render()}
+    if(a==='obJoin'){const c=($('obc').value||'').trim();if(c.length<4)return toast('Entre ton code');
+      const ok=await joinCode(c);if(ok){S.onb.i=2}return render()}
     if(a==='obInstall'){await Install.go();return}
     if(a==='obPush'){await Push.enable();return render()}
+    if(a==='majCheck'){return Maj.manuel(btn)}
+    if(a==='majgo'){return Maj.go()}
+    if(a==='verList'){S.verOpen=!S.verOpen;return render()}
+    if(a==='verMore'){S.verFull=!S.verFull;return render()}
+    if(a==='openChat'){S.bell=false;S.chat={pid:btn.dataset.p,aid:btn.dataset.t||null};S.pid=S.chat.pid;if(S.chat.aid)S.aid=S.chat.aid;S.view='chat';S.scrollEnd=true;S.replyTo=null;return render()}
+    if(a==='reply'){S.replyTo=id;render();const t=$('mb');if(t)t.focus();return}
+    if(a==='replyX'){S.replyTo=null;return render()}
+    if(a==='imgX'){S.pendImg=null;return render()}
+    if(a==='msgPick'){$('mf').click();return}
+    if(a==='msgSend'){return sendMsg()}
+    if(a==='pinMsg'){const {error}=await L.rpc('pin_message',{p_id:id,p_pin:btn.dataset.p==='1'});if(error)throw error;return refresh()}
+    if(a==='delMsg'){if(!confirm('Supprimer ce message ?'))return;const {error}=await L.from('messages').delete().eq('id',id);if(error)throw error;return refresh()}
+    if(a==='pushOn'){await Push.enable();return render()}
+    if(a==='pushOff'){await Push.disable();return render()}
+    if(a==='back'&&S.view==='chat'){const c=S.chat;S.view=c&&c.aid?'activity':'project';if(c){S.pid=c.pid;if(c.aid)S.aid=c.aid}S.chat=null;return render()}
     if(a==='back'){S.view=S.view==='activity'?'project':'home';S.form=null;return render()}
     if(a==='form'){S.form=S.form===btn.dataset.f?null:btn.dataset.f;S.msg='';return render()}
     if(a==='openP'){S.pid=id;S.view='project';S.form=null;return render()}
@@ -737,8 +948,12 @@ async function act(btn){
     if(a==='delS'){const {error}=await L.from('slots').delete().eq('id',id);if(error)throw error;return refresh()}
   }catch(e){err(e)}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+document.addEventListener('click',e=>{if(S.bell&&!e.target.closest('.bellp')&&!e.target.closest('[data-a=bell]')){S.bell=false;render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mb'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendMsg()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='mb'){e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='mf'){const f=e.target.files&&e.target.files[0];e.target.value='';pickImage(f)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&S.d)refresh()});
+Maj.init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
 </script>

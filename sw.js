@@ -17,6 +17,7 @@ self.addEventListener('push',e=>{
 self.addEventListener('notificationclick',e=>{
   e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
-    const c=l.find(x=>'focus' in x);if(!c)return self.clients.openWindow(url);return c.focus();
+    const c=l.find(x=>'focus' in x);if(!c)return self.clients.openWindow(url);
+    if(url!=='./'&&'navigate' in c)return c.navigate(url).then(w=>(w||c).focus()).catch(()=>c.focus());return c.focus();
   }));
 });
