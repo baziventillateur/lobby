@@ -153,6 +153,29 @@ textarea.in{height:76px;padding:9px 11px;resize:vertical}
 .anim .card,.anim .kpi,.anim .tile,.anim .stpb,.anim .day,.anim .ready{animation:up .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms)}
 .anim .bar i{animation:grow .9s cubic-bezier(.2,.8,.3,1) both .15s}
 .anim .rg{animation:rg 1s cubic-bezier(.2,.8,.3,1) both .15s}
+
+/* historique */
+.hist{padding:10px 12px}
+.hh{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--txt);cursor:pointer;padding:0}
+.hh .chev{margin-left:auto;color:var(--mut);font-size:18px;line-height:1;transition:transform .2s}
+.hh .chev.o{transform:rotate(180deg)}
+.lprev{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbody{margin-top:8px;display:grid;gap:2px}
+.lrow{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;border-top:1px solid rgba(255,255,255,.05);animation:up .3s both}
+.lrow:first-child{border-top:0}
+.li{flex:0 0 18px;height:18px;margin-top:1px}.li svg{width:18px;height:18px;display:block}
+.lt{flex:1;min-width:0;font-size:12px;line-height:1.35}
+.lt small{display:block;color:var(--mut);font-size:10.5px;margin-top:1px}
+.lrow time{font-size:10.5px;color:var(--mut);white-space:nowrap;margin-top:2px}
+/* code renouvelé */
+.codebox{position:relative;display:inline-block;margin:4px 0}
+.codebox.fx .code{animation:cpop 1.1s cubic-bezier(.2,1.4,.4,1)}
+.codebox.fx:before{content:"";position:absolute;inset:-8px -14px;border-radius:16px;border:2px solid var(--gold);animation:cring 1.4s ease-out forwards}
+.codebox i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0;animation:cspark 1.2s ease-out forwards;--a:0deg}
+.codebox i:nth-child(odd){background:var(--coral)}
+@keyframes cpop{0%{transform:scale(.6);opacity:0;filter:blur(6px)}60%{transform:scale(1.12);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+@keyframes cring{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes cspark{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(78px)}}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -241,7 +264,7 @@ const DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-const S={me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
+const S={hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
 
 // ---------- utilitaires ----------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2000)}
@@ -263,11 +286,11 @@ const err=e=>{console.error(e);toast(e&&e.message?e.message:'Erreur')};
 // ---------- données ----------
 async function load(){
   const q=t=>L.from(t).select('*');
-  const [p,m,pr,a,s,sv,av,ai]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites')]);
+  const [p,m,pr,a,s,sv,av,ai,lg]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150)]);
   const bad=[p,m,pr,a,s,sv,av,ai].find(r=>r.error);
   if(bad) throw bad.error;
   const names={};(pr.data||[]).forEach(x=>names[x.user_id]=x.display_name||'Ami');
-  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
+  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
 }
 async function refresh(){try{await load();render()}catch(e){err(e)}}
 
@@ -304,7 +327,8 @@ function render(){
   if(!S.onbChk){S.onbChk=1;if(!Onb.done())S.onb={i:0}}
   if(Push.st===null&&!Push.chk){Push.chk=1;Push.check()}
   const key=S.view+(S.pid||'')+(S.aid||'')+(S.onb?'o':'');
-  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'');
+  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+confirmHTML();
+  startRealtime();
   if(key!==S._k){S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
 }
 const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"7\" fill=\"#e8b75c\"/><path d=\"M8 6v9h8\" fill=\"none\" stroke=\"#1a1020\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>LOBBY</div>\n<div class=\"navr\"><a href=\"#how\">Comment ça marche</a><a href=\"#feat\">Fonctions</a><a href=\"#faq\">FAQ</a><button class=\"cta sm\" data-a=\"goLogin\">Se connecter</button></div></div></nav>\n<header class=\"hero\"><div class=\"wrap\"><div>\n<span class=\"pill\">● Sorties entre amis, sans prise de tête</span>\n<h2>Fini les 80 messages pour <em>choisir une date</em>.</h2>\n<p>Lobby réunit ton groupe, propose des créneaux sur un calendrier et verrouille la sortie dès que assez d’amis ont dit oui. Simple, rapide, sans mot de passe.</p>\n<div class=\"btns\"><button class=\"cta\" data-a=\"goLogin\">Commencer · c’est gratuit</button><a href=\"#how\" style=\"text-decoration:none\"><button class=\"cta alt\" type=\"button\">Voir comment ça marche</button></a></div>\n<div class=\"tr\"><span>Connexion par code e-mail</span><span>Lien d’invitation</span><span>Mobile et ordinateur</span></div>\n</div><div><svg viewBox=\"0 0 440 400\" role=\"img\" aria-label=\"Aperçu de l'application Lobby sur téléphone\">\n<defs><linearGradient id=\"ph\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2639\"/><stop offset=\"1\" stop-color=\"#1b1827\"/></linearGradient>\n<linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0c670\"/><stop offset=\"1\" stop-color=\"#d9a44a\"/></linearGradient></defs>\n<ellipse cx=\"220\" cy=\"378\" rx=\"150\" ry=\"14\" fill=\"#000\" opacity=\".35\"/>\n<g transform=\"rotate(-4 220 200)\">\n<rect x=\"118\" y=\"16\" width=\"204\" height=\"352\" rx=\"30\" fill=\"url(#ph)\" stroke=\"#4a4466\" stroke-width=\"3\"/>\n<rect x=\"190\" y=\"24\" width=\"60\" height=\"8\" rx=\"4\" fill=\"#16141f\"/>\n<text x=\"136\" y=\"62\" font-size=\"9\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#e8b75c\">LOBBY</text>\n<text x=\"136\" y=\"82\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Week-end à Lyon</text>\n<rect x=\"136\" y=\"94\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e8b75c\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"113\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto le samedi</text>\n<rect x=\"146\" y=\"123\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"123\" width=\"118\" height=\"7\" rx=\"3.5\" fill=\"#8fbf8f\"/>\n<text x=\"146\" y=\"146\" font-size=\"9\" fill=\"#a49db8\">4 oui sur 5 · prêt ✓</text>\n<rect x=\"136\" y=\"164\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"183\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text>\n<rect x=\"146\" y=\"193\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"193\" width=\"62\" height=\"7\" rx=\"3.5\" fill=\"#e0765c\"/>\n<text x=\"146\" y=\"216\" font-size=\"9\" fill=\"#a49db8\">Il reste 2 oui</text>\n<g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\">\n<text x=\"150\" y=\"250\">Lu</text><text x=\"173\" y=\"250\">Ma</text><text x=\"196\" y=\"250\">Me</text><text x=\"219\" y=\"250\">Je</text><text x=\"242\" y=\"250\">Ve</text><text x=\"265\" y=\"250\">Sa</text><text x=\"288\" y=\"250\">Di</text></g>\n<g>\n<rect x=\"138\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"161\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"184\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"207\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"230\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"253\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"url(#gd)\"/>\n<rect x=\"276\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<text x=\"265\" y=\"273\" font-size=\"10\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1a1020\">🔒</text>\n</g>\n<rect x=\"136\" y=\"294\" width=\"168\" height=\"26\" rx=\"10\" fill=\"url(#gd)\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">Je suis là ✓</text>\n<g transform=\"translate(150 344)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g><g><circle cx=\"54\" cy=\"0\" r=\"13\" fill=\"#c59ad6\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"54\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">JO</text></g></g>\n</g>\n<g class=\"fl\"><g transform=\"translate(330 70) rotate(6)\"><rect width=\"104\" height=\"46\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#1a1020\">DATE VALIDÉE</text><text x=\"12\" y=\"35\" font-size=\"13\" font-weight=\"900\" fill=\"#1a1020\">Sam. 14 · 20h</text></g></g>\n<g class=\"fl2\"><g transform=\"translate(10 150) rotate(-6)\"><rect width=\"112\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"23\" r=\"13\" fill=\"#8fbf8f\"/><text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">✓</text><text x=\"42\" y=\"20\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Léa dit oui</text><text x=\"42\" y=\"34\" font-size=\"9\" fill=\"#a49db8\">il y a 2 min</text></g></g>\n<g class=\"fl3\"><g transform=\"translate(318 270) rotate(5)\"><rect width=\"110\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">QUORUM</text><text x=\"12\" y=\"36\" font-size=\"14\" font-weight=\"900\" fill=\"#f3eee3\">3 / 5 oui</text></g></g>\n</svg></div></div></header>\n<section class=\"sect\" id=\"how\"><div class=\"wrap\"><div class=\"k\">EN 3 ÉTAPES</div><h3>Une sortie organisée en moins d’une minute</h3><p class=\"lead\">Pas de tableau à remplir, pas de sondage à relancer. Tout le monde voit où on en est.</p>\n<div class=\"steps\"><div class=\"lstep\"><span class=\"n\">01</span><svg viewBox=\"0 0 240 96\"><rect x=\"20\" y=\"14\" width=\"200\" height=\"68\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"36\" y=\"40\" font-size=\"12\" font-weight=\"900\" fill=\"#f3eee3\">Dîner de Noël</text><text x=\"36\" y=\"58\" font-size=\"10\" fill=\"#a49db8\">Code : K7M2QX</text><g transform=\"translate(150 58)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">EM</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">+</text></g></g><rect x=\"176\" y=\"22\" width=\"36\" height=\"16\" rx=\"8\" fill=\"#e8b75c\"/><text x=\"194\" y=\"33\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#1a1020\">LIEN</text></svg><b>Crée un projet</b><p>Un projet = un groupe : potes, couple, collègues. Partage le lien ou le code à 6 caractères.</p></div><div class=\"lstep\"><span class=\"n\">02</span><svg viewBox=\"0 0 240 96\"><g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\"><text x=\"40\" y=\"16\">Lu</text><text x=\"75\" y=\"16\">Ma</text><text x=\"110\" y=\"16\">Me</text><text x=\"145\" y=\"16\">Je</text><text x=\"180\" y=\"16\">Ve</text><text x=\"215\" y=\"16\">Sa</text></g><g><rect x=\"24\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"59\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/><rect x=\"94\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"129\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#e8b75c\"/><rect x=\"164\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"199\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/></g><text x=\"75\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">4</text><text x=\"215\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><rect x=\"24\" y=\"62\" width=\"206\" height=\"24\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"127\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#f3eee3\">+ Proposer un créneau</text></svg><b>Propose des dates</b><p>Ajoute des activités et des créneaux sur un calendrier du lundi au dimanche. Chacun répond oui ou non.</p></div><div class=\"lstep\"><span class=\"n\">03</span><svg viewBox=\"0 0 240 96\"><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#2a2639\" stroke-width=\"12\"/><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#8fbf8f\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-dasharray=\"214\" stroke-dashoffset=\"64\" transform=\"rotate(-90 64 48)\"/><text x=\"64\" y=\"54\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#f3eee3\">4/5</text><rect x=\"122\" y=\"22\" width=\"98\" height=\"52\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"171\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"171\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">Sam. · 20h 🔒</text></svg><b>Le quorum décide</b><p>Quand assez de « oui » sont réunis, la date et l’activité se verrouillent. Sortie prête !</p></div></div></div></section>\n<section class=\"sect\" id=\"feat\"><div class=\"wrap\"><div class=\"k\">POUR QUE ÇA RESTE SIMPLE</div><h3>Tout ce qu’il faut, rien de plus</h3><p class=\"lead\">Pensé pour s’utiliser d’une main, dans le métro, entre deux messages.</p><div class=\"feat\"><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"6\" y=\"10\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"27\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto</text><rect x=\"6\" y=\"42\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"59\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text><rect x=\"6\" y=\"74\" width=\"100\" height=\"14\" rx=\"7\" fill=\"none\" stroke=\"#e8b75c\" stroke-dasharray=\"4 3\" stroke-width=\"2\"/><text x=\"56\" y=\"84\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#e8b75c\">+ idée</text></svg><div><b>Activités en 5 secondes</b><p>Un titre suffit. Détails, lien et photos sont facultatifs.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><g transform=\"translate(14 22)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g></g><rect x=\"8\" y=\"46\" width=\"96\" height=\"9\" rx=\"4.5\" fill=\"#16141f\"/><rect x=\"8\" y=\"46\" width=\"58\" height=\"9\" rx=\"4.5\" fill=\"#e0765c\"/><text x=\"8\" y=\"76\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Il reste 2 oui</text></svg><div><b>Compteurs lisibles</b><p>« Il reste 2 oui » : tu vois l’avancement d’un coup d’œil, avec des bulles à 2 lettres.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"10\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"33\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#8fbf8f\">LIBRE</text><text x=\"33\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✓</text><rect x=\"62\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"85\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">PAS LÀ</text><text x=\"85\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✕</text></svg><div><b>Mode rapide</b><p>Une seule personne à inviter ? Propose des dates, elle répond. Pas de groupe à créer.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"22\" y=\"8\" width=\"68\" height=\"76\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><rect x=\"38\" y=\"30\" width=\"36\" height=\"28\" rx=\"6\" fill=\"#e8b75c\"/><path d=\"M44 30v-8a12 12 0 0124 0v8\" fill=\"none\" stroke=\"#e8b75c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"44\" r=\"4\" fill=\"#1a1020\"/></svg><div><b>Liens qui expirent</b><p>Chaque invitation a une date de fin précise (7 jours par défaut), renouvelable par l’admin.</p></div></div></div></div></section>\n<div class=\"band\"><div class=\"wrap\"><div><div class=\"k\" style=\"font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)\">DEUX VALIDATIONS</div><h3 style=\"font-size:clamp(22px,3.4vw,30px);margin:6px 0 0;letter-spacing:-.02em\">La date et l’activité, validées séparément</h3>\n<ul><li>L’admin choisit combien de « oui » sont nécessaires.</li><li>Seuls les « oui » comptent : pas de calcul compliqué.</li><li>Quand les deux sont verrouillés, la sortie est prête.</li></ul></div>\n<svg viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"Schéma : date validée plus activité validée égale sortie prête\"><rect x=\"6\" y=\"20\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"44\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">DATE</text><text x=\"20\" y=\"68\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Sam. 20h 🔒</text><text x=\"20\" y=\"82\" font-size=\"9\" fill=\"#a49db8\">4 oui / 3 requis</text>\n<rect x=\"6\" y=\"110\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"134\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">ACTIVITÉ</text><text x=\"20\" y=\"158\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Resto 🔒</text><text x=\"20\" y=\"172\" font-size=\"9\" fill=\"#a49db8\">5 oui / 3 requis</text>\n<path d=\"M156 55h26q14 0 14 14v18M156 145h26q14 0 14-14v-14\" fill=\"none\" stroke=\"#3a3550\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"196\" y=\"72\" width=\"158\" height=\"56\" rx=\"16\" fill=\"#e8b75c\"/><text x=\"275\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"275\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#1a1020\">C’est parti !</text></svg>\n</div></div>\n<section class=\"sect faq\" id=\"faq\"><div class=\"wrap\"><div class=\"k\">QUESTIONS</div><h3>Bon à savoir</h3><div style=\"max-width:680px;margin-top:14px\"><details><summary>C’est gratuit ?</summary><p>Oui. Pas de mot de passe : tu te connectes avec un code envoyé par e-mail.</p></details><details><summary>Qui peut voter ?</summary><p>Seuls les invités de l’activité. Seuls les « oui » comptent pour atteindre le quorum.</p></details><details><summary>Qui décide du quorum ?</summary><p>L’administrateur du projet fixe le nombre de « oui » nécessaires pour chaque activité.</p></details><details><summary>Et si je change d’avis ?</summary><p>Tu peux modifier ta réponse à tout moment. Le verrouillage se recalcule automatiquement.</p></details></div></div></section>\n<section class=\"final\"><h3>Prêt à lancer la prochaine sortie ?</h3><p>Un e-mail, un code, et ton groupe est lancé.</p><button class=\"cta\" data-a=\"goLogin\">Se connecter</button></section>\n<footer>Lobby · Sorties entre amis · lobby.paceapp.fr</footer></div>";
@@ -364,13 +388,14 @@ function viewHome(){
     +'<div class="sub" style="margin-top:5px">'+(next?'Prochaine sortie : <b style="color:var(--gold)">'+esc(fmtFull(next.starts_at))+'</b>':st.acts.length+' activité'+(st.acts.length>1?'s':''))+'</div>'
     +'<div class="bar"><i style="width:'+pct(st.locked,st.acts.length||1)+'%"></i></div>'
     +'<div class="meta"><div class="avs">'+avs(st.members)+'</div><span class="sub">'+st.locked+'/'+st.acts.length+' bloquées</span></div></div>'}).join('')+'</div>';
+  h+=histHTML('home',S.d.log,true);
   return h;
 }
 const quickRow=()=>'<input class="in qdt" type="datetime-local" aria-label="Date proposée">';
 function codeBlock(p){
   const exp=new Date(p.invite_expires_at),active=exp>new Date();
   const link=location.origin+location.pathname+'?j='+p.invite_code;
-  return '<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">CODE D’INVITATION</div><div class="code" style="margin:4px 0">'+esc(p.invite_code)+'</div>'+(active?'<span class="chip">expire '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">EXPIRÉ</span>')
+  return '<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">CODE D’INVITATION</div><div class="codebox'+(S.codeFx?' fx':'')+'"><div class="code">'+esc(p.invite_code)+'</div>'+(S.codeFx?[...Array(10)].map((_,i)=>'<i style="--a:'+(i*36)+'deg"></i>').join(''):'')+'</div>'+(active?'<span class="chip">expire '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">EXPIRÉ</span>')
   +'<div class="row" style="margin-top:10px;gap:6px"><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(link)+'">Copier le lien</button><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(p.invite_code)+'">Copier le code</button></div>'
   +(p.admin_id===S.me.id?'<div class="sub" style="margin-top:10px">Renouveler le code pour :</div><div class="row" style="gap:6px;margin-top:5px"><button class="btn" style="flex:1" data-a="regen" data-h="1">1 h</button><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button></div>':'')+'</div>';
 }
@@ -391,6 +416,7 @@ function viewProject(){
   h+='</div><div>';
   h+='<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">MEMBRES</div><div class="avs" style="margin-top:8px">'+avs(st.members)+'</div><div class="sub" style="margin-top:8px">'+st.members.map(u=>esc(nameOf(u))).join(', ')+'</div></div>';
   h+=codeBlock(p);
+  h+=histHTML('p'+p.id,S.d.log.filter(e=>e.project_id===p.id),false);
   if(admin) h+='<button class="btn ghost" data-a="delP" style="color:var(--coral)">Supprimer ce projet</button>';
   h+='</div></div>';
   return h;
@@ -426,6 +452,7 @@ function viewActivity(){
     +members.map(u=>'<button class="btn'+(invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>'
     +'<div style="margin-top:10px"><button class="btn ghost" data-a="delA" style="color:var(--coral);padding:0">Supprimer l’activité</button></div></div>';
   }
+  h+=histHTML('a'+a.id,S.d.log.filter(e=>e.activity_id===a.id),false);
   h+='</div><div>';
   const days=[...Array(7)].map((_,i)=>addD(S.week,i));
   const lockDay=locked?iso(pd(locked.starts_at)):null;
@@ -444,6 +471,63 @@ function viewActivity(){
   h+='<div class="cta2" style="margin-top:8px"><input class="in" id="st" type="time" value="20:00" style="margin:0;flex:1;max-width:110px" aria-label="Heure"><button class="btn coral" data-a="newSlot" style="flex:1;height:38px">+ Proposer ce créneau</button></div>';
   h+='</div></div>';
   return h;
+}
+
+// ---------- historique ----------
+const LI={
+ ok:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8fbf8f"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#1a1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ no:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#e0765c"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#1a1020" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ clr:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#3a3550"/><path d="M6 10h8" stroke="#a49db8" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ lock:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#e8b75c"/><rect x="6" y="9" width="8" height="6" rx="1.5" fill="#1a1020"/><path d="M7.5 9V7.5a2.5 2.5 0 015 0V9" fill="none" stroke="#1a1020" stroke-width="1.8"/></svg>',
+ plus:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8ab4d8"/><path d="M10 5.5v9M5.5 10h9" stroke="#1a1020" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ cal:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8ab4d8"/><rect x="5.5" y="6.5" width="9" height="8" rx="1.8" fill="none" stroke="#1a1020" stroke-width="1.8"/><path d="M5.5 9h9" stroke="#1a1020" stroke-width="1.8"/></svg>',
+ edit:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#c59ad6"/><path d="M6.5 13.5l.6-2.6 5.4-5.4 2 2-5.4 5.4z" fill="#1a1020"/></svg>',
+ user:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8fbf8f"/><circle cx="10" cy="8" r="2.6" fill="#1a1020"/><path d="M5.5 15c.6-3 2.2-4 4.5-4s3.9 1 4.5 4z" fill="#1a1020"/></svg>'};
+function logInfo(e){
+  const d=e.detail||{},who=e.user_id?nameOf(e.user_id):'Quelqu’un',t='« '+(d.title||'activité')+' »',at=d.at?fmtFull(d.at):'';
+  switch(e.kind){
+   case 'act_new':return ['plus',who+' a créé '+t];
+   case 'act_yes':return ['ok',who+' veut faire '+t];
+   case 'act_no':return ['no',who+' ne vient pas : '+t];
+   case 'act_clear':return ['clr',who+' a retiré son avis sur '+t];
+   case 'slot_new':return ['cal',who+' propose le '+at+' · '+t];
+   case 'slot_yes':return ['ok',who+' est là le '+at+' · '+t];
+   case 'slot_no':return ['no',who+' n’est pas là le '+at];
+   case 'slot_clear':return ['clr',who+' a retiré sa réponse du '+at];
+   case 'slot_del':return ['no',who+' a supprimé le créneau du '+at];
+   case 'slot_avail':return ['edit',who+' a marqué le '+at+(d.available?' libre':' pas libre')];
+   case 'lock':return ['lock','Date bloquée pour '+t+' : '+at];
+   case 'unlock':return ['edit','Date débloquée pour '+t];
+   case 'quorum':return ['edit',who+' a changé le seuil de '+t+' : '+d.from+' → '+d.to];
+   case 'join':return ['user',who+' a rejoint le projet'];
+  }
+  return ['clr',who+' · '+e.kind];
+}
+function ago(s){const m=Math.round((Date.now()-new Date(s))/6e4);if(m<1)return 'à l’instant';if(m<60)return m+' min';const h=Math.round(m/60);if(h<24)return h+' h';const j=Math.round(h/24);return j+' j'}
+const seenTs=()=>{try{return localStorage.getItem('lobby_seen')||''}catch(e){return ''}};
+function histHTML(key,list,withProj){
+  const open=!!S.hist[key],full=!!S.histFull[key];
+  const seen=seenTs(),nw=list.filter(e=>e.user_id!==S.me.id&&e.created_at>seen).length;
+  const rows=list.slice(0,full?40:5);
+  const row=e=>{const [ic,tx]=logInfo(e),pj=withProj?(S.d.projects.find(x=>x.id===e.project_id)||{}).title:'';return '<div class="lrow"><span class="li">'+LI[ic]+'</span><div class="lt"><span>'+esc(tx)+'</span>'+(pj?'<small>'+esc(pj)+'</small>':'')+'</div><time>'+esc(ago(e.created_at))+'</time></div>'};
+  let h='<div class="card hist"><button class="hh" data-a="hist" data-k="'+esc(key)+'"><span class="sub" style="font-weight:900;letter-spacing:.1em">HISTORIQUE</span>'+(nw?'<span class="chip coral">'+nw+' nouveau'+(nw>1?'x':'')+'</span>':'<span class="chip">'+list.length+'</span>')+'<span class="chev'+(open?' o':'')+'">⌄</span></button>';
+  if(!open) return h+(list.length?'<div class="lprev">'+esc(logInfo(list[0])[1])+'</div>':'<div class="lprev">Rien pour l’instant</div>')+'</div>';
+  if(!list.length) return h+'<div class="lprev">Rien pour l’instant. Les votes et changements apparaîtront ici.</div></div>';
+  h+='<div class="lbody">'+rows.map(row).join('')+'</div>';
+  if(list.length>5) h+='<button class="btn ghost" style="margin-top:4px;padding:0" data-a="histMore" data-k="'+esc(key)+'">'+(full?'Réduire':'Tout voir ('+Math.min(40,list.length)+')')+'</button>';
+  return h+'</div>';
+}
+function confirmHTML(){
+  const c=S.confirm;if(!c)return '';
+  return '<div class="onb"><div class="pn" style="max-width:380px"><h2>'+esc(c.t)+'</h2><p>'+c.b+'</p><div class="row" style="gap:8px"><button class="btn" style="flex:1;height:38px" data-a="cfNo">Annuler</button><button class="btn coral" style="flex:1;height:38px;font-size:13px" data-a="cfYes">'+esc(c.ok)+'</button></div></div></div>';
+}
+let _rtOn=false,_rtT;
+function startRealtime(){
+  if(_rtOn||!S.me)return;_rtOn=true;
+  try{sb.channel('lobby-log').on('postgres_changes',{event:'INSERT',schema:'lobby',table:'activity_log'},pl=>{
+    const e=pl.new;clearTimeout(_rtT);
+    refresh().then(()=>{if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});
+  }).subscribe()}catch(x){console.warn(x)}
 }
 // ---------- installation + notifications ----------
 const Install={
@@ -562,7 +646,19 @@ async function act(btn){
       r=await L.from('slots').insert(dates.map(d=>({activity_id:aid,created_by:S.me.id,starts_at:new Date(d).toISOString()})));if(r.error)throw r.error;
       await load();S.pid=pid;S.view='project';S.form=null;toast('Prêt ! Envoie le code à ton invité.');return render();
     }
+    if(a==='hist'){const k=btn.dataset.k;S.hist[k]=!S.hist[k];if(S.hist[k]){try{localStorage.setItem('lobby_seen',new Date().toISOString())}catch(e){}}return render()}
+    if(a==='histMore'){const k=btn.dataset.k;S.histFull[k]=!S.histFull[k];return render()}
+    if(a==='cfNo'){S.confirm=null;return render()}
+    if(a==='cfYes'){const c=S.confirm;S.confirm=null;if(c&&c.kind==='regen'){
+      const exp=new Date(Date.now()+c.h*3600e3).toISOString();
+      const {error}=await L.rpc('regenerate_invite',{pid:S.pid,expires:exp});if(error)throw error;
+      S.codeFx=true;await load();render();S.codeFx=false;toast('Nouveau code créé, l’ancien est révoqué');
+      setTimeout(()=>document.querySelectorAll('.codebox.fx').forEach(x=>x.classList.remove('fx')),2400);return}
+      return render()}
     if(a==='regen'){
+      const h=Number(btn.dataset.h),lab=h===1?'1 heure':h===24?'24 heures':'7 jours';
+      S.confirm={kind:'regen',h,t:'Renouveler le code ?',b:'Attention : l’<b>ancien code et son lien seront révoqués</b> immédiatement. Plus personne ne pourra rejoindre avec. Le nouveau code sera valable <b>'+lab+'</b>.',ok:'Renouveler'};return render()}
+    if(a==='regen_old'){
       const exp=new Date(Date.now()+Number(btn.dataset.h)*3600e3).toISOString();
       const {error}=await L.rpc('regenerate_invite',{pid:S.pid,expires:exp});if(error)throw error;
       toast('Nouveau code créé');return refresh();
