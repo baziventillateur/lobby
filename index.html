@@ -176,6 +176,15 @@ textarea.in{height:76px;padding:9px 11px;resize:vertical}
 @keyframes cpop{0%{transform:scale(.6);opacity:0;filter:blur(6px)}60%{transform:scale(1.12);opacity:1;filter:blur(0)}100%{transform:scale(1)}}
 @keyframes cring{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
 @keyframes cspark{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(78px)}}
+
+.thumb{flex:0 0 52px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);overflow:hidden}
+.thumb span{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.thumb.big{width:100%;height:150px;border-radius:var(--r);font-size:64px;flex:none;box-shadow:0 3px 0 #0c0a14,0 16px 28px rgba(0,0,0,.3)}
+.ahero{position:relative;margin-bottom:12px}
+.ahb{position:absolute;right:10px;bottom:10px;background:rgba(22,20,31,.85);backdrop-filter:blur(6px)}
+.egrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.eb{aspect-ratio:1;border-radius:11px;border:1px solid var(--line);background:#2a2639;font-size:20px;cursor:pointer;transition:transform .1s}
+.eb:hover{transform:scale(1.1)}.eb.on{border-color:var(--gold);background:#3a2f18}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -264,7 +273,7 @@ const DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-const S={hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
+const S={look:null,lookE:null,hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
 
 // ---------- utilitaires ----------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2000)}
@@ -327,7 +336,7 @@ function render(){
   if(!S.onbChk){S.onbChk=1;if(!Onb.done())S.onb={i:0}}
   if(Push.st===null&&!Push.chk){Push.chk=1;Push.check()}
   const key=S.view+(S.pid||'')+(S.aid||'')+(S.onb?'o':'');
-  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+confirmHTML();
+  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+confirmHTML()+(S.look?lookHTML():'');
   startRealtime();
   if(key!==S._k){S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
 }
@@ -410,7 +419,7 @@ function viewProject(){
   h+=st.acts.map((a,i)=>{
     const yes=S.d.av.filter(v=>v.activity_id===a.id&&v.choice==='oui').length;
     const slot=S.d.slots.find(s=>s.id===a.locked_slot_id);
-    return '<div class="card click'+(slot?' lock':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'"><div class="row" style="gap:12px"><div style="min-width:0;flex:1"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="big">'+esc(a.title)+'</span>'+(slot?'<span class="chip gold">DATE BLOQUÉE</span>':'<span class="chip">en attente</span>')+'</div>'
+    return '<div class="card click'+(slot?' lock':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'"><div class="row" style="gap:12px">'+thumb(a)+'<div style="min-width:0;flex:1"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="big">'+esc(a.title)+'</span>'+(slot?'<span class="chip gold">DATE BLOQUÉE</span>':'<span class="chip">en attente</span>')+'</div>'
     +'<div class="sub" style="margin-top:6px">'+(slot?'<b style="color:var(--gold)">'+esc(fmtFull(slot.starts_at))+'</b> · ':'')+(yes>=a.quorum?'Activité validée':'Il reste '+(a.quorum-yes)+' « oui »')+'</div></div>'+ring(yes,a.quorum,slot?'#e8b75c':'#8fbf8f')+'</div></div>';
   }).join('');
   h+='</div><div>';
@@ -436,9 +445,10 @@ function viewActivity(){
   const actOk=yesAct.length>=a.quorum;
   const best=slots.filter(s=>s.available).map(s=>sv(s.id).filter(v=>v.choice==='oui').length).sort((x,y)=>y-x)[0]||0;
   let h=pageHead(true,a.title,'Projet : '+esc(p.title));
+  const canEdit=admin||a.created_by===S.me.id;
   h+='<div class="cols eq"><div>';
+  h+='<div class="ahero">'+thumb(a,'big')+(canEdit?'<button class="btn ahb" data-a="lookOpen">✎ Modifier l’image</button>':'')+'</div>';
   if(a.description) h+='<div class="desc">'+esc(a.description)+'</div>';
-  if(safeUrl(a.images[0])) h+='<img class="pic" src="'+esc(safeUrl(a.images[0]))+'" alt="">';
   if(safeUrl(a.link)) h+='<div style="margin-bottom:10px"><a class="lnk" href="'+esc(safeUrl(a.link))+'" target="_blank" rel="noopener">'+esc(a.link)+'</a></div>';
   if(actOk&&locked){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];h+='<div class="ready"><b>🎉 Sortie prête !</b><div class="sub" style="margin-top:3px;color:var(--txt)">Activité validée et date bloquée : '+esc(fmtFull(locked.starts_at))+'</div>'+[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>'}
   h+='<div class="board"><div class="stpb'+(actOk?' done':'')+'">'+ring(yesAct.length,a.quorum,actOk?'#e8b75c':'#8fbf8f')+'<div class="tx"><span class="n">ACTIVITÉ</span><span class="v">'+(actOk?'Validée':yesAct.length+' / '+a.quorum+' veulent')+'</span><span class="s">'+(actOk?'Assez de monde':'Il reste '+(a.quorum-yesAct.length)+' « oui »')+'</span></div></div>'
@@ -473,6 +483,28 @@ function viewActivity(){
   return h;
 }
 
+
+// ---------- visuel d'activité ----------
+const KW=[[/resto|restaurant|d[iî]ner|d[eé]jeuner|brunch|manger|repas/i,'🍽️'],[/bowling/i,'🎳'],[/cin[eé]|film/i,'🎬'],[/bar\b|verre|ap[eé]ro|cocktail/i,'🍹'],[/caf[eé]|coffee/i,'☕'],[/foot/i,'⚽'],[/basket/i,'🏀'],[/tennis|padel/i,'🎾'],[/rando|balade|marche/i,'🥾'],[/plage|mer\b/i,'🏖️'],[/voyage|week-?end|vacances/i,'✈️'],[/soir[eé]e|f[eê]te|party|anniv/i,'🎉'],[/karaok/i,'🎤'],[/escape/i,'🔐'],[/jeu|jeux/i,'🎲'],[/concert|musique/i,'🎵'],[/piscine|natation/i,'🏊'],[/ski/i,'⛷️'],[/pique-?nique|barbecue|bbq/i,'🧺'],[/shopping/i,'🛍️'],[/mus[eé]e|expo/i,'🖼️'],[/spa\b/i,'🧖'],[/kart/i,'🏎️']];
+const FB=['🎈','🍕','🎯','🌟','🎪','🚲','🎸','🍿'];
+const GR=[['#e0765c','#a8453a'],['#e8b75c','#a97a2a'],['#8ab4d8','#46739c'],['#8fbf8f','#4c8a64'],['#c59ad6','#7d5a96'],['#f2a6a0','#b9605f']];
+const hsh=id=>[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const EMOJIS=['🍽️','🎳','🎬','🍹','☕','⚽','🏀','🎾','🥾','🏖️','✈️','🎉','🎤','🔐','🎲','🎵','🏊','⛷️','🧺','🛍️','🖼️','🧖','🏎️','🍕','🎯','🎸'];
+function look(a){
+  let e=a.icon;if(!e){const k=KW.find(x=>x[0].test(a.title||''));e=k?k[1]:FB[hsh(a.id)%FB.length]}
+  const g=GR[hsh(a.id)%GR.length];return {e,g};
+}
+function thumb(a,cls){
+  const l=look(a),img=safeUrl((a.images||[])[0]);
+  return '<div class="thumb '+(cls||'')+'" style="background:'+(img?'#15121e url(\''+esc(img)+'\') center/cover':'linear-gradient(135deg,'+l.g[0]+','+l.g[1]+')')+'">'+(img?'':'<span>'+l.e+'</span>')+'</div>';
+}
+function lookHTML(){
+  const a=S.d.acts.find(x=>x.id===S.look);if(!a)return '';
+  const cur=a.icon||look(a).e;
+  return '<div class="onb"><div class="pn" style="max-width:400px"><h2>Image de l’activité</h2><p>Choisis une icône, ou ajoute une photo (restaurant, lieu…).</p><div class="egrid">'+EMOJIS.map(e=>'<button class="eb'+(e===cur?' on':'')+'" data-a="pickE" data-e="'+e+'">'+e+'</button>').join('')+'</div>'
+  +'<input class="in" id="lkimg" placeholder="Lien d’une image (https://…)" value="'+esc(safeUrl((a.images||[])[0]))+'" style="margin-top:10px"><div class="sub" style="margin:-2px 0 10px">Laisse vide pour garder l’icône.</div>'
+  +'<div class="row" style="gap:8px"><button class="btn" style="flex:1;height:38px" data-a="lkNo">Annuler</button><button class="btn gold" style="flex:1;height:38px;font-size:13px" data-a="lkSave">Enregistrer</button></div></div></div>';
+}
 // ---------- historique ----------
 const LI={
  ok:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#8fbf8f"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#1a1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -648,6 +680,12 @@ async function act(btn){
     }
     if(a==='hist'){const k=btn.dataset.k;S.hist[k]=!S.hist[k];if(S.hist[k]){try{localStorage.setItem('lobby_seen',new Date().toISOString())}catch(e){}}return render()}
     if(a==='histMore'){const k=btn.dataset.k;S.histFull[k]=!S.histFull[k];return render()}
+    if(a==='lookOpen'){S.look=S.aid;S.lookE=null;return render()}
+    if(a==='lkNo'){S.look=null;S.lookE=null;return render()}
+    if(a==='pickE'){S.lookE=btn.dataset.e;const x=S.d.acts.find(v=>v.id===S.look);if(x)x.icon=S.lookE;const im=$('lkimg');const keep=im?im.value:'';render();const n=$('lkimg');if(n)n.value=keep;return}
+    if(a==='lkSave'){const x=S.d.acts.find(v=>v.id===S.look);const img=($('lkimg').value||'').trim();
+      const {error}=await L.rpc('set_activity_look',{p_aid:S.look,p_icon:S.lookE||x.icon||null,p_image:img});if(error)throw error;
+      S.look=null;S.lookE=null;toast('Image mise à jour');return refresh()}
     if(a==='cfNo'){S.confirm=null;return render()}
     if(a==='cfYes'){const c=S.confirm;S.confirm=null;if(c&&c.kind==='regen'){
       const exp=new Date(Date.now()+c.h*3600e3).toISOString();
