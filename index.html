@@ -216,9 +216,9 @@ const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\">
 function viewLanding(){return LANDING}
 function viewLogin(){
   return '<div class="brand">LOBBY</div><h1>Sorties entre amis</h1><div class="sub">Organise une sortie : dates, activités, et tout le monde vote.</div>'
-  +'<div class="card" style="margin-top:14px"><b style="font-size:13px">Connexion</b><div class="sub" style="margin:2px 0 8px">Un code à 6 chiffres est envoyé à ton e-mail.</div>'
+  +'<div class="card" style="margin-top:14px"><b style="font-size:13px">Connexion</b><div class="sub" style="margin:2px 0 8px">Un code est envoyé à ton e-mail.</div>'
   +'<input class="in" id="em" type="email" placeholder="ton e-mail" autocomplete="email" value="'+esc(S.email)+'">'
-  +(S.authStep?'<input class="in" id="cd" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">':'')
+  +(S.authStep?'<input class="in" id="cd" inputmode="numeric" maxlength="10" placeholder="Code reçu par e-mail" autocomplete="one-time-code">':'')
   +'<button class="btn gold wide" data-a="'+(S.authStep?'verify':'send')+'">'+(S.authStep?'Entrer':'Recevoir le code')+'</button>'
   +'<div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div>'
   +(sessionStorage.getItem('lobby_join')?'<div class="hint">Tu as été invité(e) : connecte-toi pour rejoindre le projet.</div>':'');
