@@ -733,8 +733,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='1.9';
+const VERSION='2.0';
 const VERSIONS=[
+ ['2.0','28/11/2026 23:35','Célébration (confettis, carillon) quand une sortie devient prête et quand un pari est résolu'],
  ['1.9','28/11/2026 23:20','Petite célébration (animation, confettis, son léger et vibration) quand tu installes l’app ou actives les notifications'],
  ['1.8','28/11/2026 23:05','Rappels discrets : proposition de mise à jour dès l’arrivée, invitation à installer l’app et à activer les notifications (espacées de quelques jours) ; bouton de thème sur la landing'],
  ['1.7','28/11/2026 22:40','Trois thèmes : Standard (inchangé), Clair et Sombre, avec contrastes retravaillés ; choix en bas de page, mémorisé'],
@@ -916,7 +917,7 @@ function startRealtime(){
   if(_rtOn||!S.me)return;_rtOn=true;
   try{sb.channel('lobby-live')
    .on('postgres_changes',{event:'INSERT',schema:'lobby',table:'activity_log'},pl=>{
-    const e=pl.new;refresh().then(()=>{if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});})
+    const e=pl.new;refresh().then(()=>{if(e&&e.kind==='lock')Fx.party('🔒','Sortie prête : '+((e.detail&&e.detail.title)||'')+' !');else if(e&&e.kind==='bet_res')Fx.party('🏆','Pari résolu !');if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});})
    .on('postgres_changes',{event:'*',schema:'lobby',table:'bets'},()=>{if(!S.drawing)refresh()})
    .on('postgres_changes',{event:'*',schema:'lobby',table:'bet_verdicts'},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'lobby',table:'messages'},pl=>{
