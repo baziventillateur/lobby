@@ -6,74 +6,167 @@
 <title>Lobby · Organise vos sorties entre amis</title>
 <meta name="description" content="Lobby : propose des dates, invite tes amis, et verrouille la sortie dès que le quorum de oui est atteint.">
 <meta name="theme-color" content="#16141f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{if(typeof S!=="undefined"&&S.me&&S.d)render()}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#16141f;--surf:#211e2d;--surf2:#2a2639;--line:#3a3550;--txt:#f3eee3;--mut:#a49db8;--gold:#e8b75c;--coral:#e0765c;--sage:#8fbf8f;--sky:#8ab4d8;--ink:#1a1020}
+:root{--bg:#16141f;--surf:#211e2d;--surf2:#2a2639;--line:#3a3550;--txt:#f3eee3;--mut:#a49db8;--gold:#e8b75c;--coral:#e0765c;--sage:#8fbf8f;--sky:#8ab4d8;--ink:#1a1020;--r:16px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+body{margin:0;min-height:100vh;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);background-image:radial-gradient(700px 380px at 85% -5%,rgba(224,118,92,.13),transparent 70%),radial-gradient(640px 380px at 5% 0,rgba(232,183,92,.10),transparent 70%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:auto,auto,36px 36px,36px 36px;background-attachment:fixed;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit}
-.app{width:100%;max-width:460px;padding:12px 12px 40px}
+.app{width:100%;min-height:100vh}
 .brand{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:900}
 h1{font-size:19px;margin:2px 0}
-.sub{font-size:11px;color:var(--mut)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.chip{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);white-space:nowrap}
+.sub{font-size:11.5px;color:var(--mut)}
+.hidden{display:none!important}
+/* header */
+.hdr{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(22,20,31,.8);border-bottom:1px solid var(--line)}
+.hdr .in2{max-width:1120px;margin:0 auto;padding:0 16px;height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--gold);cursor:pointer;background:none;border:0;padding:0}
+.hr{display:flex;align-items:center;gap:8px}
+.me{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800}
+.me .av{margin:0;width:30px;height:30px;font-size:11px;border-color:rgba(255,255,255,.12)}
+.ib{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--surf);color:var(--mut);cursor:pointer;display:grid;place-items:center;position:relative;box-shadow:0 2px 0 #0c0a14;transition:transform .1s}
+.ib:hover{color:var(--txt);transform:translateY(-1px)}
+.ib.on{color:var(--gold);border-color:rgba(232,183,92,.5)}
+.ib i{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--coral);border:2px solid var(--surf)}
+.main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+.ptitle{margin:4px 0 16px}
+.ptitle h1{font-size:clamp(24px,4.2vw,36px);letter-spacing:-.02em;line-height:1.1;margin:0}
+.ptitle .sub{font-size:13px;margin-top:4px}
+.back{cursor:pointer;background:none;border:0;color:var(--mut);font-weight:800;font-size:12px;padding:0 0 6px;display:inline-flex;gap:4px;align-items:center}
+.back:hover{color:var(--txt)}
+/* boutons */
+.btn{cursor:pointer;border-radius:11px;border:1px solid var(--line);background:linear-gradient(180deg,#2e2a40,#262236);color:var(--txt);font-weight:800;font-size:12px;padding:0 12px;height:32px;box-shadow:0 2px 0 #0c0a14;transition:transform .1s,filter .15s,box-shadow .1s;white-space:nowrap}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.coral{background:linear-gradient(180deg,#ea8a70,#d96d52);border-color:#d96d52;color:var(--ink)}
+.btn.gold,.btn.on{background:linear-gradient(180deg,#f0c670,#dcaa4f);border-color:#dcaa4f;color:var(--ink);box-shadow:0 2px 0 #8f6a22}
+.btn.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--mut)}
+.btn.no.on{background:linear-gradient(180deg,#ea8a70,#d96d52);border-color:#d96d52;box-shadow:0 2px 0 #8f3a26}
+.btn.wide{width:100%;height:38px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.chip{display:inline-block;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--surf2);border:1px solid var(--line);white-space:nowrap;letter-spacing:.03em}
 .chip.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .chip.coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
-.btn{cursor:pointer;border-radius:10px;border:2px solid var(--line);background:var(--surf2);color:var(--txt);font-weight:800;font-size:11px;padding:0 10px;height:30px;box-shadow:0 2px 0 #0c0a14;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(2px);box-shadow:none}
-.btn.coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
-.btn.gold,.btn.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
-.btn.ghost{background:transparent;box-shadow:none}
-.btn.no.on{background:var(--coral);border-color:var(--coral)}
-.btn.wide{width:100%;height:36px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.card{background:var(--surf);border:2px solid var(--line);border-radius:12px;padding:9px;margin-bottom:7px;box-shadow:0 2px 0 #0c0a14}
-.card.lock{border-color:var(--gold)}
-.card.click{cursor:pointer}
+.chip.sage{background:rgba(143,191,143,.15);border-color:rgba(143,191,143,.5);color:var(--sage)}
+/* cartes */
+.card{position:relative;background:linear-gradient(180deg,#262236,#1e1b2b);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 3px 0 #0c0a14,0 16px 28px rgba(0,0,0,.25)}
+.card.click{cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card.click:hover{transform:translateY(-3px);border-color:#5a5278;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 6px 0 #0c0a14,0 24px 36px rgba(0,0,0,.32)}
+.card.lock{border-color:rgba(232,183,92,.7);background:linear-gradient(180deg,#2d2619,#221d15)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.big{font-size:15px;font-weight:900;line-height:1.2}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
+.big{font-size:16px;font-weight:900;line-height:1.2;letter-spacing:-.01em}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .avs{display:flex;padding-left:5px;min-height:26px;align-items:center;flex-wrap:wrap}
-.av{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--ink);margin-left:-5px}
-.bar{height:7px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--surf2) 0 8px,var(--bg) 8px 10px);overflow:hidden;margin-top:7px}
-.bar i{display:block;height:100%;background:var(--sage);transition:width .5s}
-.card.lock .bar i{background:var(--gold)}
-.in{width:100%;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--txt);padding:0 9px;font-size:13px;margin-bottom:6px}
-textarea.in{height:64px;padding:7px 9px;resize:vertical}
-.form{display:none;margin-bottom:8px}
-.form.show{display:block}
-.sec{font-size:12px;font-weight:900;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
-.empty{font-size:12px;color:var(--mut);padding:10px;border:2px dashed var(--line);border-radius:10px;text-align:center}
-.board{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-.stp{background:var(--surf);border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:84px;display:flex;flex-direction:column;gap:3px}
-.stp.done{border:2px solid var(--gold);background:#2b2416}
-.stp .n{font-size:9px;font-weight:900;color:var(--mut);letter-spacing:.1em}
-.stp.done .n{color:var(--gold)}
-.stp .v{font-size:12px;font-weight:800;line-height:1.25}
-.stp .s{font-size:10px;color:var(--mut);margin-top:auto}
-.week{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:5px}
-.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.day{background:var(--surf);border:2px solid var(--line);border-radius:10px;padding:5px 0 4px;color:var(--txt);cursor:pointer;text-align:center}
-.day small{display:block;font-size:9px;color:var(--mut);font-weight:800}
-.day b{display:block;font-size:14px}
-.day.on{border-color:var(--coral);background:#2e2330}
-.day.lk{border-color:var(--gold)}
-.day i{display:block;width:5px;height:5px;border-radius:2px;background:var(--sky);margin:3px auto 0}
-.day i.off{background:transparent}
-.code{font-size:22px;font-weight:900;letter-spacing:.18em;color:var(--gold)}
-.hint{background:var(--surf2);border-radius:10px;padding:8px;font-size:11px;color:var(--mut);margin:6px 0;line-height:1.4}
-.msg{font-size:12px;color:var(--mut);margin-top:6px;min-height:14px}
-.msg.err{color:var(--coral)}
-.toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:900;padding:8px 14px;border-radius:12px;font-size:12px;z-index:9}
-.hidden{display:none!important}
+.av{width:26px;height:26px;border-radius:50%;border:2px solid #211e2d;display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--ink);margin-left:-5px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.bar{height:8px;border-radius:5px;background:#15121e;overflow:hidden;margin-top:9px;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#7fb27f,#a6d3a6)}
+.card.lock .bar i,.stpb.done .bar i{background:linear-gradient(90deg,#d9a44a,#f2cd82)}
+.in{width:100%;height:38px;border-radius:11px;border:1px solid var(--line);background:#15121e;color:var(--txt);padding:0 11px;font-size:13px;margin-bottom:8px;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);transition:border-color .15s,box-shadow .15s}
+.in:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,183,92,.18)}
+textarea.in{height:76px;padding:9px 11px;resize:vertical}
+.form{display:none;margin-bottom:6px}.form.show{display:block}
+.sec{font-size:13px;font-weight:900;margin:18px 0 10px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.01em}
+.sec .sub{font-weight:700}
+.empty{font-size:13px;color:var(--mut);padding:26px 14px;border:2px dashed var(--line);border-radius:var(--r);text-align:center;line-height:1.5}
+.hint{background:rgba(42,38,57,.7);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mut);margin:8px 0;line-height:1.5}
+.msg{font-size:12px;color:var(--mut);margin-top:6px;min-height:14px}.msg.err{color:var(--coral)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:900;padding:9px 16px;border-radius:13px;font-size:12.5px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
 .lnk{color:var(--sky);font-size:12px;word-break:break-all}
-.desc{font-size:12px;line-height:1.45;white-space:pre-line;margin:6px 0}
-.pic{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:2px solid var(--line);margin:6px 0}
+.desc{font-size:13px;line-height:1.55;white-space:pre-line;margin:8px 0}
+.pic{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:6px 0;border:1px solid var(--line)}
+.code{font-size:28px;font-weight:900;letter-spacing:.2em;color:var(--gold);text-shadow:0 0 24px rgba(232,183,92,.25)}
+/* mises en page */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.grid .card{margin:0}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+.cols.eq{grid-template-columns:1fr 1fr}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:linear-gradient(180deg,#262236,#1e1b2b);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 #0c0a14}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1}
+.kpi span{font-size:10.5px;color:var(--mut);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tile{cursor:pointer;text-align:left;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#2a2639,#211e2f);color:var(--txt);padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 #0c0a14,0 12px 22px rgba(0,0,0,.2);transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);border-color:#5a5278}
+.tile.pri{background:linear-gradient(160deg,#e9876c,#d56a4f);border-color:#d56a4f;color:var(--ink)}
+.tile svg{width:34px;height:34px}
+.tile b{font-size:13.5px}.tile small{font-size:11px;opacity:.75;line-height:1.3}
+.ring{width:58px;height:58px;flex:0 0 58px}
+.rg{transition:stroke-dasharray .6s}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.stpb{background:linear-gradient(180deg,#262236,#1e1b2b);border:1px dashed var(--line);border-radius:var(--r);padding:12px;display:flex;gap:10px;align-items:center;min-height:96px}
+.stpb.done{border:1px solid rgba(232,183,92,.7);background:linear-gradient(180deg,#2d2619,#221d15)}
+.stpb .tx{min-width:0;flex:1}
+.stpb .n{font-size:9.5px;font-weight:900;color:var(--mut);letter-spacing:.12em}
+.stpb.done .n{color:var(--gold)}
+.stpb .v{font-size:13.5px;font-weight:900;line-height:1.25;display:block;margin-top:2px}
+.stpb .s{font-size:11px;color:var(--mut);display:block;margin-top:2px}
+.ready{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--gold);background:linear-gradient(135deg,#3a2f18,#2a2214);padding:14px;margin-bottom:12px;font-size:13px}
+.ready b{font-size:16px;color:var(--gold)}
+.cf{position:absolute;top:-8px;width:7px;height:11px;border-radius:2px;opacity:0;animation:cf 2.2s ease-out forwards}
+@keyframes cf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(110px) rotate(340deg)}}
+.week{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;margin-bottom:10px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:linear-gradient(180deg,#2a2639,#221f30);border:1px solid var(--line);border-radius:12px;padding:8px 0 7px;color:var(--txt);cursor:pointer;text-align:center;box-shadow:0 2px 0 #0c0a14;transition:transform .12s,border-color .12s}
+.day:hover{transform:translateY(-2px)}
+.day small{display:block;font-size:10px;color:var(--mut);font-weight:800}
+.day b{display:block;font-size:16px;margin-top:1px}
+.day.on{border-color:var(--coral);background:linear-gradient(180deg,#3a2a35,#2e2330)}
+.day.lk{border-color:var(--gold)}
+.day i{display:block;width:6px;height:6px;border-radius:3px;background:var(--sky);margin:5px auto 0}
+.day i.off{background:transparent}
+.slot{animation:up .3s both}
+.cta2{display:flex;gap:8px;align-items:center}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:22px 14px;position:relative}
+.auth .box{width:100%;max-width:410px;position:relative}
+.auth .glow{position:absolute;inset:-40px -30px auto;height:180px;background:radial-gradient(200px 90px at 30% 40%,rgba(232,183,92,.25),transparent 70%),radial-gradient(200px 90px at 75% 30%,rgba(224,118,92,.22),transparent 70%);filter:blur(10px);z-index:0}
+.auth .card{position:relative;z-index:1;padding:20px}
+.auth h1{font-size:26px;letter-spacing:-.02em;margin:10px 0 4px}
+/* onboarding */
+.onb{position:fixed;inset:0;z-index:60;background:rgba(14,12,20,.92);backdrop-filter:blur(8px);display:grid;place-items:center;padding:14px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.onb .pn{width:100%;max-width:440px;background:linear-gradient(180deg,#2a2639,#1d1a29);border:1px solid #4a4466;border-radius:24px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.6);position:relative;max-height:94vh;overflow:auto;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(12px)}}
+.onb .art{display:flex;justify-content:center;margin:4px 0 8px}
+.onb .art svg{width:100%;max-width:240px;height:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.4))}
+.onb h2{font-size:22px;margin:0 0 6px;letter-spacing:-.02em;text-align:center}
+.onb p{font-size:13px;color:var(--mut);line-height:1.55;margin:0 0 10px;text-align:center}
+.onb ol,.onb ul{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.7;color:var(--txt)}
+.onb .dots{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.onb .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:all .25s}
+.onb .dots i.on{width:22px;background:var(--gold)}
+.onb .skip{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--mut);font-size:12px;font-weight:800;cursor:pointer}
+.okline{display:flex;gap:10px;align-items:center;background:rgba(143,191,143,.12);border:1px solid rgba(143,191,143,.4);color:var(--sage);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:800;margin-bottom:8px}
+.fl{animation:fl 6s ease-in-out infinite}.fl2{animation:fl 7s ease-in-out -2s infinite}.fl3{animation:fl 5s ease-in-out -1s infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes grow{from{width:0}}
+@keyframes rg{from{stroke-dasharray:0 163.4}}
+.anim .card,.anim .kpi,.anim .tile,.anim .stpb,.anim .day,.anim .ready{animation:up .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.anim .bar i{animation:grow .9s cubic-bezier(.2,.8,.3,1) both .15s}
+.anim .rg{animation:rg 1s cubic-bezier(.2,.8,.3,1) both .15s}
+@media(max-width:900px){
+ .cols,.cols.eq{grid-template-columns:1fr}
+ .board{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .main{padding:14px 12px 50px}
+ .tiles{gap:7px}.tile{padding:10px}.tile small{display:none}
+ .me span{display:none}
+ .code{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- landing ---------- */
-.app.wide{max-width:none;padding:0}
 .lp{width:100%;overflow-x:clip}
 .lp .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
 .lp nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);background:rgba(22,20,31,.82);border-bottom:1px solid var(--line)}
@@ -98,17 +191,15 @@ textarea.in{height:64px;padding:7px 9px;resize:vertical}
 .hero .tr{display:flex;gap:14px;margin-top:18px;font-size:11px;color:var(--mut);flex-wrap:wrap}
 .hero .tr span:before{content:"✓ ";color:var(--sage);font-weight:900}
 .hero svg{width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
-.fl{animation:fl 6s ease-in-out infinite}.fl2{animation:fl 7s ease-in-out -2s infinite}.fl3{animation:fl 5s ease-in-out -1s infinite}
-@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .sect{padding:54px 0 6px}
 .sect .k{font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)}
 .sect h3{font-size:clamp(22px,3.6vw,34px);margin:6px 0 8px;letter-spacing:-.02em;line-height:1.12}
 .sect .lead{color:var(--mut);font-size:14px;line-height:1.55;max-width:560px;margin:0 0 22px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.stp{position:relative;background:linear-gradient(180deg,var(--surf),#1c1928);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 0 #0c0a14,0 18px 30px rgba(0,0,0,.25)}
-.stp .n{position:absolute;top:12px;right:14px;font-size:34px;font-weight:900;color:rgba(255,255,255,.06)}
-.stp svg{width:100%;height:96px;margin-bottom:8px}
-.stp b{font-size:15px}.stp p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.lstep{position:relative;background:linear-gradient(180deg,var(--surf),#1c1928);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 0 #0c0a14,0 18px 30px rgba(0,0,0,.25)}
+.lstep .n{position:absolute;top:12px;right:14px;font-size:34px;font-weight:900;color:rgba(255,255,255,.06)}
+.lstep svg{width:100%;height:96px;margin-bottom:8px}
+.lstep b{font-size:15px}.lstep p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--mut)}
 .feat{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .ft{display:flex;gap:14px;align-items:center;background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 3px 0 #0c0a14}
 .ft svg{flex:0 0 112px;width:112px;height:92px}
@@ -126,17 +217,16 @@ textarea.in{height:64px;padding:7px 9px;resize:vertical}
 .final h3{font-size:clamp(24px,4vw,38px);margin:0 0 8px;letter-spacing:-.02em}
 .final p{color:var(--mut);font-size:14px;margin:0 0 18px}
 .lp footer{border-top:1px solid var(--line);padding:16px 0 24px;font-size:11px;color:var(--mut);text-align:center}
-.loginbox{max-width:420px;margin:0 auto;padding:18px 14px 40px}
-.loginbox .card{box-shadow:0 3px 0 #0c0a14,0 24px 40px rgba(0,0,0,.35)}
 @media(max-width:820px){
  .hero .wrap,.band .wrap{grid-template-columns:1fr}
  .steps,.feat{grid-template-columns:1fr}
  .navr a{display:none}
  .hero{padding-top:22px}
- .stp svg{height:84px}
+ .lstep svg{height:84px}
  .hero .cta,.hero .btns .cta{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.fl,.fl2,.fl3{animation:none}}
+
 </style>
 </head>
 <body>
@@ -206,30 +296,44 @@ async function joinCode(code,silent){
 // ---------- rendu ----------
 function render(){
   const a=$('app');
-  a.classList.toggle('wide',!S.me&&!S.showLogin&&!sessionStorage.getItem('lobby_join'));
-  if(!S.me){if(!S.showLogin&&!sessionStorage.getItem('lobby_join')){a.innerHTML=viewLanding();return}a.innerHTML='<div class="loginbox">'+viewLogin()+'<div style="text-align:center;margin-top:6px"><button class="btn ghost" data-a="goLanding">‹ Présentation</button></div></div>';return}
-  if(!S.d){a.innerHTML='<div class="empty">Chargement…</div>';return}
+  if(!S.me){
+    if(!S.showLogin&&!sessionStorage.getItem('lobby_join')){a.innerHTML=viewLanding();return}
+    a.innerHTML=viewLogin();return}
+  if(!S.d){a.innerHTML='<div class="auth"><div class="sub">Chargement…</div></div>';return}
   if(!S.d.hasProfile){a.innerHTML=viewName();return}
-  a.innerHTML=S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome();
+  if(!S.onbChk){S.onbChk=1;if(!Onb.done())S.onb={i:0}}
+  if(Push.st===null&&!Push.chk){Push.chk=1;Push.check()}
+  const key=S.view+(S.pid||'')+(S.aid||'')+(S.onb?'o':'');
+  a.innerHTML=hdr()+'<div class="main">'+(S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'');
+  if(key!==S._k){S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
 }
-const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"7\" fill=\"#e8b75c\"/><path d=\"M8 6v9h8\" fill=\"none\" stroke=\"#1a1020\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>LOBBY</div>\n<div class=\"navr\"><a href=\"#how\">Comment ça marche</a><a href=\"#feat\">Fonctions</a><a href=\"#faq\">FAQ</a><button class=\"cta sm\" data-a=\"goLogin\">Se connecter</button></div></div></nav>\n<header class=\"hero\"><div class=\"wrap\"><div>\n<span class=\"pill\">● Sorties entre amis, sans prise de tête</span>\n<h2>Fini les 80 messages pour <em>choisir une date</em>.</h2>\n<p>Lobby réunit ton groupe, propose des créneaux sur un calendrier et verrouille la sortie dès que assez d’amis ont dit oui. Simple, rapide, sans mot de passe.</p>\n<div class=\"btns\"><button class=\"cta\" data-a=\"goLogin\">Commencer · c’est gratuit</button><a href=\"#how\" style=\"text-decoration:none\"><button class=\"cta alt\" type=\"button\">Voir comment ça marche</button></a></div>\n<div class=\"tr\"><span>Connexion par code e-mail</span><span>Lien d’invitation</span><span>Mobile et ordinateur</span></div>\n</div><div><svg viewBox=\"0 0 440 400\" role=\"img\" aria-label=\"Aperçu de l'application Lobby sur téléphone\">\n<defs><linearGradient id=\"ph\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2639\"/><stop offset=\"1\" stop-color=\"#1b1827\"/></linearGradient>\n<linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0c670\"/><stop offset=\"1\" stop-color=\"#d9a44a\"/></linearGradient></defs>\n<ellipse cx=\"220\" cy=\"378\" rx=\"150\" ry=\"14\" fill=\"#000\" opacity=\".35\"/>\n<g transform=\"rotate(-4 220 200)\">\n<rect x=\"118\" y=\"16\" width=\"204\" height=\"352\" rx=\"30\" fill=\"url(#ph)\" stroke=\"#4a4466\" stroke-width=\"3\"/>\n<rect x=\"190\" y=\"24\" width=\"60\" height=\"8\" rx=\"4\" fill=\"#16141f\"/>\n<text x=\"136\" y=\"62\" font-size=\"9\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#e8b75c\">LOBBY</text>\n<text x=\"136\" y=\"82\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Week-end à Lyon</text>\n<rect x=\"136\" y=\"94\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e8b75c\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"113\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto le samedi</text>\n<rect x=\"146\" y=\"123\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"123\" width=\"118\" height=\"7\" rx=\"3.5\" fill=\"#8fbf8f\"/>\n<text x=\"146\" y=\"146\" font-size=\"9\" fill=\"#a49db8\">4 oui sur 5 · prêt ✓</text>\n<rect x=\"136\" y=\"164\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"183\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text>\n<rect x=\"146\" y=\"193\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"193\" width=\"62\" height=\"7\" rx=\"3.5\" fill=\"#e0765c\"/>\n<text x=\"146\" y=\"216\" font-size=\"9\" fill=\"#a49db8\">Il reste 2 oui</text>\n<g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\">\n<text x=\"150\" y=\"250\">Lu</text><text x=\"173\" y=\"250\">Ma</text><text x=\"196\" y=\"250\">Me</text><text x=\"219\" y=\"250\">Je</text><text x=\"242\" y=\"250\">Ve</text><text x=\"265\" y=\"250\">Sa</text><text x=\"288\" y=\"250\">Di</text></g>\n<g>\n<rect x=\"138\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"161\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"184\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"207\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"230\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"253\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"url(#gd)\"/>\n<rect x=\"276\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<text x=\"265\" y=\"273\" font-size=\"10\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1a1020\">🔒</text>\n</g>\n<rect x=\"136\" y=\"294\" width=\"168\" height=\"26\" rx=\"10\" fill=\"url(#gd)\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">Je suis là ✓</text>\n<g transform=\"translate(150 344)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g><g><circle cx=\"54\" cy=\"0\" r=\"13\" fill=\"#c59ad6\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"54\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">JO</text></g></g>\n</g>\n<g class=\"fl\"><g transform=\"translate(330 70) rotate(6)\"><rect width=\"104\" height=\"46\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#1a1020\">DATE VALIDÉE</text><text x=\"12\" y=\"35\" font-size=\"13\" font-weight=\"900\" fill=\"#1a1020\">Sam. 14 · 20h</text></g></g>\n<g class=\"fl2\"><g transform=\"translate(10 150) rotate(-6)\"><rect width=\"112\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"23\" r=\"13\" fill=\"#8fbf8f\"/><text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">✓</text><text x=\"42\" y=\"20\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Léa dit oui</text><text x=\"42\" y=\"34\" font-size=\"9\" fill=\"#a49db8\">il y a 2 min</text></g></g>\n<g class=\"fl3\"><g transform=\"translate(318 270) rotate(5)\"><rect width=\"110\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">QUORUM</text><text x=\"12\" y=\"36\" font-size=\"14\" font-weight=\"900\" fill=\"#f3eee3\">3 / 5 oui</text></g></g>\n</svg></div></div></header>\n<section class=\"sect\" id=\"how\"><div class=\"wrap\"><div class=\"k\">EN 3 ÉTAPES</div><h3>Une sortie organisée en moins d’une minute</h3><p class=\"lead\">Pas de tableau à remplir, pas de sondage à relancer. Tout le monde voit où on en est.</p>\n<div class=\"steps\"><div class=\"stp\"><span class=\"n\">01</span><svg viewBox=\"0 0 240 96\"><rect x=\"20\" y=\"14\" width=\"200\" height=\"68\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"36\" y=\"40\" font-size=\"12\" font-weight=\"900\" fill=\"#f3eee3\">Dîner de Noël</text><text x=\"36\" y=\"58\" font-size=\"10\" fill=\"#a49db8\">Code : K7M2QX</text><g transform=\"translate(150 58)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">EM</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">+</text></g></g><rect x=\"176\" y=\"22\" width=\"36\" height=\"16\" rx=\"8\" fill=\"#e8b75c\"/><text x=\"194\" y=\"33\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#1a1020\">LIEN</text></svg><b>Crée un projet</b><p>Un projet = un groupe : potes, couple, collègues. Partage le lien ou le code à 6 caractères.</p></div><div class=\"stp\"><span class=\"n\">02</span><svg viewBox=\"0 0 240 96\"><g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\"><text x=\"40\" y=\"16\">Lu</text><text x=\"75\" y=\"16\">Ma</text><text x=\"110\" y=\"16\">Me</text><text x=\"145\" y=\"16\">Je</text><text x=\"180\" y=\"16\">Ve</text><text x=\"215\" y=\"16\">Sa</text></g><g><rect x=\"24\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"59\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/><rect x=\"94\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"129\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#e8b75c\"/><rect x=\"164\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"199\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/></g><text x=\"75\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">4</text><text x=\"215\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><rect x=\"24\" y=\"62\" width=\"206\" height=\"24\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"127\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#f3eee3\">+ Proposer un créneau</text></svg><b>Propose des dates</b><p>Ajoute des activités et des créneaux sur un calendrier du lundi au dimanche. Chacun répond oui ou non.</p></div><div class=\"stp\"><span class=\"n\">03</span><svg viewBox=\"0 0 240 96\"><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#2a2639\" stroke-width=\"12\"/><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#8fbf8f\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-dasharray=\"214\" stroke-dashoffset=\"64\" transform=\"rotate(-90 64 48)\"/><text x=\"64\" y=\"54\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#f3eee3\">4/5</text><rect x=\"122\" y=\"22\" width=\"98\" height=\"52\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"171\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"171\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">Sam. · 20h 🔒</text></svg><b>Le quorum décide</b><p>Quand assez de « oui » sont réunis, la date et l’activité se verrouillent. Sortie prête !</p></div></div></div></section>\n<section class=\"sect\" id=\"feat\"><div class=\"wrap\"><div class=\"k\">POUR QUE ÇA RESTE SIMPLE</div><h3>Tout ce qu’il faut, rien de plus</h3><p class=\"lead\">Pensé pour s’utiliser d’une main, dans le métro, entre deux messages.</p><div class=\"feat\"><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"6\" y=\"10\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"27\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto</text><rect x=\"6\" y=\"42\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"59\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text><rect x=\"6\" y=\"74\" width=\"100\" height=\"14\" rx=\"7\" fill=\"none\" stroke=\"#e8b75c\" stroke-dasharray=\"4 3\" stroke-width=\"2\"/><text x=\"56\" y=\"84\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#e8b75c\">+ idée</text></svg><div><b>Activités en 5 secondes</b><p>Un titre suffit. Détails, lien et photos sont facultatifs.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><g transform=\"translate(14 22)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g></g><rect x=\"8\" y=\"46\" width=\"96\" height=\"9\" rx=\"4.5\" fill=\"#16141f\"/><rect x=\"8\" y=\"46\" width=\"58\" height=\"9\" rx=\"4.5\" fill=\"#e0765c\"/><text x=\"8\" y=\"76\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Il reste 2 oui</text></svg><div><b>Compteurs lisibles</b><p>« Il reste 2 oui » : tu vois l’avancement d’un coup d’œil, avec des bulles à 2 lettres.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"10\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"33\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#8fbf8f\">LIBRE</text><text x=\"33\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✓</text><rect x=\"62\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"85\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">PAS LÀ</text><text x=\"85\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✕</text></svg><div><b>Mode rapide</b><p>Une seule personne à inviter ? Propose des dates, elle répond. Pas de groupe à créer.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"22\" y=\"8\" width=\"68\" height=\"76\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><rect x=\"38\" y=\"30\" width=\"36\" height=\"28\" rx=\"6\" fill=\"#e8b75c\"/><path d=\"M44 30v-8a12 12 0 0124 0v8\" fill=\"none\" stroke=\"#e8b75c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"44\" r=\"4\" fill=\"#1a1020\"/></svg><div><b>Liens qui expirent</b><p>Chaque invitation a une date de fin précise (7 jours par défaut), renouvelable par l’admin.</p></div></div></div></div></section>\n<div class=\"band\"><div class=\"wrap\"><div><div class=\"k\" style=\"font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)\">DEUX VALIDATIONS</div><h3 style=\"font-size:clamp(22px,3.4vw,30px);margin:6px 0 0;letter-spacing:-.02em\">La date et l’activité, validées séparément</h3>\n<ul><li>L’admin choisit combien de « oui » sont nécessaires.</li><li>Seuls les « oui » comptent : pas de calcul compliqué.</li><li>Quand les deux sont verrouillés, la sortie est prête.</li></ul></div>\n<svg viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"Schéma : date validée plus activité validée égale sortie prête\"><rect x=\"6\" y=\"20\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"44\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">DATE</text><text x=\"20\" y=\"68\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Sam. 20h 🔒</text><text x=\"20\" y=\"82\" font-size=\"9\" fill=\"#a49db8\">4 oui / 3 requis</text>\n<rect x=\"6\" y=\"110\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"134\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">ACTIVITÉ</text><text x=\"20\" y=\"158\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Resto 🔒</text><text x=\"20\" y=\"172\" font-size=\"9\" fill=\"#a49db8\">5 oui / 3 requis</text>\n<path d=\"M156 55h26q14 0 14 14v18M156 145h26q14 0 14-14v-14\" fill=\"none\" stroke=\"#3a3550\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"196\" y=\"72\" width=\"158\" height=\"56\" rx=\"16\" fill=\"#e8b75c\"/><text x=\"275\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"275\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#1a1020\">C’est parti !</text></svg>\n</div></div>\n<section class=\"sect faq\" id=\"faq\"><div class=\"wrap\"><div class=\"k\">QUESTIONS</div><h3>Bon à savoir</h3><div style=\"max-width:680px;margin-top:14px\"><details><summary>C’est gratuit ?</summary><p>Oui. Pas de mot de passe : tu te connectes avec un code envoyé par e-mail.</p></details><details><summary>Qui peut voter ?</summary><p>Seuls les invités de l’activité. Seuls les « oui » comptent pour atteindre le quorum.</p></details><details><summary>Qui décide du quorum ?</summary><p>L’administrateur du projet fixe le nombre de « oui » nécessaires pour chaque activité.</p></details><details><summary>Et si je change d’avis ?</summary><p>Tu peux modifier ta réponse à tout moment. Le verrouillage se recalcule automatiquement.</p></details></div></div></section>\n<section class=\"final\"><h3>Prêt à lancer la prochaine sortie ?</h3><p>Un e-mail, un code, et ton groupe est lancé.</p><button class=\"cta\" data-a=\"goLogin\">Se connecter</button></section>\n<footer>Lobby · Sorties entre amis · lobby.paceapp.fr</footer></div>";
+const LANDING="<div class=\"lp\">\n<nav><div class=\"wrap\"><div class=\"logo\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"7\" fill=\"#e8b75c\"/><path d=\"M8 6v9h8\" fill=\"none\" stroke=\"#1a1020\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>LOBBY</div>\n<div class=\"navr\"><a href=\"#how\">Comment ça marche</a><a href=\"#feat\">Fonctions</a><a href=\"#faq\">FAQ</a><button class=\"cta sm\" data-a=\"goLogin\">Se connecter</button></div></div></nav>\n<header class=\"hero\"><div class=\"wrap\"><div>\n<span class=\"pill\">● Sorties entre amis, sans prise de tête</span>\n<h2>Fini les 80 messages pour <em>choisir une date</em>.</h2>\n<p>Lobby réunit ton groupe, propose des créneaux sur un calendrier et verrouille la sortie dès que assez d’amis ont dit oui. Simple, rapide, sans mot de passe.</p>\n<div class=\"btns\"><button class=\"cta\" data-a=\"goLogin\">Commencer · c’est gratuit</button><a href=\"#how\" style=\"text-decoration:none\"><button class=\"cta alt\" type=\"button\">Voir comment ça marche</button></a></div>\n<div class=\"tr\"><span>Connexion par code e-mail</span><span>Lien d’invitation</span><span>Mobile et ordinateur</span></div>\n</div><div><svg viewBox=\"0 0 440 400\" role=\"img\" aria-label=\"Aperçu de l'application Lobby sur téléphone\">\n<defs><linearGradient id=\"ph\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a2639\"/><stop offset=\"1\" stop-color=\"#1b1827\"/></linearGradient>\n<linearGradient id=\"gd\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0c670\"/><stop offset=\"1\" stop-color=\"#d9a44a\"/></linearGradient></defs>\n<ellipse cx=\"220\" cy=\"378\" rx=\"150\" ry=\"14\" fill=\"#000\" opacity=\".35\"/>\n<g transform=\"rotate(-4 220 200)\">\n<rect x=\"118\" y=\"16\" width=\"204\" height=\"352\" rx=\"30\" fill=\"url(#ph)\" stroke=\"#4a4466\" stroke-width=\"3\"/>\n<rect x=\"190\" y=\"24\" width=\"60\" height=\"8\" rx=\"4\" fill=\"#16141f\"/>\n<text x=\"136\" y=\"62\" font-size=\"9\" font-weight=\"900\" letter-spacing=\"2\" fill=\"#e8b75c\">LOBBY</text>\n<text x=\"136\" y=\"82\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Week-end à Lyon</text>\n<rect x=\"136\" y=\"94\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e8b75c\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"113\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto le samedi</text>\n<rect x=\"146\" y=\"123\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"123\" width=\"118\" height=\"7\" rx=\"3.5\" fill=\"#8fbf8f\"/>\n<text x=\"146\" y=\"146\" font-size=\"9\" fill=\"#a49db8\">4 oui sur 5 · prêt ✓</text>\n<rect x=\"136\" y=\"164\" width=\"168\" height=\"62\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/>\n<text x=\"146\" y=\"183\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text>\n<rect x=\"146\" y=\"193\" width=\"148\" height=\"7\" rx=\"3.5\" fill=\"#16141f\"/><rect x=\"146\" y=\"193\" width=\"62\" height=\"7\" rx=\"3.5\" fill=\"#e0765c\"/>\n<text x=\"146\" y=\"216\" font-size=\"9\" fill=\"#a49db8\">Il reste 2 oui</text>\n<g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\">\n<text x=\"150\" y=\"250\">Lu</text><text x=\"173\" y=\"250\">Ma</text><text x=\"196\" y=\"250\">Me</text><text x=\"219\" y=\"250\">Je</text><text x=\"242\" y=\"250\">Ve</text><text x=\"265\" y=\"250\">Sa</text><text x=\"288\" y=\"250\">Di</text></g>\n<g>\n<rect x=\"138\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"161\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"184\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"207\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<rect x=\"230\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/><rect x=\"253\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"url(#gd)\"/>\n<rect x=\"276\" y=\"256\" width=\"24\" height=\"26\" rx=\"7\" fill=\"#2a2639\"/>\n<text x=\"265\" y=\"273\" font-size=\"10\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1a1020\">🔒</text>\n</g>\n<rect x=\"136\" y=\"294\" width=\"168\" height=\"26\" rx=\"10\" fill=\"url(#gd)\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">Je suis là ✓</text>\n<g transform=\"translate(150 344)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g><g><circle cx=\"54\" cy=\"0\" r=\"13\" fill=\"#c59ad6\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"54\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">JO</text></g></g>\n</g>\n<g class=\"fl\"><g transform=\"translate(330 70) rotate(6)\"><rect width=\"104\" height=\"46\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#1a1020\">DATE VALIDÉE</text><text x=\"12\" y=\"35\" font-size=\"13\" font-weight=\"900\" fill=\"#1a1020\">Sam. 14 · 20h</text></g></g>\n<g class=\"fl2\"><g transform=\"translate(10 150) rotate(-6)\"><rect width=\"112\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><circle cx=\"22\" cy=\"23\" r=\"13\" fill=\"#8fbf8f\"/><text x=\"22\" y=\"27\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1a1020\">✓</text><text x=\"42\" y=\"20\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Léa dit oui</text><text x=\"42\" y=\"34\" font-size=\"9\" fill=\"#a49db8\">il y a 2 min</text></g></g>\n<g class=\"fl3\"><g transform=\"translate(318 270) rotate(5)\"><rect width=\"110\" height=\"46\" rx=\"12\" fill=\"#211e2d\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"12\" y=\"19\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">QUORUM</text><text x=\"12\" y=\"36\" font-size=\"14\" font-weight=\"900\" fill=\"#f3eee3\">3 / 5 oui</text></g></g>\n</svg></div></div></header>\n<section class=\"sect\" id=\"how\"><div class=\"wrap\"><div class=\"k\">EN 3 ÉTAPES</div><h3>Une sortie organisée en moins d’une minute</h3><p class=\"lead\">Pas de tableau à remplir, pas de sondage à relancer. Tout le monde voit où on en est.</p>\n<div class=\"steps\"><div class=\"lstep\"><span class=\"n\">01</span><svg viewBox=\"0 0 240 96\"><rect x=\"20\" y=\"14\" width=\"200\" height=\"68\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"36\" y=\"40\" font-size=\"12\" font-weight=\"900\" fill=\"#f3eee3\">Dîner de Noël</text><text x=\"36\" y=\"58\" font-size=\"10\" fill=\"#a49db8\">Code : K7M2QX</text><g transform=\"translate(150 58)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">EM</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">+</text></g></g><rect x=\"176\" y=\"22\" width=\"36\" height=\"16\" rx=\"8\" fill=\"#e8b75c\"/><text x=\"194\" y=\"33\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#1a1020\">LIEN</text></svg><b>Crée un projet</b><p>Un projet = un groupe : potes, couple, collègues. Partage le lien ou le code à 6 caractères.</p></div><div class=\"lstep\"><span class=\"n\">02</span><svg viewBox=\"0 0 240 96\"><g font-size=\"9\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#a49db8\"><text x=\"40\" y=\"16\">Lu</text><text x=\"75\" y=\"16\">Ma</text><text x=\"110\" y=\"16\">Me</text><text x=\"145\" y=\"16\">Je</text><text x=\"180\" y=\"16\">Ve</text><text x=\"215\" y=\"16\">Sa</text></g><g><rect x=\"24\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"59\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/><rect x=\"94\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"129\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#e8b75c\"/><rect x=\"164\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#2a2639\"/><rect x=\"199\" y=\"22\" width=\"32\" height=\"30\" rx=\"8\" fill=\"#8fbf8f\" opacity=\".85\"/></g><text x=\"75\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">4</text><text x=\"215\" y=\"42\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">3</text><rect x=\"24\" y=\"62\" width=\"206\" height=\"24\" rx=\"12\" fill=\"#211e2d\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"127\" y=\"78\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#f3eee3\">+ Proposer un créneau</text></svg><b>Propose des dates</b><p>Ajoute des activités et des créneaux sur un calendrier du lundi au dimanche. Chacun répond oui ou non.</p></div><div class=\"lstep\"><span class=\"n\">03</span><svg viewBox=\"0 0 240 96\"><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#2a2639\" stroke-width=\"12\"/><circle cx=\"64\" cy=\"48\" r=\"34\" fill=\"none\" stroke=\"#8fbf8f\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-dasharray=\"214\" stroke-dashoffset=\"64\" transform=\"rotate(-90 64 48)\"/><text x=\"64\" y=\"54\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#f3eee3\">4/5</text><rect x=\"122\" y=\"22\" width=\"98\" height=\"52\" rx=\"12\" fill=\"#e8b75c\"/><text x=\"171\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"171\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1a1020\">Sam. · 20h 🔒</text></svg><b>Le quorum décide</b><p>Quand assez de « oui » sont réunis, la date et l’activité se verrouillent. Sortie prête !</p></div></div></div></section>\n<section class=\"sect\" id=\"feat\"><div class=\"wrap\"><div class=\"k\">POUR QUE ÇA RESTE SIMPLE</div><h3>Tout ce qu’il faut, rien de plus</h3><p class=\"lead\">Pensé pour s’utiliser d’une main, dans le métro, entre deux messages.</p><div class=\"feat\"><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"6\" y=\"10\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"27\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🍽 Resto</text><rect x=\"6\" y=\"42\" width=\"100\" height=\"26\" rx=\"9\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><text x=\"16\" y=\"59\" font-size=\"9\" font-weight=\"900\" fill=\"#f3eee3\">🎳 Bowling</text><rect x=\"6\" y=\"74\" width=\"100\" height=\"14\" rx=\"7\" fill=\"none\" stroke=\"#e8b75c\" stroke-dasharray=\"4 3\" stroke-width=\"2\"/><text x=\"56\" y=\"84\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"900\" fill=\"#e8b75c\">+ idée</text></svg><div><b>Activités en 5 secondes</b><p>Un titre suffit. Détails, lien et photos sont facultatifs.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><g transform=\"translate(14 22)\"><g><circle cx=\"0\" cy=\"0\" r=\"13\" fill=\"#e0765c\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"0\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SA</text></g><g><circle cx=\"18\" cy=\"0\" r=\"13\" fill=\"#8ab4d8\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"18\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">LU</text></g><g><circle cx=\"36\" cy=\"0\" r=\"13\" fill=\"#8fbf8f\" stroke=\"#211e2d\" stroke-width=\"3\"/><text x=\"36\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">MA</text></g></g><rect x=\"8\" y=\"46\" width=\"96\" height=\"9\" rx=\"4.5\" fill=\"#16141f\"/><rect x=\"8\" y=\"46\" width=\"58\" height=\"9\" rx=\"4.5\" fill=\"#e0765c\"/><text x=\"8\" y=\"76\" font-size=\"10\" font-weight=\"900\" fill=\"#f3eee3\">Il reste 2 oui</text></svg><div><b>Compteurs lisibles</b><p>« Il reste 2 oui » : tu vois l’avancement d’un coup d’œil, avec des bulles à 2 lettres.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"10\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"33\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#8fbf8f\">LIBRE</text><text x=\"33\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✓</text><rect x=\"62\" y=\"14\" width=\"46\" height=\"64\" rx=\"12\" fill=\"#2a2639\" stroke=\"#e0765c\" stroke-width=\"2\"/><text x=\"85\" y=\"42\" text-anchor=\"middle\" font-size=\"9\" font-weight=\"900\" fill=\"#e0765c\">PAS LÀ</text><text x=\"85\" y=\"62\" text-anchor=\"middle\" font-size=\"14\">✕</text></svg><div><b>Mode rapide</b><p>Une seule personne à inviter ? Propose des dates, elle répond. Pas de groupe à créer.</p></div></div><div class=\"ft\"><svg viewBox=\"0 0 112 92\"><rect x=\"22\" y=\"8\" width=\"68\" height=\"76\" rx=\"14\" fill=\"#2a2639\" stroke=\"#3a3550\" stroke-width=\"2\"/><rect x=\"38\" y=\"30\" width=\"36\" height=\"28\" rx=\"6\" fill=\"#e8b75c\"/><path d=\"M44 30v-8a12 12 0 0124 0v8\" fill=\"none\" stroke=\"#e8b75c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"44\" r=\"4\" fill=\"#1a1020\"/></svg><div><b>Liens qui expirent</b><p>Chaque invitation a une date de fin précise (7 jours par défaut), renouvelable par l’admin.</p></div></div></div></div></section>\n<div class=\"band\"><div class=\"wrap\"><div><div class=\"k\" style=\"font-size:10px;letter-spacing:.2em;font-weight:900;color:var(--coral)\">DEUX VALIDATIONS</div><h3 style=\"font-size:clamp(22px,3.4vw,30px);margin:6px 0 0;letter-spacing:-.02em\">La date et l’activité, validées séparément</h3>\n<ul><li>L’admin choisit combien de « oui » sont nécessaires.</li><li>Seuls les « oui » comptent : pas de calcul compliqué.</li><li>Quand les deux sont verrouillés, la sortie est prête.</li></ul></div>\n<svg viewBox=\"0 0 360 200\" role=\"img\" aria-label=\"Schéma : date validée plus activité validée égale sortie prête\"><rect x=\"6\" y=\"20\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"44\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">DATE</text><text x=\"20\" y=\"68\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Sam. 20h 🔒</text><text x=\"20\" y=\"82\" font-size=\"9\" fill=\"#a49db8\">4 oui / 3 requis</text>\n<rect x=\"6\" y=\"110\" width=\"150\" height=\"70\" rx=\"16\" fill=\"#211e2d\" stroke=\"#8fbf8f\" stroke-width=\"2\"/><text x=\"20\" y=\"134\" font-size=\"10\" font-weight=\"900\" fill=\"#8fbf8f\">ACTIVITÉ</text><text x=\"20\" y=\"158\" font-size=\"15\" font-weight=\"900\" fill=\"#f3eee3\">Resto 🔒</text><text x=\"20\" y=\"172\" font-size=\"9\" fill=\"#a49db8\">5 oui / 3 requis</text>\n<path d=\"M156 55h26q14 0 14 14v18M156 145h26q14 0 14-14v-14\" fill=\"none\" stroke=\"#3a3550\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<rect x=\"196\" y=\"72\" width=\"158\" height=\"56\" rx=\"16\" fill=\"#e8b75c\"/><text x=\"275\" y=\"97\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#1a1020\">SORTIE PRÊTE</text><text x=\"275\" y=\"116\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#1a1020\">C’est parti !</text></svg>\n</div></div>\n<section class=\"sect faq\" id=\"faq\"><div class=\"wrap\"><div class=\"k\">QUESTIONS</div><h3>Bon à savoir</h3><div style=\"max-width:680px;margin-top:14px\"><details><summary>C’est gratuit ?</summary><p>Oui. Pas de mot de passe : tu te connectes avec un code envoyé par e-mail.</p></details><details><summary>Qui peut voter ?</summary><p>Seuls les invités de l’activité. Seuls les « oui » comptent pour atteindre le quorum.</p></details><details><summary>Qui décide du quorum ?</summary><p>L’administrateur du projet fixe le nombre de « oui » nécessaires pour chaque activité.</p></details><details><summary>Et si je change d’avis ?</summary><p>Tu peux modifier ta réponse à tout moment. Le verrouillage se recalcule automatiquement.</p></details></div></div></section>\n<section class=\"final\"><h3>Prêt à lancer la prochaine sortie ?</h3><p>Un e-mail, un code, et ton groupe est lancé.</p><button class=\"cta\" data-a=\"goLogin\">Se connecter</button></section>\n<footer>Lobby · Sorties entre amis · lobby.paceapp.fr</footer></div>";
 function viewLanding(){return LANDING}
+const MARK='<svg width="24" height="24" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="7" fill="#e8b75c"/><path d="M8 6v9h8" fill="none" stroke="#1a1020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="7" r="1.8" fill="#e0765c"/></svg>';
+const ring=(n,q,c)=>{const p=Math.min(1,n/Math.max(1,q)),C=163.4;return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#15121e" stroke-width="8"/><circle class="rg" cx="32" cy="32" r="26" fill="none" stroke="'+(c||'#8fbf8f')+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#f3eee3">'+n+'/'+q+'</text></svg>'};
+const meBubble=()=>'<span class="av" style="background:'+col(S.me.id)+'">'+esc(ini(S.me.id))+'</span>';
 function viewLogin(){
-  return '<div class="brand">LOBBY</div><h1>Sorties entre amis</h1><div class="sub">Organise une sortie : dates, activités, et tout le monde vote.</div>'
-  +'<div class="card" style="margin-top:14px"><b style="font-size:13px">Connexion</b><div class="sub" style="margin:2px 0 8px">Un code est envoyé à ton e-mail.</div>'
-  +'<input class="in" id="em" type="email" placeholder="ton e-mail" autocomplete="email" value="'+esc(S.email)+'">'
+  return '<div class="auth"><div class="box"><div class="glow"></div><div style="position:relative;z-index:1;text-align:center">'+MARK+'<h1>Connexion à Lobby</h1><div class="sub" style="margin-bottom:14px">Sans mot de passe : un code arrive dans ta boîte mail.</div></div>'
+  +'<div class="card"><input class="in" id="em" type="email" placeholder="ton e-mail" autocomplete="email" value="'+esc(S.email)+'">'
   +(S.authStep?'<input class="in" id="cd" inputmode="numeric" maxlength="10" placeholder="Code reçu par e-mail" autocomplete="one-time-code">':'')
   +'<button class="btn gold wide" data-a="'+(S.authStep?'verify':'send')+'">'+(S.authStep?'Entrer':'Recevoir le code')+'</button>'
   +'<div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div>'
-  +(sessionStorage.getItem('lobby_join')?'<div class="hint">Tu as été invité(e) : connecte-toi pour rejoindre le projet.</div>':'');
+  +(sessionStorage.getItem('lobby_join')?'<div class="hint">Tu as été invité(e) : connecte-toi pour rejoindre le projet.</div>':'')
+  +'<div style="text-align:center"><button class="btn ghost" data-a="goLanding">‹ Présentation</button></div></div></div>';
 }
 function viewName(){
-  return '<div class="brand">LOBBY</div><h1>Comment t’appellent tes amis ?</h1><div class="sub">Ton prénom s’affichera dans des bulles de 2 lettres.</div>'
-  +'<div class="card" style="margin-top:12px"><input class="in" id="nm" placeholder="Ton prénom" maxlength="30"><button class="btn gold wide" data-a="saveName">Continuer</button></div>';
+  return '<div class="auth"><div class="box"><div class="glow"></div><div style="position:relative;z-index:1;text-align:center">'+MARK+'<h1>Comment t’appellent tes amis ?</h1><div class="sub" style="margin-bottom:14px">Ton prénom s’affichera dans des bulles de 2 lettres.</div></div>'
+  +'<div class="card"><input class="in" id="nm" placeholder="Ton prénom" maxlength="30"><button class="btn gold wide" data-a="saveName">Continuer</button></div></div></div>';
 }
-function head(back,title,sub){
-  return '<div class="top"><div>'+(back?'<button class="btn ghost" data-a="back" style="padding:0;height:22px">‹ Retour</button>':'<div class="brand">LOBBY</div>')+'<h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>'
-  +(back?'':'<div style="text-align:right"><div class="sub">'+esc(nameOf(S.me.id))+'</div><button class="btn ghost" data-a="logout" style="padding:0;height:20px">Déconnexion</button></div>')+'</div>';
+function hdr(){
+  const pushOn=Push.st==='on';
+  return '<div class="hdr"><div class="in2"><button class="logo" data-a="home">'+MARK+'LOBBY</button><div class="hr">'
+  +(Install.possible()?'<button class="btn gold" data-a="goOnb" data-i="1">Installer</button>':'')
+  +'<button class="ib'+(pushOn?' on':'')+'" data-a="bell" aria-label="Notifications" title="'+(pushOn?'Notifications activées':'Activer les notifications')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>'+(pushOn||Push.st===null||Push.st==='nosup'?'':'<i></i>')+'</button>'
+  +'<div class="me">'+meBubble()+'<span>'+esc(nameOf(S.me.id))+'</span></div><button class="btn ghost" data-a="logout">Déconnexion</button></div></div></div>';
+}
+function pageHead(back,title,sub){
+  return '<div class="ptitle">'+(back?'<button class="back" data-a="back">‹ Retour</button>':'')+'<h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
 }
 function projStats(p){
   const acts=S.d.acts.filter(a=>a.project_id===p.id);
@@ -237,42 +341,58 @@ function projStats(p){
   const members=S.d.members.filter(m=>m.project_id===p.id).map(m=>m.user_id);
   return {acts,locked,members};
 }
+const IC={
+ plus:'<svg viewBox="0 0 34 34"><rect x="3" y="7" width="28" height="22" rx="7" fill="#1a1020" opacity=".18"/><path d="M17 12v12M11 18h12" stroke="#1a1020" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ key:'<svg viewBox="0 0 34 34"><circle cx="12" cy="17" r="6.5" fill="none" stroke="#e8b75c" stroke-width="3.2"/><path d="M18 17h12M26 17v6M30 17v4" stroke="#e8b75c" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ bolt:'<svg viewBox="0 0 34 34"><path d="M19 3L7 19h8l-2 12 13-17h-8z" fill="#8ab4d8"/></svg>'};
 function viewHome(){
   const list=S.d.projects.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
-  let h=head(false,'Mes projets');
-  h+='<div class="row" style="gap:6px"><button class="btn coral" style="flex:1" data-a="form" data-f="new">+ Projet</button><button class="btn" style="flex:1" data-a="form" data-f="join">Rejoindre</button><button class="btn" style="flex:1" data-a="form" data-f="quick">Mode rapide</button></div>';
-  h+='<div class="form'+(S.form==='new'?' show':'')+'" style="margin-top:8px"><div class="card"><div class="sub" style="margin-bottom:6px">Un projet = un groupe (amis, couple, collègues…). Tu y ajoutes ensuite des activités.</div><input class="in" id="pt" placeholder="Nom du projet (ex : Les copains)" maxlength="60"><button class="btn gold wide" data-a="newProject">Créer</button></div></div>';
-  h+='<div class="form'+(S.form==='join'?' show':'')+'" style="margin-top:8px"><div class="card"><input class="in" id="jc" placeholder="Code du projet (6 caractères)" maxlength="6" style="text-transform:uppercase"><button class="btn gold wide" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div></div>';
-  h+='<div class="form'+(S.form==='quick'?' show':'')+'" style="margin-top:8px"><div class="card"><div class="sub" style="margin-bottom:6px">Invite une personne : propose-lui quelques dates, elle répond oui ou non à chacune. Tu reçois un code à lui envoyer.</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="btn ghost" data-a="qAdd" style="padding:0">+ ajouter une date</button><button class="btn gold wide" style="margin-top:6px" data-a="quick">Créer et obtenir le code</button></div></div>';
-  h+='<div class="sec">Projets <span class="sub">'+list.length+'</span></div>';
-  if(!list.length) h+='<div class="empty">Aucun projet pour l’instant.<br>Crée-en un ou rejoins-en un avec un code.</div>';
-  h+=list.map(p=>{const st=projStats(p);return '<div class="card click" data-a="openP" data-id="'+p.id+'"><div class="row"><span class="big">'+esc(p.title)+'</span>'+(p.admin_id===S.me.id?'<span class="chip gold">ADMIN</span>':'')+'</div><div class="meta"><div class="avs">'+avs(st.members)+'</div><span class="sub">'+st.locked+'/'+st.acts.length+' activités bloquées</span></div></div>'}).join('');
+  const acts=S.d.acts;
+  const ready=acts.filter(a=>a.locked_slot_id&&S.d.av.filter(v=>v.activity_id===a.id&&v.choice==='oui').length>=a.quorum).length;
+  let h=pageHead(false,'Salut '+nameOf(S.me.id)+' 👋','Voici tes sorties en cours.');
+  h+='<div class="kpis"><div class="kpi"><b>'+list.length+'</b><span>projet'+(list.length>1?'s':'')+'</span></div><div class="kpi"><b>'+acts.length+'</b><span>activité'+(acts.length>1?'s':'')+'</span></div><div class="kpi"><b style="color:var(--gold)">'+ready+'</b><span>sortie'+(ready>1?'s':'')+' prête'+(ready>1?'s':'')+'</span></div></div>';
+  h+='<div class="tiles"><button class="tile pri" data-a="form" data-f="new">'+IC.plus+'<b>Nouveau projet</b><small>Un groupe d’amis, couple, collègues</small></button><button class="tile" data-a="form" data-f="join">'+IC.key+'<b>Rejoindre</b><small>Avec un code d’invitation</small></button><button class="tile" data-a="form" data-f="quick">'+IC.bolt+'<b>Mode rapide</b><small>Inviter une seule personne</small></button></div>';
+  h+='<div class="form'+(S.form==='new'?' show':'')+'"><div class="card"><div class="sub" style="margin-bottom:8px">Un projet = un groupe (amis, couple, collègues…). Tu y ajoutes ensuite des activités.</div><input class="in" id="pt" placeholder="Nom du projet (ex : Les copains)" maxlength="60"><button class="btn gold wide" data-a="newProject">Créer le projet</button></div></div>';
+  h+='<div class="form'+(S.form==='join'?' show':'')+'"><div class="card"><input class="in" id="jc" placeholder="Code du projet (6 caractères)" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-weight:900"><button class="btn gold wide" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div></div>';
+  h+='<div class="form'+(S.form==='quick'?' show':'')+'"><div class="card"><div class="sub" style="margin-bottom:8px">Invite une personne : propose-lui quelques dates, elle répond oui ou non à chacune. Tu reçois un code à lui envoyer.</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="btn ghost" data-a="qAdd" style="padding:0">+ ajouter une date</button><button class="btn gold wide" style="margin-top:8px" data-a="quick">Créer et obtenir le code</button></div></div>';
+  h+='<div class="sec">Mes projets <span class="sub">'+list.length+'</span></div>';
+  if(!list.length) return h+'<div class="empty">Aucun projet pour l’instant.<br>Crée-en un ou rejoins-en un avec un code.</div>';
+  h+='<div class="grid">'+list.map((p,i)=>{
+    const st=projStats(p);
+    const next=st.acts.map(a=>S.d.slots.find(s=>s.id===a.locked_slot_id)).filter(s=>s&&new Date(s.starts_at)>new Date()).sort((x,y)=>x.starts_at.localeCompare(y.starts_at))[0];
+    return '<div class="card click" style="--i:'+i+'" data-a="openP" data-id="'+p.id+'"><div class="row"><span class="big">'+esc(p.title)+'</span>'+(p.admin_id===S.me.id?'<span class="chip gold">ADMIN</span>':'')+'</div>'
+    +'<div class="sub" style="margin-top:5px">'+(next?'Prochaine sortie : <b style="color:var(--gold)">'+esc(fmtFull(next.starts_at))+'</b>':st.acts.length+' activité'+(st.acts.length>1?'s':''))+'</div>'
+    +'<div class="bar"><i style="width:'+pct(st.locked,st.acts.length||1)+'%"></i></div>'
+    +'<div class="meta"><div class="avs">'+avs(st.members)+'</div><span class="sub">'+st.locked+'/'+st.acts.length+' bloquées</span></div></div>'}).join('')+'</div>';
   return h;
 }
 const quickRow=()=>'<input class="in qdt" type="datetime-local" aria-label="Date proposée">';
 function codeBlock(p){
   const exp=new Date(p.invite_expires_at),active=exp>new Date();
   const link=location.origin+location.pathname+'?j='+p.invite_code;
-  return '<div class="card"><div class="row"><div><div class="sub">CODE D’INVITATION</div><div class="code">'+esc(p.invite_code)+'</div></div><div style="text-align:right">'+(active?'<span class="chip">expire '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">EXPIRÉ</span>')+'</div></div>'
-  +'<div class="row" style="margin-top:7px;gap:6px"><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(link)+'">Copier le lien</button><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(p.invite_code)+'">Copier le code</button></div>'
-  +(p.admin_id===S.me.id?'<div class="sub" style="margin-top:7px">Renouveler le code pour :</div><div class="row" style="gap:5px;margin-top:4px"><button class="btn" style="flex:1" data-a="regen" data-h="1">1 h</button><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button></div>':'')+'</div>';
+  return '<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">CODE D’INVITATION</div><div class="code" style="margin:4px 0">'+esc(p.invite_code)+'</div>'+(active?'<span class="chip">expire '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">EXPIRÉ</span>')
+  +'<div class="row" style="margin-top:10px;gap:6px"><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(link)+'">Copier le lien</button><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(p.invite_code)+'">Copier le code</button></div>'
+  +(p.admin_id===S.me.id?'<div class="sub" style="margin-top:10px">Renouveler le code pour :</div><div class="row" style="gap:6px;margin-top:5px"><button class="btn" style="flex:1" data-a="regen" data-h="1">1 h</button><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button></div>':'')+'</div>';
 }
 function viewProject(){
   const p=S.d.projects.find(x=>x.id===S.pid);if(!p){S.view='home';return viewHome()}
   const st=projStats(p),admin=p.admin_id===S.me.id;
-  let h=head(true,p.title,'Admin : '+esc(nameOf(p.admin_id))+' · '+st.members.length+' membre(s)');
-  h+='<div class="card"><div class="sub">MEMBRES</div><div class="avs" style="margin-top:4px">'+avs(st.members)+'</div></div>';
-  h+=codeBlock(p);
-  h+='<div class="sec">Activités <button class="btn coral" data-a="form" data-f="act">+ Activité</button></div>';
+  let h=pageHead(true,p.title,'Admin : '+esc(nameOf(p.admin_id))+' · '+st.members.length+' membre'+(st.members.length>1?'s':''));
+  h+='<div class="cols"><div>';
+  h+='<div class="sec" style="margin-top:0">Activités <button class="btn coral" data-a="form" data-f="act">+ Activité</button></div>';
   h+='<div class="form'+(S.form==='act'?' show':'')+'"><div class="card"><input class="in" id="at" placeholder="Titre (ex : Restaurant)" maxlength="80"><div id="ad" class="hidden"><textarea class="in" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="Lien (https://…)"><input class="in" id="ai" placeholder="Lien d’une image (https://…)"></div><div class="row" style="gap:6px"><button class="btn ghost" data-a="det">+ Détails</button><button class="btn gold" data-a="newAct" style="flex:1">Créer</button></div></div></div>';
-  if(!st.acts.length) h+='<div class="empty">Pas encore d’activité. Propose-en une !</div>';
-  h+=st.acts.map(a=>{
+  if(!st.acts.length) h+='<div class="empty">Pas encore d’activité.<br>Propose-en une avec « + Activité » !</div>';
+  h+=st.acts.map((a,i)=>{
     const yes=S.d.av.filter(v=>v.activity_id===a.id&&v.choice==='oui').length;
     const slot=S.d.slots.find(s=>s.id===a.locked_slot_id);
-    return '<div class="card click'+(slot?' lock':'')+'" data-a="openA" data-id="'+a.id+'"><div class="row"><span class="big">'+esc(a.title)+'</span>'+(slot?'<span class="chip gold">DATE BLOQUÉE</span>':'<span class="chip">en attente</span>')+'</div>'
-    +'<div class="sub" style="margin-top:5px">'+(slot?esc(fmtFull(slot.starts_at))+' · ':'')+yes+'/'+a.quorum+' « je veux »</div><div class="bar"><i style="width:'+pct(yes,a.quorum)+'%"></i></div></div>';
+    return '<div class="card click'+(slot?' lock':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'"><div class="row" style="gap:12px"><div style="min-width:0;flex:1"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="big">'+esc(a.title)+'</span>'+(slot?'<span class="chip gold">DATE BLOQUÉE</span>':'<span class="chip">en attente</span>')+'</div>'
+    +'<div class="sub" style="margin-top:6px">'+(slot?'<b style="color:var(--gold)">'+esc(fmtFull(slot.starts_at))+'</b> · ':'')+(yes>=a.quorum?'Activité validée':'Il reste '+(a.quorum-yes)+' « oui »')+'</div></div>'+ring(yes,a.quorum,slot?'#e8b75c':'#8fbf8f')+'</div></div>';
   }).join('');
-  if(admin) h+='<div style="margin-top:14px"><button class="btn ghost" data-a="delP" style="color:var(--coral)">Supprimer ce projet</button></div>';
+  h+='</div><div>';
+  h+='<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">MEMBRES</div><div class="avs" style="margin-top:8px">'+avs(st.members)+'</div><div class="sub" style="margin-top:8px">'+st.members.map(u=>esc(nameOf(u))).join(', ')+'</div></div>';
+  h+=codeBlock(p);
+  if(admin) h+='<button class="btn ghost" data-a="delP" style="color:var(--coral)">Supprimer ce projet</button>';
+  h+='</div></div>';
   return h;
 }
 function viewActivity(){
@@ -289,40 +409,96 @@ function viewActivity(){
   const locked=slots.find(s=>s.id===a.locked_slot_id);
   const actOk=yesAct.length>=a.quorum;
   const best=slots.filter(s=>s.available).map(s=>sv(s.id).filter(v=>v.choice==='oui').length).sort((x,y)=>y-x)[0]||0;
-  let h=head(true,a.title,'Projet : '+esc(p.title));
+  let h=pageHead(true,a.title,'Projet : '+esc(p.title));
+  h+='<div class="cols eq"><div>';
   if(a.description) h+='<div class="desc">'+esc(a.description)+'</div>';
   if(safeUrl(a.images[0])) h+='<img class="pic" src="'+esc(safeUrl(a.images[0]))+'" alt="">';
-  if(safeUrl(a.link)) h+='<a class="lnk" href="'+esc(safeUrl(a.link))+'" target="_blank" rel="noopener">'+esc(a.link)+'</a>';
-  h+='<div class="board"><div class="stp'+(actOk?' done':'')+'"><span class="n">ACTIVITÉ</span><span class="v">'+(actOk?'Validée':yesAct.length+' / '+a.quorum+' veulent')+'</span><div class="bar"><i style="width:'+pct(yesAct.length,a.quorum)+'%"></i></div><span class="s">'+(actOk?'Assez de monde':'Il reste '+(a.quorum-yesAct.length)+' « oui »')+'</span></div>'
-  +'<div class="stp'+(locked?' done':'')+'"><span class="n">DATE</span><span class="v">'+(locked?esc(fmtFull(locked.starts_at)):best+' / '+a.quorum+' sur la meilleure')+'</span><div class="bar"><i style="width:'+(locked?100:pct(best,a.quorum))+'%"></i></div><span class="s">'+(locked?'Bloquée':'Il reste '+Math.max(0,a.quorum-best)+' « oui »')+'</span></div></div>';
-  if(actOk&&locked) h+='<div class="hint" style="border:2px solid var(--gold);color:var(--txt)"><b>Sortie prête !</b> Activité validée et date bloquée.</div>';
-  h+='<div class="hint">Seuil : <b>'+a.quorum+'</b> « oui » pour valider. Seuls les « oui » comptent.</div>';
-  h+='<div class="sec">Mon avis sur l’activité</div><div class="row" style="gap:6px"><button class="btn'+(myAv&&myAv.choice==='oui'?' on':'')+'" style="flex:1" data-a="vA" data-c="oui"'+(canVote?'':' disabled')+'>Je veux</button><button class="btn no'+(myAv&&myAv.choice==='non'?' on':'')+'" style="flex:1" data-a="vA" data-c="non"'+(canVote?'':' disabled')+'>Je ne viens pas</button></div>'
-  +(canVote?'':'<div class="sub" style="margin-top:4px">Tu n’es pas invité(e) à cette activité.</div>')
-  +'<div class="meta"><div class="avs">'+avs(yesAct)+'</div><span class="sub">'+voters.length+' invité(s)</span></div>';
+  if(safeUrl(a.link)) h+='<div style="margin-bottom:10px"><a class="lnk" href="'+esc(safeUrl(a.link))+'" target="_blank" rel="noopener">'+esc(a.link)+'</a></div>';
+  if(actOk&&locked){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];h+='<div class="ready"><b>🎉 Sortie prête !</b><div class="sub" style="margin-top:3px;color:var(--txt)">Activité validée et date bloquée : '+esc(fmtFull(locked.starts_at))+'</div>'+[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>'}
+  h+='<div class="board"><div class="stpb'+(actOk?' done':'')+'">'+ring(yesAct.length,a.quorum,actOk?'#e8b75c':'#8fbf8f')+'<div class="tx"><span class="n">ACTIVITÉ</span><span class="v">'+(actOk?'Validée':yesAct.length+' / '+a.quorum+' veulent')+'</span><span class="s">'+(actOk?'Assez de monde':'Il reste '+(a.quorum-yesAct.length)+' « oui »')+'</span></div></div>'
+  +'<div class="stpb'+(locked?' done':'')+'">'+ring(locked?a.quorum:best,a.quorum,locked?'#e8b75c':'#8ab4d8')+'<div class="tx"><span class="n">DATE</span><span class="v">'+(locked?esc(fmtFull(locked.starts_at)):best+' / '+a.quorum+' sur la meilleure')+'</span><span class="s">'+(locked?'Bloquée':'Il reste '+Math.max(0,a.quorum-best)+' « oui »')+'</span></div></div></div>';
+  h+='<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">MON AVIS SUR L’ACTIVITÉ</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn'+(myAv&&myAv.choice==='oui'?' on':'')+'" style="flex:1;height:38px" data-a="vA" data-c="oui"'+(canVote?'':' disabled')+'>👍 Je veux</button><button class="btn no'+(myAv&&myAv.choice==='non'?' on':'')+'" style="flex:1;height:38px" data-a="vA" data-c="non"'+(canVote?'':' disabled')+'>Je ne viens pas</button></div>'
+  +(canVote?'':'<div class="sub" style="margin-top:6px">Tu n’es pas invité(e) à cette activité.</div>')
+  +'<div class="meta"><div class="avs">'+avs(yesAct)+'</div><span class="sub">'+voters.length+' invité'+(voters.length>1?'s':'')+' · seuil '+a.quorum+'</span></div></div>';
   if(admin){
-    h+='<div class="sec">Réglages admin</div><div class="card"><div class="row"><span class="sub">Seuil de « oui »</span><div class="row" style="gap:5px"><button class="btn" data-a="q" data-n="-1">−</button><b>'+a.quorum+'</b><button class="btn" data-a="q" data-n="1">+</button></div></div>'
-    +'<div class="sub" style="margin-top:8px">Invités à cette activité (aucun coché = tout le projet) :</div><div class="row" style="flex-wrap:wrap;gap:5px;justify-content:flex-start;margin-top:5px">'
+    h+='<div class="card"><div class="sub" style="font-weight:900;letter-spacing:.1em">RÉGLAGES ADMIN</div><div class="row" style="margin-top:8px"><span class="sub">Seuil de « oui »</span><div class="row" style="gap:8px"><button class="btn" data-a="q" data-n="-1">−</button><b style="font-size:16px">'+a.quorum+'</b><button class="btn" data-a="q" data-n="1">+</button></div></div>'
+    +'<div class="sub" style="margin-top:12px">Invités (aucun coché = tout le projet) :</div><div class="row" style="flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:6px">'
     +members.map(u=>'<button class="btn'+(invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>'
-    +'<div style="margin-top:8px"><button class="btn ghost" data-a="delA" style="color:var(--coral);padding:0">Supprimer l’activité</button></div></div>';
+    +'<div style="margin-top:10px"><button class="btn ghost" data-a="delA" style="color:var(--coral);padding:0">Supprimer l’activité</button></div></div>';
   }
-  // calendrier
+  h+='</div><div>';
   const days=[...Array(7)].map((_,i)=>addD(S.week,i));
   const lockDay=locked?iso(pd(locked.starts_at)):null;
-  h+='<div class="sec">Dates</div><div class="week"><button class="btn" data-a="wk" data-n="-7" aria-label="Semaine précédente">‹</button><span>'+esc(days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' – '+esc(days[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><button class="btn" data-a="wk" data-n="7" aria-label="Semaine suivante">›</button></div>'
-  +'<div class="strip">'+days.map((d,i)=>{const k=iso(d);const has=slots.some(s=>iso(pd(s.starts_at))===k);return '<button class="day'+(k===S.sel?' on':'')+(k===lockDay?' lk':'')+'" data-a="day" data-k="'+k+'"><small>'+DAYS[i]+'</small><b>'+d.getDate()+(k===lockDay?'★':'')+'</b><i class="'+(has?'':'off')+'"></i></button>'}).join('')+'</div>';
+  h+='<div class="card"><div class="week"><button class="btn" data-a="wk" data-n="-7" aria-label="Semaine précédente">‹</button><span>'+esc(days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' – '+esc(days[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><button class="btn" data-a="wk" data-n="7" aria-label="Semaine suivante">›</button></div>'
+  +'<div class="strip">'+days.map((d,i)=>{const k=iso(d);const has=slots.some(s=>iso(pd(s.starts_at))===k);return '<button class="day'+(k===S.sel?' on':'')+(k===lockDay?' lk':'')+'" style="--i:'+i+'" data-a="day" data-k="'+k+'"><small>'+DAYS[i]+'</small><b>'+d.getDate()+(k===lockDay?'★':'')+'</b><i class="'+(has?'':'off')+'"></i></button>'}).join('')+'</div></div>';
   const todays=slots.filter(s=>iso(pd(s.starts_at))===S.sel).sort((x,y)=>x.starts_at.localeCompare(y.starts_at));
-  h+='<div style="margin-top:8px">'+(todays.length?todays.map(s=>{
+  h+='<div class="sec" style="margin-top:4px">'+esc(fmtDay(new Date(S.sel+'T00:00')))+'<span class="sub">'+todays.length+' créneau'+(todays.length>1?'x':'')+'</span></div>';
+  h+=(todays.length?todays.map(s=>{
     const votes=sv(s.id),yes=votes.filter(v=>v.choice==='oui').map(v=>v.user_id),mine=votes.find(v=>v.user_id===S.me.id);
     const isLock=a.locked_slot_id===s.id,left=Math.max(0,a.quorum-yes.length);
-    return '<div class="card'+(isLock?' lock':'')+'" style="'+(s.available?'':'opacity:.6')+'"><div class="row"><span class="big">'+esc(fmtTime(s.starts_at))+'</span>'+(isLock?'<span class="chip gold">BLOQUÉ</span>':!s.available?'<span class="chip">pas libre</span>':'<span class="chip">'+(left?'encore '+left+' oui':'seuil atteint')+'</span>')+'</div>'
+    return '<div class="card slot'+(isLock?' lock':'')+'" style="'+(s.available?'':'opacity:.6')+'"><div class="row"><span class="big" style="font-size:22px">'+esc(fmtTime(s.starts_at))+'</span>'+(isLock?'<span class="chip gold">🔒 BLOQUÉ</span>':!s.available?'<span class="chip">pas libre</span>':'<span class="chip '+(left?'':'sage')+'">'+(left?'encore '+left+' oui':'seuil atteint')+'</span>')+'</div>'
     +'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'
-    +'<div class="meta"><div class="avs">'+avs(yes)+'</div><div class="row" style="gap:5px"><button class="btn'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="oui"'+(s.available&&canVote?'':' disabled')+'>Je suis là</button><button class="btn no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="non"'+(s.available&&canVote?'':' disabled')+'>Non</button></div></div>'
-    +(admin?'<div class="row" style="gap:5px;margin-top:6px;justify-content:flex-start"><button class="btn" data-a="avail" data-id="'+s.id+'">'+(s.available?'Marquer pas libre':'Marquer libre')+'</button><button class="btn ghost" data-a="delS" data-id="'+s.id+'" style="color:var(--coral)">Supprimer</button></div>':'')+'</div>';
-  }).join(''):'<div class="empty">Aucun créneau ce jour-là.</div>')+'</div>';
-  h+='<div class="row" style="gap:6px;margin-top:6px"><input class="in" id="st" type="time" value="20:00" style="margin:0;flex:1" aria-label="Heure"><button class="btn coral" data-a="newSlot" style="flex:2">+ Proposer ce créneau le '+esc(fmtDay(new Date(S.sel+'T00:00')))+'</button></div>';
+    +'<div class="meta"><div class="avs">'+avs(yes)+'</div><div class="row" style="gap:6px"><button class="btn'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="oui"'+(s.available&&canVote?'':' disabled')+'>Je suis là</button><button class="btn no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="non"'+(s.available&&canVote?'':' disabled')+'>Non</button></div></div>'
+    +(admin?'<div class="row" style="gap:6px;margin-top:8px;justify-content:flex-start"><button class="btn" data-a="avail" data-id="'+s.id+'">'+(s.available?'Marquer pas libre':'Marquer libre')+'</button><button class="btn ghost" data-a="delS" data-id="'+s.id+'" style="color:var(--coral)">Supprimer</button></div>':'')+'</div>';
+  }).join(''):'<div class="empty" style="padding:16px">Aucun créneau ce jour-là.</div>');
+  h+='<div class="cta2" style="margin-top:8px"><input class="in" id="st" type="time" value="20:00" style="margin:0;flex:1;max-width:110px" aria-label="Heure"><button class="btn coral" data-a="newSlot" style="flex:1;height:38px">+ Proposer ce créneau</button></div>';
+  h+='</div></div>';
   return h;
 }
+// ---------- installation + notifications ----------
+const Install={
+  ua:navigator.userAgent||'',
+  autonome(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}},
+  ios(){return /iphone|ipad|ipod/i.test(this.ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)},
+  android(){return /android/i.test(this.ua)},
+  possible(){return !this.autonome()&&!!(window.__bip||this.ios()||this.android())},
+  async go(){const e=window.__bip;if(e){window.__bip=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){toast('Lobby s’installe sur ton écran');}}catch(x){}render();return true}return false},
+  help(){
+    if(this.ios())return '<ol><li>Touche <b>Partager</b> (le carré avec la flèche) en bas de Safari</li><li>Choisis <b>« Sur l’écran d’accueil »</b> ➕</li><li>Touche <b>Ajouter</b></li></ol>';
+    if(this.android())return '<ol><li>Touche le menu <b>⋮</b> du navigateur</li><li>Choisis <b>« Installer l’application »</b></li><li>Confirme avec <b>Installer</b></li></ol>';
+    return '<ol><li>Dans <b>Chrome</b> ou <b>Edge</b>, clique sur l’icône <b>Installer</b> ⊕ à droite de la barre d’adresse</li><li>Puis sur <b>Installer</b></li></ol>';
+  }
+};
+const Push={pub:'BLd2g9rIeSd7rj-y5KyB_qkel4IdVLr5hgcCtSEO7gWgRMqsMDGWwUi2L9OHo_lvk6tyQ1lbwaYKEJoItwpwk2U',st:null,
+  sup(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window},
+  key(){const b=atob(this.pub.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))},
+  async check(){let st='off';try{if(!this.sup())st='nosup';else{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();st=s&&Notification.permission==='granted'?'on':Notification.permission==='denied'?'denied':'off';if(st==='on'&&S.me&&!this.lie){this.lie=1;const j=s.toJSON();L.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent}).then(()=>{},()=>{this.lie=0})}}}catch(e){}
+    const ch=st!==this.st;this.st=st;if(ch&&S.me&&S.d)render();return st},
+  async enable(){
+    if(!this.sup()){toast(Install.ios()&&!Install.autonome()?'Sur iPhone, installe d’abord Lobby sur l’écran d’accueil':'Notifications impossibles sur ce navigateur');return}
+    try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications refusées');return this.check()}
+      const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.key()});
+      const j=s.toJSON();const {error}=await L.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});if(error)throw error;
+      toast('🔔 Notifications activées');this.test()}catch(e){console.warn(e);toast('Activation impossible, réessaie')}
+    this.check()},
+  async test(){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)return;await fetch('https://noqtcanisopyayehyjax.supabase.co/functions/v1/lobby-push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk,apikey:'sb_publishable_GeXmZkRVtYCW_23v9dynpQ_cgpzSHdk'},body:JSON.stringify({test_moi:true})})}catch(e){}},
+  async disable(){try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){await L.rpc('push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}toast('Notifications désactivées');this.lie=0;this.check()}
+};
+const Onb={
+  key:()=>'lobby_onb_'+(S.me?S.me.id:''),
+  done(){try{return localStorage.getItem(this.key())==='1'}catch(e){return true}},
+  finish(){try{localStorage.setItem(this.key(),'1')}catch(e){}S.onb=null;render()},
+  art(i){
+    if(i===0)return '<svg viewBox="0 0 240 150"><g class="fl"><rect x="20" y="24" width="120" height="60" rx="16" fill="#211e2d" stroke="#e8b75c" stroke-width="2.5"/><text x="34" y="50" font-size="13" font-weight="900" fill="#f3eee3">Week-end à Lyon</text><rect x="34" y="62" width="92" height="8" rx="4" fill="#15121e"/><rect x="34" y="62" width="64" height="8" rx="4" fill="#8fbf8f"/></g><g class="fl2"><rect x="110" y="70" width="112" height="56" rx="16" fill="#e8b75c"/><text x="124" y="94" font-size="10" font-weight="900" fill="#1a1020">SORTIE PRÊTE</text><text x="124" y="112" font-size="14" font-weight="900" fill="#1a1020">Sam. · 20h 🔒</text></g><g transform="translate(34 112)"><circle r="13" fill="#e0765c" stroke="#211e2d" stroke-width="3"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1a1020">SA</text><circle cx="20" r="13" fill="#8ab4d8" stroke="#211e2d" stroke-width="3"/><text x="20" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#1a1020">LU</text></g></svg>';
+    if(i===1)return '<svg viewBox="0 0 240 150"><g class="fl"><rect x="78" y="6" width="84" height="138" rx="18" fill="#1d1a29" stroke="#4a4466" stroke-width="3"/><rect x="92" y="28" width="56" height="56" rx="16" fill="#e8b75c"/><path d="M110 42v28h20" fill="none" stroke="#1a1020" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="100" width="52" height="16" rx="8" fill="#e0765c"/><text x="120" y="112" text-anchor="middle" font-size="9" font-weight="900" fill="#1a1020">Installer</text></g><g class="fl3"><path d="M196 40v36m0 0l-12-12m12 12l12-12" fill="none" stroke="#8fbf8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+    if(i===2)return '<svg viewBox="0 0 240 150"><g class="fl"><path d="M120 22c-26 0-42 20-42 46 0 32-14 40-14 40h112s-14-8-14-40c0-26-16-46-42-46z" fill="#e8b75c"/><path d="M104 118a16 16 0 0032 0z" fill="#d9a44a"/><circle cx="160" cy="34" r="13" fill="#e0765c" stroke="#1d1a29" stroke-width="4"/></g><g class="fl2"><rect x="150" y="82" width="80" height="34" rx="12" fill="#211e2d" stroke="#8fbf8f" stroke-width="2"/><text x="162" y="97" font-size="9" font-weight="900" fill="#8fbf8f">LÉA DIT OUI</text><text x="162" y="109" font-size="8" fill="#a49db8">il y a 2 min</text></g></svg>';
+    return '<svg viewBox="0 0 240 150"><circle cx="120" cy="75" r="46" fill="#8fbf8f" opacity=".18"/><circle cx="120" cy="75" r="34" fill="#8fbf8f"/><path d="M104 76l11 11 22-24" fill="none" stroke="#1a1020" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g class="fl"><circle cx="40" cy="40" r="6" fill="#e8b75c"/><circle cx="200" cy="50" r="5" fill="#e0765c"/></g><g class="fl2"><circle cx="190" cy="115" r="6" fill="#8ab4d8"/><circle cx="52" cy="112" r="5" fill="#c59ad6"/></g></svg>';
+  },
+  steps(){
+    const inst=Install.autonome(),ps=Push.st;
+    return [
+     {t:'Bienvenue sur Lobby',b:'<p>Organise tes sorties entre amis en 3 gestes :</p><ol><li><b>Crée un projet</b> et invite ton groupe avec un code ou un lien</li><li><b>Propose des dates</b> sur un calendrier</li><li><b>Le quorum décide</b> : assez de « oui » et la sortie se verrouille</li></ol>',nx:'C’est parti'},
+     {t:'Installe Lobby',b:inst?'<div class="okline">✓ Lobby est déjà installée sur cet appareil</div><p>Tu la retrouves sur ton écran d’accueil.</p>':'<p>Comme une vraie appli : une icône sur ton écran, et ça s’ouvre en un clic.</p>'+(window.__bip?'<button class="btn gold wide" data-a="obInstall">Installer l’application</button>':Install.help()),nx:inst?'Suivant':'Plus tard'},
+     {t:'Reste prévenu(e)',b:ps==='on'?'<div class="okline">✓ Notifications activées sur cet appareil</div><p>Tu seras prévenu(e) des sorties.</p>':ps==='denied'?'<p>Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur, puis reviens ici.</p>':ps==='nosup'?'<p>'+(Install.ios()&&!inst?'Sur iPhone, installe d’abord Lobby sur l’écran d’accueil (étape précédente), puis rouvre-la depuis l’icône pour activer les notifications.':'Ce navigateur ne permet pas les notifications. Essaie Chrome ou Safari.')+'</p>':'<p>Une alerte la veille d’une sortie, et quand quelque chose change. Jamais de spam.</p><button class="btn gold wide" data-a="obPush">🔔 Activer les notifications</button>',nx:ps==='on'?'Suivant':'Plus tard'},
+     {t:'Tout est prêt !',b:'<p>Crée ton premier projet, ou rejoins celui d’un ami avec son code.</p>',nx:'Commencer'}
+    ];
+  },
+  html(){
+    const i=S.onb.i,st=this.steps(),s=st[i];
+    return '<div class="onb"><div class="pn">'+(i<st.length-1?'<button class="skip" data-a="obSkip">Passer</button>':'')+'<div class="art">'+this.art(i)+'</div><h2>'+s.t+'</h2>'+s.b
+     +'<div class="dots">'+st.map((_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div><div class="row" style="gap:8px">'+(i>0?'<button class="btn" data-a="obPrev" style="height:38px">‹</button>':'')+'<button class="btn gold" style="flex:1;height:38px;font-size:13px" data-a="obNext">'+s.nx+'</button></div></div></div>';
+  }
+};
 
 // ---------- actions ----------
 function setDefaultDay(a){
@@ -352,6 +528,14 @@ async function act(btn){
     }
     if(a==='goLogin'){S.showLogin=true;render();scrollTo(0,0);const e=$('em');if(e)e.focus();return}
     if(a==='goLanding'){S.showLogin=false;sessionStorage.removeItem('lobby_join');render();scrollTo(0,0);return}
+    if(a==='home'){S.view='home';S.form=null;return render()}
+    if(a==='goOnb'){S.onb={i:Number(btn.dataset.i)||0};return render()}
+    if(a==='bell'){if(Push.st==='on')await Push.disable();else{S.onb={i:2};render()}return}
+    if(a==='obSkip'){return Onb.finish()}
+    if(a==='obPrev'){S.onb.i=Math.max(0,S.onb.i-1);return render()}
+    if(a==='obNext'){if(S.onb.i>=3)return Onb.finish();S.onb.i++;return render()}
+    if(a==='obInstall'){await Install.go();return}
+    if(a==='obPush'){await Push.enable();return render()}
     if(a==='back'){S.view=S.view==='activity'?'project':'home';S.form=null;return render()}
     if(a==='form'){S.form=S.form===btn.dataset.f?null:btn.dataset.f;S.msg='';return render()}
     if(a==='openP'){S.pid=id;S.view='project';S.form=null;return render()}
@@ -421,6 +605,7 @@ async function act(btn){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&S.d)refresh()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 init();
 </script>
 </body>
