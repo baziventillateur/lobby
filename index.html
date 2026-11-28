@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Lobby">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{if(typeof S!=="undefined"&&S.me&&S.d)render()}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null})</script>
+<script>window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{if(typeof S!=="undefined"&&S.me&&S.d)render()}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null;try{Fx.party("🎉","Lobby est installé !")}catch(x){}})</script>
 <script>
 (function(){var no=function(e){e.preventDefault()},o={passive:false},last=0;
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,no,o)});
@@ -266,6 +266,15 @@ button{-webkit-user-select:none;user-select:none}
 .majb button{border:0;border-radius:10px;background:var(--ink);color:var(--gold);font-weight:900;font-size:12px;padding:7px 12px;cursor:pointer}
 @media(max-width:520px){.in{font-size:16px}.crow2 .in{font-size:16px}}
 
+.fxw{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
+.fxc{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;animation:fxin .5s cubic-bezier(.2,1.6,.4,1) both,fxout .5s 2.5s forwards;background:var(--surf);border:1px solid var(--gold);border-radius:20px;padding:18px 26px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.fxe{font-size:46px;animation:tro 1s ease-in-out infinite;display:inline-block}
+.fxm{font-weight:900;font-size:15px;margin-top:6px;color:var(--txt)}
+.fxp{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;animation:fxfall linear forwards}
+@keyframes fxin{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes fxout{to{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
+@keyframes fxfall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.fxp{display:none}}
 /* paris */
 .bet{position:relative;overflow:hidden}
 .bet.done{border-color:rgba(232,183,92,.6)}
@@ -724,8 +733,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='1.8';
+const VERSION='1.9';
 const VERSIONS=[
+ ['1.9','28/11/2026 23:20','Petite célébration (animation, confettis, son léger et vibration) quand tu installes l’app ou actives les notifications'],
  ['1.8','28/11/2026 23:05','Rappels discrets : proposition de mise à jour dès l’arrivée, invitation à installer l’app et à activer les notifications (espacées de quelques jours) ; bouton de thème sur la landing'],
  ['1.7','28/11/2026 22:40','Trois thèmes : Standard (inchangé), Clair et Sombre, avec contrastes retravaillés ; choix en bas de page, mémorisé'],
  ['1.6','28/11/2026 22:20','Paris ludiques par activité : l’admin lance des paris (qui arrive en retard, qui annule…), tout le monde mise en secret, verdict collectif le jour J ou tirage au sort animé pour « qui paie », points et classement du projet, notifications à chaque étape'],
@@ -736,6 +746,13 @@ const VERSIONS=[
  ['1.1','28/11/2026 21:05','Page de présentation, connexion par code e-mail'],
  ['1.0','28/11/2026 20:00','Première version : projets, activités, créneaux, quorum, code d’invitation, mode rapide']
 ];
+const Fx={ac:null,
+  tone(notes){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=this.ac||(this.ac=new A());if(c.state==='suspended')c.resume();let t=c.currentTime;notes.forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02);t+=d*.7})}catch(e){}},
+  party(emoji,msg){
+    this.tone([[659,.18],[784,.18],[988,.18],[1318,.4]]);try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
+    const w=document.createElement('div');w.className='fxw';const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];
+    w.innerHTML='<div class="fxc"><div class="fxe">'+emoji+'</div><div class="fxm">'+esc(msg)+'</div></div>'+[...Array(30)].map((_,i)=>'<span class="fxp" style="left:'+(Math.random()*100)+'%;background:'+cc[i%5]+';animation-delay:'+(Math.random()*.5)+'s;animation-duration:'+(1.6+Math.random()*1.2)+'s"></span>').join('');
+    document.body.appendChild(w);setTimeout(()=>w.remove(),3200)}};
 const Nudge={
   ts(k){try{return+localStorage.getItem('lobby_n_'+k)||0}catch(e){return 0}},
   mark(k){try{localStorage.setItem('lobby_n_'+k,Date.now())}catch(e){}},
@@ -917,7 +934,7 @@ const Install={
   ios(){return /iphone|ipad|ipod/i.test(this.ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)},
   android(){return /android/i.test(this.ua)},
   possible(){return !this.autonome()&&!!(window.__bip||this.ios()||this.android())},
-  async go(){const e=window.__bip;if(e){window.__bip=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){toast('Lobby s’installe sur ton écran');}}catch(x){}render();return true}return false},
+  async go(){const e=window.__bip;if(e){window.__bip=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){Fx.party('📲','Lobby s’installe sur ton écran !');}}catch(x){}render();return true}return false},
   help(){
     if(this.ios())return '<ol><li>Touche <b>Partager</b> (le carré avec la flèche) en bas de Safari</li><li>Choisis <b>« Sur l’écran d’accueil »</b> ➕</li><li>Touche <b>Ajouter</b></li></ol>';
     if(this.android())return '<ol><li>Touche le menu <b>⋮</b> du navigateur</li><li>Choisis <b>« Installer l’application »</b></li><li>Confirme avec <b>Installer</b></li></ol>';
@@ -934,7 +951,7 @@ const Push={pub:'BLd2g9rIeSd7rj-y5KyB_qkel4IdVLr5hgcCtSEO7gWgRMqsMDGWwUi2L9OHo_l
     try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications refusées');return this.check()}
       const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.key()});
       const j=s.toJSON();const {error}=await L.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});if(error)throw error;
-      toast('🔔 Notifications activées');this.test()}catch(e){console.warn(e);toast('Activation impossible, réessaie')}
+      Fx.party('🔔','Notifications activées !');this.test()}catch(e){console.warn(e);toast('Activation impossible, réessaie')}
     this.check()},
   async test(){try{const {data}=await sb.auth.getSession(),tk=data&&data.session&&data.session.access_token;if(!tk)return;await fetch('https://noqtcanisopyayehyjax.supabase.co/functions/v1/lobby-push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk,apikey:'sb_publishable_GeXmZkRVtYCW_23v9dynpQ_cgpzSHdk'},body:JSON.stringify({test_moi:true})})}catch(e){}},
   async disable(){try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){await L.rpc('push_unsubscribe',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch(e){}toast('Notifications désactivées');this.lie=0;this.check()}
