@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobby · Sorties entre amis</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#16141f;--surf:#211e2d;--surf2:#2a2639;--line:#3a3550;--txt:#f3eee3;--mut:#a49db8;--gold:#e8b75c;--coral:#e0765c;--sage:#8fbf8f;--sky:#8ab4d8;--ink:#1a1020}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+button,input,textarea{font:inherit}
+.app{width:100%;max-width:460px;padding:12px 12px 40px}
+.brand{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:900}
+h1{font-size:19px;margin:2px 0}
+.sub{font-size:11px;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:var(--surf2);border:1px solid var(--line);white-space:nowrap}
+.chip.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.chip.coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn{cursor:pointer;border-radius:10px;border:2px solid var(--line);background:var(--surf2);color:var(--txt);font-weight:800;font-size:11px;padding:0 10px;height:30px;box-shadow:0 2px 0 #0c0a14;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn.gold,.btn.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.no.on{background:var(--coral);border-color:var(--coral)}
+.btn.wide{width:100%;height:36px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:12px;padding:9px;margin-bottom:7px;box-shadow:0 2px 0 #0c0a14}
+.card.lock{border-color:var(--gold)}
+.card.click{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:15px;font-weight:900;line-height:1.2}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
+.avs{display:flex;padding-left:5px;min-height:26px;align-items:center;flex-wrap:wrap}
+.av{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg);display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--ink);margin-left:-5px}
+.bar{height:7px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--surf2) 0 8px,var(--bg) 8px 10px);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--sage);transition:width .5s}
+.card.lock .bar i{background:var(--gold)}
+.in{width:100%;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--txt);padding:0 9px;font-size:13px;margin-bottom:6px}
+textarea.in{height:64px;padding:7px 9px;resize:vertical}
+.form{display:none;margin-bottom:8px}
+.form.show{display:block}
+.sec{font-size:12px;font-weight:900;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.empty{font-size:12px;color:var(--mut);padding:10px;border:2px dashed var(--line);border-radius:10px;text-align:center}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.stp{background:var(--surf);border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:84px;display:flex;flex-direction:column;gap:3px}
+.stp.done{border:2px solid var(--gold);background:#2b2416}
+.stp .n{font-size:9px;font-weight:900;color:var(--mut);letter-spacing:.1em}
+.stp.done .n{color:var(--gold)}
+.stp .v{font-size:12px;font-weight:800;line-height:1.25}
+.stp .s{font-size:10px;color:var(--mut);margin-top:auto}
+.week{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:5px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{background:var(--surf);border:2px solid var(--line);border-radius:10px;padding:5px 0 4px;color:var(--txt);cursor:pointer;text-align:center}
+.day small{display:block;font-size:9px;color:var(--mut);font-weight:800}
+.day b{display:block;font-size:14px}
+.day.on{border-color:var(--coral);background:#2e2330}
+.day.lk{border-color:var(--gold)}
+.day i{display:block;width:5px;height:5px;border-radius:2px;background:var(--sky);margin:3px auto 0}
+.day i.off{background:transparent}
+.code{font-size:22px;font-weight:900;letter-spacing:.18em;color:var(--gold)}
+.hint{background:var(--surf2);border-radius:10px;padding:8px;font-size:11px;color:var(--mut);margin:6px 0;line-height:1.4}
+.msg{font-size:12px;color:var(--mut);margin-top:6px;min-height:14px}
+.msg.err{color:var(--coral)}
+.toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-weight:900;padding:8px 14px;border-radius:12px;font-size:12px;z-index:9}
+.hidden{display:none!important}
+.lnk{color:var(--sky);font-size:12px;word-break:break-all}
+.desc{font-size:12px;line-height:1.45;white-space:pre-line;margin:6px 0}
+.pic{width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:2px solid var(--line);margin:6px 0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const sb = supabase.createClient('https://noqtcanisopyayehyjax.supabase.co','sb_publishable_GeXmZkRVtYCW_23v9dynpQ_cgpzSHdk',{auth:{persistSession:true}});
+const L = sb.schema('lobby');
+const PAL=['#e0765c','#8ab4d8','#8fbf8f','#e8b75c','#c59ad6','#f2a6a0'];
+const DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const S={me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
+
+// ---------- utilitaires ----------
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2000)}
+const col=id=>PAL[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const nameOf=uid=>(S.d&&S.d.names[uid])||'Ami';
+const ini=uid=>nameOf(uid).replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase()||'??';
+const avs=ids=>ids.length?ids.slice(0,6).map(u=>'<span class="av" style="background:'+col(u)+'" title="'+esc(nameOf(u))+'">'+esc(ini(u))+'</span>').join('')+(ids.length>6?'<span class="sub" style="margin-left:4px">+'+(ids.length-6)+'</span>':''):'<span class="sub">personne</span>';
+const pct=(n,q)=>Math.min(100,Math.round(n/Math.max(1,q)*100));
+const pd=s=>{const d=new Date(s);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtDay=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const fmtTime=s=>new Date(s).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmtFull=s=>new Date(s).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const uuid=()=>crypto.randomUUID();
+const err=e=>{console.error(e);toast(e&&e.message?e.message:'Erreur')};
+
+// ---------- données ----------
+async function load(){
+  const q=t=>L.from(t).select('*');
+  const [p,m,pr,a,s,sv,av,ai]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites')]);
+  const bad=[p,m,pr,a,s,sv,av,ai].find(r=>r.error);
+  if(bad) throw bad.error;
+  const names={};(pr.data||[]).forEach(x=>names[x.user_id]=x.display_name||'Ami');
+  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
+}
+async function refresh(){try{await load();render()}catch(e){err(e)}}
+
+// ---------- auth ----------
+async function init(){
+  const u=new URLSearchParams(location.search).get('j')||(location.hash.match(/j=([A-Za-z0-9]+)/)||[])[1];
+  if(u) sessionStorage.setItem('lobby_join',u.toUpperCase());
+  const {data}=await sb.auth.getSession();
+  if(!data.session){render();return}
+  S.me=data.session.user;await afterLogin();
+}
+async function afterLogin(){
+  try{
+    await load();
+    const code=sessionStorage.getItem('lobby_join');
+    if(code&&S.d.hasProfile){sessionStorage.removeItem('lobby_join');await joinCode(code,true)}
+  }catch(e){err(e)}
+  render();
+}
+async function joinCode(code,silent){
+  const {data,error}=await L.rpc('join_project',{code:code.trim()});
+  if(error){S.msg='Code invalide ou expiré.';S.err=true;if(!silent)toast(S.msg);else toast(S.msg);return false}
+  await load();S.view='project';S.pid=data;toast('Tu as rejoint le projet !');return true;
+}
+
+// ---------- rendu ----------
+function render(){
+  const a=$('app');
+  if(!S.me){a.innerHTML=viewLogin();return}
+  if(!S.d){a.innerHTML='<div class="empty">Chargement…</div>';return}
+  if(!S.d.hasProfile){a.innerHTML=viewName();return}
+  a.innerHTML=S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome();
+}
+function viewLogin(){
+  return '<div class="brand">LOBBY</div><h1>Sorties entre amis</h1><div class="sub">Organise une sortie : dates, activités, et tout le monde vote.</div>'
+  +'<div class="card" style="margin-top:14px"><b style="font-size:13px">Connexion</b><div class="sub" style="margin:2px 0 8px">Un code à 6 chiffres est envoyé à ton e-mail.</div>'
+  +'<input class="in" id="em" type="email" placeholder="ton e-mail" autocomplete="email" value="'+esc(S.email)+'">'
+  +(S.authStep?'<input class="in" id="cd" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" autocomplete="one-time-code">':'')
+  +'<button class="btn gold wide" data-a="'+(S.authStep?'verify':'send')+'">'+(S.authStep?'Entrer':'Recevoir le code')+'</button>'
+  +'<div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div>'
+  +(sessionStorage.getItem('lobby_join')?'<div class="hint">Tu as été invité(e) : connecte-toi pour rejoindre le projet.</div>':'');
+}
+function viewName(){
+  return '<div class="brand">LOBBY</div><h1>Comment t’appellent tes amis ?</h1><div class="sub">Ton prénom s’affichera dans des bulles de 2 lettres.</div>'
+  +'<div class="card" style="margin-top:12px"><input class="in" id="nm" placeholder="Ton prénom" maxlength="30"><button class="btn gold wide" data-a="saveName">Continuer</button></div>';
+}
+function head(back,title,sub){
+  return '<div class="top"><div>'+(back?'<button class="btn ghost" data-a="back" style="padding:0;height:22px">‹ Retour</button>':'<div class="brand">LOBBY</div>')+'<h1>'+esc(title)+'</h1>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>'
+  +(back?'':'<div style="text-align:right"><div class="sub">'+esc(nameOf(S.me.id))+'</div><button class="btn ghost" data-a="logout" style="padding:0;height:20px">Déconnexion</button></div>')+'</div>';
+}
+function projStats(p){
+  const acts=S.d.acts.filter(a=>a.project_id===p.id);
+  const locked=acts.filter(a=>a.locked_slot_id).length;
+  const members=S.d.members.filter(m=>m.project_id===p.id).map(m=>m.user_id);
+  return {acts,locked,members};
+}
+function viewHome(){
+  const list=S.d.projects.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  let h=head(false,'Mes projets');
+  h+='<div class="row" style="gap:6px"><button class="btn coral" style="flex:1" data-a="form" data-f="new">+ Projet</button><button class="btn" style="flex:1" data-a="form" data-f="join">Rejoindre</button><button class="btn" style="flex:1" data-a="form" data-f="quick">Mode rapide</button></div>';
+  h+='<div class="form'+(S.form==='new'?' show':'')+'" style="margin-top:8px"><div class="card"><div class="sub" style="margin-bottom:6px">Un projet = un groupe (amis, couple, collègues…). Tu y ajoutes ensuite des activités.</div><input class="in" id="pt" placeholder="Nom du projet (ex : Les copains)" maxlength="60"><button class="btn gold wide" data-a="newProject">Créer</button></div></div>';
+  h+='<div class="form'+(S.form==='join'?' show':'')+'" style="margin-top:8px"><div class="card"><input class="in" id="jc" placeholder="Code du projet (6 caractères)" maxlength="6" style="text-transform:uppercase"><button class="btn gold wide" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div></div>';
+  h+='<div class="form'+(S.form==='quick'?' show':'')+'" style="margin-top:8px"><div class="card"><div class="sub" style="margin-bottom:6px">Invite une personne : propose-lui quelques dates, elle répond oui ou non à chacune. Tu reçois un code à lui envoyer.</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="btn ghost" data-a="qAdd" style="padding:0">+ ajouter une date</button><button class="btn gold wide" style="margin-top:6px" data-a="quick">Créer et obtenir le code</button></div></div>';
+  h+='<div class="sec">Projets <span class="sub">'+list.length+'</span></div>';
+  if(!list.length) h+='<div class="empty">Aucun projet pour l’instant.<br>Crée-en un ou rejoins-en un avec un code.</div>';
+  h+=list.map(p=>{const st=projStats(p);return '<div class="card click" data-a="openP" data-id="'+p.id+'"><div class="row"><span class="big">'+esc(p.title)+'</span>'+(p.admin_id===S.me.id?'<span class="chip gold">ADMIN</span>':'')+'</div><div class="meta"><div class="avs">'+avs(st.members)+'</div><span class="sub">'+st.locked+'/'+st.acts.length+' activités bloquées</span></div></div>'}).join('');
+  return h;
+}
+const quickRow=()=>'<input class="in qdt" type="datetime-local" aria-label="Date proposée">';
+function codeBlock(p){
+  const exp=new Date(p.invite_expires_at),active=exp>new Date();
+  const link=location.origin+location.pathname+'?j='+p.invite_code;
+  return '<div class="card"><div class="row"><div><div class="sub">CODE D’INVITATION</div><div class="code">'+esc(p.invite_code)+'</div></div><div style="text-align:right">'+(active?'<span class="chip">expire '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">EXPIRÉ</span>')+'</div></div>'
+  +'<div class="row" style="margin-top:7px;gap:6px"><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(link)+'">Copier le lien</button><button class="btn" style="flex:1" data-a="copy" data-t="'+esc(p.invite_code)+'">Copier le code</button></div>'
+  +(p.admin_id===S.me.id?'<div class="sub" style="margin-top:7px">Renouveler le code pour :</div><div class="row" style="gap:5px;margin-top:4px"><button class="btn" style="flex:1" data-a="regen" data-h="1">1 h</button><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button></div>':'')+'</div>';
+}
+function viewProject(){
+  const p=S.d.projects.find(x=>x.id===S.pid);if(!p){S.view='home';return viewHome()}
+  const st=projStats(p),admin=p.admin_id===S.me.id;
+  let h=head(true,p.title,'Admin : '+esc(nameOf(p.admin_id))+' · '+st.members.length+' membre(s)');
+  h+='<div class="card"><div class="sub">MEMBRES</div><div class="avs" style="margin-top:4px">'+avs(st.members)+'</div></div>';
+  h+=codeBlock(p);
+  h+='<div class="sec">Activités <button class="btn coral" data-a="form" data-f="act">+ Activité</button></div>';
+  h+='<div class="form'+(S.form==='act'?' show':'')+'"><div class="card"><input class="in" id="at" placeholder="Titre (ex : Restaurant)" maxlength="80"><div id="ad" class="hidden"><textarea class="in" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="Lien (https://…)"><input class="in" id="ai" placeholder="Lien d’une image (https://…)"></div><div class="row" style="gap:6px"><button class="btn ghost" data-a="det">+ Détails</button><button class="btn gold" data-a="newAct" style="flex:1">Créer</button></div></div></div>';
+  if(!st.acts.length) h+='<div class="empty">Pas encore d’activité. Propose-en une !</div>';
+  h+=st.acts.map(a=>{
+    const yes=S.d.av.filter(v=>v.activity_id===a.id&&v.choice==='oui').length;
+    const slot=S.d.slots.find(s=>s.id===a.locked_slot_id);
+    return '<div class="card click'+(slot?' lock':'')+'" data-a="openA" data-id="'+a.id+'"><div class="row"><span class="big">'+esc(a.title)+'</span>'+(slot?'<span class="chip gold">DATE BLOQUÉE</span>':'<span class="chip">en attente</span>')+'</div>'
+    +'<div class="sub" style="margin-top:5px">'+(slot?esc(fmtFull(slot.starts_at))+' · ':'')+yes+'/'+a.quorum+' « je veux »</div><div class="bar"><i style="width:'+pct(yes,a.quorum)+'%"></i></div></div>';
+  }).join('');
+  if(admin) h+='<div style="margin-top:14px"><button class="btn ghost" data-a="delP" style="color:var(--coral)">Supprimer ce projet</button></div>';
+  return h;
+}
+function viewActivity(){
+  const a=S.d.acts.find(x=>x.id===S.aid);if(!a){S.view='project';return viewProject()}
+  const p=S.d.projects.find(x=>x.id===a.project_id),admin=p.admin_id===S.me.id;
+  const members=S.d.members.filter(m=>m.project_id===p.id).map(m=>m.user_id);
+  const invited=S.d.inv.filter(i=>i.activity_id===a.id).map(i=>i.user_id);
+  const canVote=!invited.length||invited.includes(S.me.id);
+  const voters=invited.length?invited:members;
+  const myAv=S.d.av.find(v=>v.activity_id===a.id&&v.user_id===S.me.id);
+  const yesAct=S.d.av.filter(v=>v.activity_id===a.id&&v.choice==='oui').map(v=>v.user_id);
+  const slots=S.d.slots.filter(s=>s.activity_id===a.id);
+  const sv=sid=>S.d.sv.filter(v=>v.slot_id===sid);
+  const locked=slots.find(s=>s.id===a.locked_slot_id);
+  const actOk=yesAct.length>=a.quorum;
+  const best=slots.filter(s=>s.available).map(s=>sv(s.id).filter(v=>v.choice==='oui').length).sort((x,y)=>y-x)[0]||0;
+  let h=head(true,a.title,'Projet : '+esc(p.title));
+  if(a.description) h+='<div class="desc">'+esc(a.description)+'</div>';
+  if(safeUrl(a.images[0])) h+='<img class="pic" src="'+esc(safeUrl(a.images[0]))+'" alt="">';
+  if(safeUrl(a.link)) h+='<a class="lnk" href="'+esc(safeUrl(a.link))+'" target="_blank" rel="noopener">'+esc(a.link)+'</a>';
+  h+='<div class="board"><div class="stp'+(actOk?' done':'')+'"><span class="n">ACTIVITÉ</span><span class="v">'+(actOk?'Validée':yesAct.length+' / '+a.quorum+' veulent')+'</span><div class="bar"><i style="width:'+pct(yesAct.length,a.quorum)+'%"></i></div><span class="s">'+(actOk?'Assez de monde':'Il reste '+(a.quorum-yesAct.length)+' « oui »')+'</span></div>'
+  +'<div class="stp'+(locked?' done':'')+'"><span class="n">DATE</span><span class="v">'+(locked?esc(fmtFull(locked.starts_at)):best+' / '+a.quorum+' sur la meilleure')+'</span><div class="bar"><i style="width:'+(locked?100:pct(best,a.quorum))+'%"></i></div><span class="s">'+(locked?'Bloquée':'Il reste '+Math.max(0,a.quorum-best)+' « oui »')+'</span></div></div>';
+  if(actOk&&locked) h+='<div class="hint" style="border:2px solid var(--gold);color:var(--txt)"><b>Sortie prête !</b> Activité validée et date bloquée.</div>';
+  h+='<div class="hint">Seuil : <b>'+a.quorum+'</b> « oui » pour valider. Seuls les « oui » comptent.</div>';
+  h+='<div class="sec">Mon avis sur l’activité</div><div class="row" style="gap:6px"><button class="btn'+(myAv&&myAv.choice==='oui'?' on':'')+'" style="flex:1" data-a="vA" data-c="oui"'+(canVote?'':' disabled')+'>Je veux</button><button class="btn no'+(myAv&&myAv.choice==='non'?' on':'')+'" style="flex:1" data-a="vA" data-c="non"'+(canVote?'':' disabled')+'>Je ne viens pas</button></div>'
+  +(canVote?'':'<div class="sub" style="margin-top:4px">Tu n’es pas invité(e) à cette activité.</div>')
+  +'<div class="meta"><div class="avs">'+avs(yesAct)+'</div><span class="sub">'+voters.length+' invité(s)</span></div>';
+  if(admin){
+    h+='<div class="sec">Réglages admin</div><div class="card"><div class="row"><span class="sub">Seuil de « oui »</span><div class="row" style="gap:5px"><button class="btn" data-a="q" data-n="-1">−</button><b>'+a.quorum+'</b><button class="btn" data-a="q" data-n="1">+</button></div></div>'
+    +'<div class="sub" style="margin-top:8px">Invités à cette activité (aucun coché = tout le projet) :</div><div class="row" style="flex-wrap:wrap;gap:5px;justify-content:flex-start;margin-top:5px">'
+    +members.map(u=>'<button class="btn'+(invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>'
+    +'<div style="margin-top:8px"><button class="btn ghost" data-a="delA" style="color:var(--coral);padding:0">Supprimer l’activité</button></div></div>';
+  }
+  // calendrier
+  const days=[...Array(7)].map((_,i)=>addD(S.week,i));
+  const lockDay=locked?iso(pd(locked.starts_at)):null;
+  h+='<div class="sec">Dates</div><div class="week"><button class="btn" data-a="wk" data-n="-7" aria-label="Semaine précédente">‹</button><span>'+esc(days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' – '+esc(days[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><button class="btn" data-a="wk" data-n="7" aria-label="Semaine suivante">›</button></div>'
+  +'<div class="strip">'+days.map((d,i)=>{const k=iso(d);const has=slots.some(s=>iso(pd(s.starts_at))===k);return '<button class="day'+(k===S.sel?' on':'')+(k===lockDay?' lk':'')+'" data-a="day" data-k="'+k+'"><small>'+DAYS[i]+'</small><b>'+d.getDate()+(k===lockDay?'★':'')+'</b><i class="'+(has?'':'off')+'"></i></button>'}).join('')+'</div>';
+  const todays=slots.filter(s=>iso(pd(s.starts_at))===S.sel).sort((x,y)=>x.starts_at.localeCompare(y.starts_at));
+  h+='<div style="margin-top:8px">'+(todays.length?todays.map(s=>{
+    const votes=sv(s.id),yes=votes.filter(v=>v.choice==='oui').map(v=>v.user_id),mine=votes.find(v=>v.user_id===S.me.id);
+    const isLock=a.locked_slot_id===s.id,left=Math.max(0,a.quorum-yes.length);
+    return '<div class="card'+(isLock?' lock':'')+'" style="'+(s.available?'':'opacity:.6')+'"><div class="row"><span class="big">'+esc(fmtTime(s.starts_at))+'</span>'+(isLock?'<span class="chip gold">BLOQUÉ</span>':!s.available?'<span class="chip">pas libre</span>':'<span class="chip">'+(left?'encore '+left+' oui':'seuil atteint')+'</span>')+'</div>'
+    +'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'
+    +'<div class="meta"><div class="avs">'+avs(yes)+'</div><div class="row" style="gap:5px"><button class="btn'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="oui"'+(s.available&&canVote?'':' disabled')+'>Je suis là</button><button class="btn no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+s.id+'" data-c="non"'+(s.available&&canVote?'':' disabled')+'>Non</button></div></div>'
+    +(admin?'<div class="row" style="gap:5px;margin-top:6px;justify-content:flex-start"><button class="btn" data-a="avail" data-id="'+s.id+'">'+(s.available?'Marquer pas libre':'Marquer libre')+'</button><button class="btn ghost" data-a="delS" data-id="'+s.id+'" style="color:var(--coral)">Supprimer</button></div>':'')+'</div>';
+  }).join(''):'<div class="empty">Aucun créneau ce jour-là.</div>')+'</div>';
+  h+='<div class="row" style="gap:6px;margin-top:6px"><input class="in" id="st" type="time" value="20:00" style="margin:0;flex:1" aria-label="Heure"><button class="btn coral" data-a="newSlot" style="flex:2">+ Proposer ce créneau le '+esc(fmtDay(new Date(S.sel+'T00:00')))+'</button></div>';
+  return h;
+}
+
+// ---------- actions ----------
+function setDefaultDay(a){
+  const slots=S.d.slots.filter(s=>s.activity_id===a.id);
+  const l=slots.find(s=>s.id===a.locked_slot_id)||slots.filter(s=>new Date(s.starts_at)>new Date()).sort((x,y)=>x.starts_at.localeCompare(y.starts_at))[0]||slots[0];
+  const d=l?pd(l.starts_at):new Date();
+  S.sel=iso(d);S.week=mondayOf(d);
+}
+async function act(btn){
+  const a=btn.dataset.a,id=btn.dataset.id;
+  try{
+    if(a==='send'||a==='verify'){
+      const email=($('em').value||'').trim().toLowerCase();S.email=email;
+      if(a==='send'){
+        const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+        S.err=!!error;S.msg=error?error.message:'Code envoyé. Regarde ta boîte mail.';if(!error)S.authStep=1;return render();
+      }
+      const {data,error}=await sb.auth.verifyOtp({email,token:($('cd').value||'').trim(),type:'email'});
+      if(error){S.err=true;S.msg=error.message;return render()}
+      S.me=data.user;S.authStep=0;S.msg='';return afterLogin();
+    }
+    if(a==='logout'){await sb.auth.signOut();S.me=null;S.d=null;S.view='home';return render()}
+    if(a==='saveName'){
+      const n=($('nm').value||'').trim();if(!n)return toast('Entre ton prénom');
+      const {error}=await L.from('profiles').upsert({user_id:S.me.id,display_name:n});if(error)throw error;
+      return afterLogin();
+    }
+    if(a==='back'){S.view=S.view==='activity'?'project':'home';S.form=null;return render()}
+    if(a==='form'){S.form=S.form===btn.dataset.f?null:btn.dataset.f;S.msg='';return render()}
+    if(a==='openP'){S.pid=id;S.view='project';S.form=null;return render()}
+    if(a==='openA'){S.aid=id;S.view='activity';setDefaultDay(S.d.acts.find(x=>x.id===id));return render()}
+    if(a==='copy'){await navigator.clipboard.writeText(btn.dataset.t);return toast('Copié !')}
+    if(a==='det'){$('ad').classList.toggle('hidden');return}
+    if(a==='qAdd'){$('qd').insertAdjacentHTML('beforeend',quickRow());return}
+    if(a==='newProject'){
+      const t=($('pt').value||'').trim();if(!t)return toast('Donne un nom au projet');
+      const pid=uuid();const {error}=await L.from('projects').insert({id:pid,admin_id:S.me.id,title:t});if(error)throw error;
+      await load();S.pid=pid;S.view='project';S.form=null;toast('Projet créé !');return render();
+    }
+    if(a==='join'){
+      const c=($('jc').value||'').trim();if(c.length<4)return toast('Entre le code');
+      S.msg='';S.err=false;const ok=await joinCode(c);if(ok)S.form=null;return render();
+    }
+    if(a==='quick'){
+      if(btn.dataset.a==='quick'&&btn.textContent.startsWith('Mode')){S.form=S.form==='quick'?null:'quick';return render()}
+      const t=($('qt').value||'').trim();const dates=[...document.querySelectorAll('.qdt')].map(i=>i.value).filter(Boolean);
+      if(!t||!dates.length)return toast('Titre et au moins une date');
+      const pid=uuid(),aid=uuid();
+      let r=await L.from('projects').insert({id:pid,admin_id:S.me.id,title:t});if(r.error)throw r.error;
+      r=await L.from('activities').insert({id:aid,project_id:pid,created_by:S.me.id,title:t,quorum:1});if(r.error)throw r.error;
+      r=await L.from('slots').insert(dates.map(d=>({activity_id:aid,created_by:S.me.id,starts_at:new Date(d).toISOString()})));if(r.error)throw r.error;
+      await load();S.pid=pid;S.view='project';S.form=null;toast('Prêt ! Envoie le code à ton invité.');return render();
+    }
+    if(a==='regen'){
+      const exp=new Date(Date.now()+Number(btn.dataset.h)*3600e3).toISOString();
+      const {error}=await L.rpc('regenerate_invite',{pid:S.pid,expires:exp});if(error)throw error;
+      toast('Nouveau code créé');return refresh();
+    }
+    if(a==='delP'){if(!confirm('Supprimer ce projet et tout son contenu ?'))return;const {error}=await L.from('projects').delete().eq('id',S.pid);if(error)throw error;S.view='home';return refresh()}
+    if(a==='newAct'){
+      const t=($('at').value||'').trim();if(!t)return toast('Donne un titre');
+      const img=($('ai').value||'').trim();
+      const {error}=await L.from('activities').insert({project_id:S.pid,created_by:S.me.id,title:t,description:($('ax').value||'').trim(),link:($('al').value||'').trim(),images:img?[img]:[]});if(error)throw error;
+      S.form=null;toast('Activité créée');return refresh();
+    }
+    if(a==='delA'){if(!confirm('Supprimer cette activité ?'))return;const {error}=await L.from('activities').delete().eq('id',S.aid);if(error)throw error;S.view='project';return refresh()}
+    if(a==='q'){const x=S.d.acts.find(v=>v.id===S.aid);const n=Math.max(1,x.quorum+Number(btn.dataset.n));const {error}=await L.from('activities').update({quorum:n}).eq('id',S.aid);if(error)throw error;return refresh()}
+    if(a==='inv'){
+      const u=btn.dataset.u,has=S.d.inv.some(i=>i.activity_id===S.aid&&i.user_id===u);
+      const r=has?await L.from('activity_invites').delete().eq('activity_id',S.aid).eq('user_id',u):await L.from('activity_invites').insert({activity_id:S.aid,user_id:u});
+      if(r.error)throw r.error;return refresh();
+    }
+    if(a==='vA'||a==='vS'){
+      const c=btn.dataset.c,isA=a==='vA';
+      const tbl=isA?'activity_votes':'slot_votes',key=isA?'activity_id':'slot_id',kid=isA?S.aid:id;
+      const cur=S.d[isA?'av':'sv'].find(v=>v[key]===kid&&v.user_id===S.me.id);
+      const r=cur&&cur.choice===c?await L.from(tbl).delete().eq(key,kid).eq('user_id',S.me.id):await L.from(tbl).upsert({[key]:kid,user_id:S.me.id,choice:c});
+      if(r.error)throw r.error;
+      const before=(S.d.acts.find(x=>x.id===S.aid)||{}).locked_slot_id;
+      await load();const after=(S.d.acts.find(x=>x.id===S.aid)||{}).locked_slot_id;
+      if(after&&after!==before)toast('Date bloquée !');
+      return render();
+    }
+    if(a==='wk'){S.week=addD(S.week,Number(btn.dataset.n));S.sel=iso(S.week);return render()}
+    if(a==='day'){S.sel=btn.dataset.k;return render()}
+    if(a==='newSlot'){
+      const t=$('st').value;if(!t)return toast('Choisis une heure');
+      const {error}=await L.from('slots').insert({activity_id:S.aid,created_by:S.me.id,starts_at:new Date(S.sel+'T'+t).toISOString()});if(error)throw error;
+      toast('Créneau proposé');return refresh();
+    }
+    if(a==='avail'){const s=S.d.slots.find(x=>x.id===id);const {error}=await L.from('slots').update({available:!s.available}).eq('id',id);if(error)throw error;return refresh()}
+    if(a==='delS'){const {error}=await L.from('slots').delete().eq('id',id);if(error)throw error;return refresh()}
+  }catch(e){err(e)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&S.d)refresh()});
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobby · Panel admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#16141f;--surf:#211e2d;--surf2:#2a2639;--line:#3a3550;--txt:#f3eee3;--mut:#a49db8;--gold:#e8b75c;--coral:#e0765c;--sage:#8fbf8f;--sky:#8ab4d8;--ink:#1a1020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:900}
+h1{font-size:20px;margin:2px 0 0}
+.sub{font-size:12px;color:var(--mut)}
+.btn{cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--surf2);color:var(--txt);font-weight:800;font-size:12px;padding:0 12px;height:34px;box-shadow:0 3px 0 #0c0a14}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tab.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:var(--surf);border:2px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 3px 0 #0c0a14}
+.kpi .k{font-size:10px;letter-spacing:.1em;color:var(--mut);font-weight:900}
+.kpi .v{font-size:24px;font-weight:900;margin-top:2px}
+.kpi .s{font-size:11px;color:var(--sage);margin-top:2px}
+.seg{height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--surf2) 0 8px,var(--bg) 8px 10px);overflow:hidden;margin-top:6px}
+.seg i{display:block;height:100%;background:var(--sage)}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:12px;box-shadow:0 3px 0 #0c0a14;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-size:10px;letter-spacing:.08em}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surf2)}
+.chip{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:var(--surf2);border:1px solid var(--line)}
+.chip.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.chip.red{background:rgba(224,118,92,.2);color:var(--coral);border-color:var(--coral)}
+.search{width:100%;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--txt);padding:0 10px;margin-top:10px}
+.login{max-width:360px;margin:60px auto;background:var(--surf);border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 0 #0c0a14}
+.in{width:100%;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--txt);padding:0 10px;margin:6px 0}
+.msg{font-size:12px;color:var(--mut);margin-top:8px;min-height:16px}
+.msg.err{color:var(--coral)}
+.modal{position:fixed;inset:0;background:rgba(10,8,16,.7);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.modal.show{display:flex}
+.sheet{width:100%;max-width:700px;max-height:85vh;overflow-y:auto;background:var(--surf);border:2px solid var(--line);border-radius:18px 18px 0 0;padding:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="login hidden" id="login">
+  <div class="brand">LOBBY · ADMIN</div>
+  <h1>Connexion</h1>
+  <div class="sub">Un code à 6 chiffres est envoyé par e-mail.</div>
+  <input class="in" id="em" type="email" placeholder="ton e-mail" autocomplete="email">
+  <button class="btn gold" id="send" style="width:100%;height:40px">Recevoir le code</button>
+  <div id="codeBox" class="hidden">
+    <input class="in" id="code" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
+    <button class="btn coral" id="verify" style="width:100%;height:40px">Entrer</button>
+  </div>
+  <div class="msg" id="lmsg"></div>
+</div>
+
+<div class="wrap hidden" id="app">
+  <div class="top">
+    <div><div class="brand">LOBBY · ADMIN</div><h1>Panel d'administration</h1><div class="sub" id="who"></div></div>
+    <button class="btn" id="out">Se déconnecter</button>
+  </div>
+
+  <div class="tabs">
+    <button class="btn tab on" data-tab="kpi">Vue d'ensemble</button>
+    <button class="btn tab" data-tab="users">Utilisateurs</button>
+    <button class="btn tab" data-tab="projects">Projets</button>
+  </div>
+
+  <div id="kpi" class="pane"></div>
+
+  <div id="users" class="pane hidden">
+    <input class="search" id="uq" placeholder="Rechercher un e-mail ou un nom">
+    <div class="card"><table><thead><tr><th>E-mail</th><th>Nom</th><th>Inscrit le</th><th>Dernière connexion</th><th>Projets</th><th>Admin de</th></tr></thead><tbody id="ubody"></tbody></table></div>
+  </div>
+
+  <div id="projects" class="pane hidden">
+    <input class="search" id="pq" placeholder="Rechercher un projet ou un admin">
+    <div class="card"><table><thead><tr><th>Projet</th><th>Admin</th><th>Membres</th><th>Activités</th><th>Bloquées</th><th>Code expire le</th></tr></thead><tbody id="pbody"></tbody></table></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const URL = 'https://noqtcanisopyayehyjax.supabase.co';
+const KEY = 'sb_publishable_GeXmZkRVtYCW_23v9dynpQ_cgpzSHdk';
+const ADMIN = 'baziventillateur@gmail.com';
+const sb = supabase.createClient(URL, KEY, {auth:{persistSession:true}});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt = s => s ? new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+const rpc = (name, args) => sb.schema('lobby').rpc(name, args || {});
+let users = [], projects = [];
+
+function show(id){ ['login','app'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+
+async function start(){
+  const { data } = await sb.auth.getSession();
+  const email = data.session?.user?.email || '';
+  if (!data.session) return show('login');
+  if (email !== ADMIN) { await sb.auth.signOut(); $('lmsg').textContent = 'Accès réservé à l’administrateur.'; $('lmsg').classList.add('err'); return show('login'); }
+  show('app'); $('who').textContent = 'Connecté : ' + email;
+  loadAll();
+}
+
+$('send').onclick = async () => {
+  const email = $('em').value.trim().toLowerCase();
+  if (email !== ADMIN) { $('lmsg').textContent = 'Accès réservé.'; $('lmsg').classList.add('err'); return; }
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:false } });
+  $('lmsg').classList.toggle('err', !!error);
+  $('lmsg').textContent = error ? error.message : 'Code envoyé. Regarde ta boîte mail.';
+  if (!error) $('codeBox').classList.remove('hidden');
+};
+$('verify').onclick = async () => {
+  const { error } = await sb.auth.verifyOtp({ email: $('em').value.trim().toLowerCase(), token: $('code').value.trim(), type: 'email' });
+  if (error) { $('lmsg').classList.add('err'); $('lmsg').textContent = error.message; return; }
+  start();
+};
+$('out').onclick = async () => { await sb.auth.signOut(); show('login'); };
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  ['kpi','users','projects'].forEach(p => $(p).classList.toggle('hidden', p !== b.dataset.tab));
+});
+
+async function loadAll(){
+  const [k, u, p] = await Promise.all([rpc('admin_kpis'), rpc('admin_users'), rpc('admin_projects')]);
+  if (k.error || u.error || p.error) { $('kpi').innerHTML = '<div class="card">Erreur : ' + esc((k.error||u.error||p.error).message) + '</div>'; return; }
+  users = u.data || []; projects = p.data || [];
+  renderKpi(k.data);
+  renderUsers(); renderProjects();
+}
+
+function renderKpi(k){
+  const pctActive = k.projects ? Math.round(k.active_invites / k.projects * 100) : 0;
+  const pctLocked = k.activities ? Math.round(k.locked_activities / k.activities * 100) : 0;
+  const kp = (lab, val, sub, bar) => '<div class="kpi"><div class="k">'+lab+'</div><div class="v">'+val+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+(bar!=null?'<div class="seg"><i style="width:'+bar+'%"></i></div>':'')+'</div>';
+  $('kpi').innerHTML = '<div class="kpis">'
+    + kp('UTILISATEURS', k.users, '+' + k.new_users_7d + ' sur 7 j')
+    + kp('PROJETS', k.projects, k.active_invites + ' codes actifs', pctActive)
+    + kp('ACTIVITÉS', k.activities, k.locked_activities + ' bloquées', pctLocked)
+    + kp('CRÉNEAUX', k.slots, '')
+    + kp('VOTES', k.votes, '')
+    + kp('ARRIVÉES 7 J', k.joins_7d, 'dans un projet')
+    + '</div>';
+}
+
+function renderUsers(){
+  const q = $('uq').value.trim().toLowerCase();
+  const rows = users.filter(x => !q || (x.email||'').toLowerCase().includes(q) || (x.display_name||'').toLowerCase().includes(q));
+  $('ubody').innerHTML = rows.map(x => '<tr><td>'+esc(x.email)+'</td><td>'+esc(x.display_name||'—')+'</td><td>'+dt(x.created_at)+'</td><td>'+dt(x.last_sign_in_at)+'</td><td>'+x.projects_count+'</td><td>'+(x.admin_of_count?'<span class="chip gold">'+x.admin_of_count+'</span>':'—')+'</td></tr>').join('') || '<tr><td colspan="6">Aucun résultat</td></tr>';
+}
+
+function renderProjects(){
+  const q = $('pq').value.trim().toLowerCase();
+  const rows = projects.filter(x => !q || (x.title||'').toLowerCase().includes(q) || (x.admin_email||'').toLowerCase().includes(q));
+  const active = x => new Date(x.invite_expires_at) > new Date();
+  $('pbody').innerHTML = rows.map(x => '<tr class="click" data-p="'+esc(x.id)+'"><td>'+esc(x.title)+'</td><td>'+esc(x.admin_email)+'</td><td>'+x.members+'</td><td>'+x.activities+'</td><td>'+(x.locked?'<span class="chip gold">'+x.locked+'</span>':'0')+'</td><td>'+(active(x)?dt(x.invite_expires_at):'<span class="chip red">expiré</span>')+'</td></tr>').join('') || '<tr><td colspan="6">Aucun résultat</td></tr>';
+}
+$('uq').oninput = renderUsers;
+$('pq').oninput = renderProjects;
+
+$('pbody').addEventListener('click', async e => {
+  const tr = e.target.closest('[data-p]'); if (!tr) return;
+  const p = projects.find(x => x.id === tr.dataset.p);
+  const { data, error } = await rpc('admin_project_detail', { pid: p.id });
+  if (error) return alert(error.message);
+  $('sheet').innerHTML = '<div class="top"><div><div class="brand">PROJET</div><h1>'+esc(p.title)+'</h1><div class="sub">Admin : '+esc(p.admin_email)+' · code '+esc(p.invite_code)+'</div></div><button class="btn" id="close">Fermer</button></div>'
+    + '<div class="card"><b>Membres ('+data.members.length+')</b><table><thead><tr><th>E-mail</th><th>Arrivé le</th></tr></thead><tbody>'
+    + data.members.map(m => '<tr><td>'+esc(m.email)+'</td><td>'+dt(m.joined_at)+'</td></tr>').join('') + '</tbody></table></div>'
+    + '<div class="card"><b>Activités ('+data.activities.length+')</b><table><thead><tr><th>Titre</th><th>Oui</th><th>Seuil</th><th>Créneaux</th><th>Statut</th></tr></thead><tbody>'
+    + data.activities.map(a => '<tr><td>'+esc(a.title)+'</td><td>'+a.yes+'</td><td>'+a.quorum+'</td><td>'+a.slots+'</td><td>'+(a.locked?'<span class="chip gold">Bloquée</span>':'<span class="chip">En attente</span>')+'</td></tr>').join('') + '</tbody></table></div>';
+  $('modal').classList.add('show');
+  $('close').onclick = () => $('modal').classList.remove('show');
+});
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').classList.remove('show'); });
+
+start();
+</script>
+</body>
+</html>
