@@ -412,6 +412,66 @@ button{-webkit-user-select:none;user-select:none}
  .bopts{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
  .bo{padding:6px 8px;font-size:12px}
 }
+
+/* v2.2 menu, héros, aide */
+.mbtn{display:flex;align-items:center;gap:6px;height:36px;padding:0 9px 0 4px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--txt);cursor:pointer;box-shadow:0 2px 0 var(--sh)}
+.mbtn.on{border-color:var(--gold);color:var(--gold)}
+.mbtn .av{margin:0;width:28px;height:28px;font-size:10px;border-color:transparent}
+.menup{position:absolute;right:12px;top:calc(100% + 6px);width:290px;max-width:calc(100vw - 24px);z-index:40;background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.42);padding:6px;animation:pop .22s cubic-bezier(.2,1.3,.4,1)}
+.mhd{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;min-width:0}
+.mhd .av{margin:0;width:36px;height:36px;font-size:12px}
+.mhd b{display:block;font-size:14px}.mhd small{display:block;color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.mi{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:10px;color:var(--txt);font:inherit;font-size:13px;font-weight:700;padding:9px 10px;cursor:pointer;text-align:left;min-height:40px}
+button.mi:hover{background:var(--surf2)}
+.mi .r{margin-left:auto;color:var(--mut);font-size:11.5px;font-weight:800}
+.mi.red{color:var(--coral)}
+.seg{margin-left:auto;display:flex;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.seg button{border:0;background:none;font-size:15px;padding:4px 9px;border-radius:8px;cursor:pointer;line-height:1.2}
+.seg button.on{background:var(--gold)}
+.sw{width:32px;height:19px;border-radius:10px;background:var(--line2);position:relative;margin-left:auto;flex:0 0 32px;transition:background .2s}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw.on{background:var(--sage)}.sw.on:after{left:15px}
+.mvl{max-height:230px;overflow:auto;padding:2px 6px 6px;display:grid;gap:6px}
+.mvl div{font-size:11.5px;line-height:1.4;background:var(--surf2);border-radius:10px;padding:7px 9px}
+.mvl b{color:var(--gold)}.mvl small{color:var(--mut)}.mvl p{margin:2px 0 0}
+.mver{font-size:10.5px;color:var(--mut);text-align:center;padding:8px 0 4px;border-top:1px solid var(--line);margin-top:4px}
+.foot .lnkb{padding:6px 0;font-weight:700;opacity:.8}
+.ii{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--mut);color:var(--mut);font:italic 900 10px Georgia,serif;cursor:pointer;flex:0 0 17px;vertical-align:middle;margin-left:6px;line-height:1;letter-spacing:0;text-transform:none;opacity:.85}
+.ii:hover{opacity:1;color:var(--txt);border-color:var(--txt)}
+.tipb{position:absolute;z-index:300;background:var(--txt);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 14px 34px rgba(0,0,0,.4);animation:pop .2s both}
+.tipb b{display:block;font-size:13px;margin-bottom:3px}
+.card.hx{border:2px solid var(--gold);background:linear-gradient(140deg,var(--gbg),var(--surf) 75%);padding:14px;margin-bottom:12px;animation:hlg 2.4s ease-in-out infinite;overflow:hidden}
+.hk{display:flex;align-items:center;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--gold)}
+.hk .ii{border-color:currentColor;color:currentColor}
+.hx h2{font-size:20px;line-height:1.2;margin:5px 0 4px;letter-spacing:-.01em}
+.hx .bar{margin-top:10px;height:10px}
+.card.hx.wait{border-style:dashed;border-color:var(--line2);animation:none;background:var(--surf)}
+.hx.wait .hk{color:var(--mut)}
+.btn.xl{height:48px;font-size:15px;border-radius:14px;width:100%;flex:1}
+.hxb{width:100%;text-align:left;color:var(--txt);font:inherit;cursor:pointer;display:block}
+.hrow{display:flex;align-items:center;gap:12px;margin-top:8px}
+.hi{font-size:30px;line-height:1}
+.hrow b{display:block;font-size:17px;line-height:1.2}.hrow small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.sgo{margin-left:auto;flex:0 0 auto;background:var(--gold);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:900;font-size:13px;box-shadow:0 2px 0 var(--sh)}
+.hdate::first-letter{text-transform:uppercase}
+.hdate{font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;letter-spacing:-.02em;line-height:1.15}
+.htime{font-size:14px;font-weight:800;margin-top:3px}
+.stepb{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 10px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gbg),var(--surf2));color:var(--txt);cursor:pointer;text-align:left;font:inherit;animation:pls 1.8s ease-in-out infinite}
+.stepb .si{font-size:22px;line-height:1}.stepb .stx{flex:1;min-width:0}.stepb b{display:block;font-size:14px}.stepb small{display:block;font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sline{margin-top:8px;font-size:12.5px;color:var(--mut);font-weight:700}
+.pc .avs{min-height:0}.pc .av{width:24px;height:24px;font-size:9px}
+.mini3{display:flex;flex-direction:column;gap:3px;align-items:flex-end;font-size:10.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.mini3 .ok{color:var(--sage)}
+.arow.td{border-color:rgba(224,118,92,.6)}
+.card.line{display:flex;align-items:center;gap:6px}
+.line .avs{min-height:0;margin-left:2px;flex-wrap:nowrap;overflow:hidden}.line .av{width:22px;height:22px;font-size:8px}
+.vt.big{width:44px;height:40px;flex-basis:44px;font-size:18px}
+.herobet{margin-bottom:12px}.herobet .card{border:2px solid var(--gold);animation:hlg 2.4s ease-in-out infinite}
+.stp3 .ii{margin-left:2px}
+html[data-th=light] .sgo{color:#fff}
+html[data-th=light] .seg button.on{background:#f8e4b0}
+@media(max-width:900px){.cols,.cols.eq{gap:0}}
+@media(max-width:520px){.hx h2{font-size:18px}.card.hx{padding:13px}.hdate{font-size:21px}}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -523,7 +583,7 @@ const DAYS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-const S={fold:{},slotMenu:null,betKind:'who',betAns:null,drawing:null,chat:null,replyTo:null,pendImg:null,draft:'',bell:false,look:null,lookE:null,hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
+const S={menu:false,fold:{},slotMenu:null,betKind:'who',betAns:null,drawing:null,chat:null,replyTo:null,pendImg:null,draft:'',bell:false,look:null,lookE:null,hist:{},histFull:{},confirm:null,codeFx:false,me:null,view:'home',pid:null,aid:null,sel:null,week:null,d:null,loading:false,authStep:0,email:'',msg:'',err:false,form:null};
 
 // ---------- utilitaires ----------
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),2000)}
@@ -593,7 +653,8 @@ function render(){
   const key=S.view+(S.pid||'')+(S.aid||'')+(S.chat?(S.chat.aid||S.chat.pid):'')+(S.onb?'o':'');
   a.innerHTML=hdr()+'<div class="main">'+(S.view==='chat'?viewChat():S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+footHTML()+confirmHTML()+(S.look?lookHTML():'');
   startRealtime();
-  if(key!==S._k){S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
+  document.querySelectorAll('.tipb').forEach(x=>x.remove());
+  if(key!==S._k){if(S._k&&S.view!=='chat')scrollTo(0,0);S._k=key;a.classList.add('anim');clearTimeout(S._at);S._at=setTimeout(()=>a.classList.remove('anim'),1100)}
   const nb=$('mb');if(nb){nb.value=S.draft||'';nb.style.height='auto';nb.style.height=Math.min(120,nb.scrollHeight)+'px';if(S._mbf){nb.focus();try{nb.setSelectionRange(...(S._mbs||[nb.value.length,nb.value.length]))}catch(e){}}}
   if(S.scrollEnd&&S.view==='chat'){S.scrollEnd=false;setTimeout(()=>scrollTo(0,document.body.scrollHeight),30)}
 }
@@ -632,6 +693,33 @@ const quickRow=()=>'<input class="in qdt" type="datetime-local" aria-label="Date
 
 // ---------- parcours (workflow) ----------
 const pl=n=>n>1?'s':'';
+const INFO={
+ step:['À toi de jouer','C’est l’action qui fait avancer la sortie. Un seul geste, et tout le groupe avance.'],
+ projet:['Projet = ton groupe','Un groupe d’amis (potes, famille, collègues). Dedans, vous organisez autant de sorties que vous voulez.'],
+ rejoindre:['Rejoindre un groupe','Un ami t’a donné un code à 6 caractères ? Entre-le pour entrer dans son groupe.'],
+ rapide:['Mode rapide','Pour caler une date avec UNE seule personne, sans créer de groupe.'],
+ inviter:['Inviter','Envoie le lien par WhatsApp ou SMS : tes amis rejoignent le groupe en un clic.'],
+ code:['Code d’invitation','À donner si ton ami ouvre Lobby lui-même. Il expire à la date affichée ; l’admin peut le renouveler.'],
+ activite:['Activité','Une sortie à organiser (resto, ciné, week-end…). Chacun dit s’il est partant, puis vote pour une date.'],
+ etapes:['Les 3 étapes','👍 assez de partants → 📅 une date atteint le seuil et se bloque → 🎉 la sortie est prête !'],
+ avis:['Tu viens ?','👍 si ça te tente, 👎 sinon. Quand assez d’amis sont partants (le seuil), l’activité est validée.'],
+ dates:['Dates','Propose des créneaux et vote ✅ ou ❌. Dès qu’une date atteint le seuil, elle est bloquée 🔒.'],
+ seuil:['Seuil','Nombre de « oui » nécessaires pour valider l’activité et bloquer une date. Réglable par l’admin.'],
+ relancer:['Relancer','Renvoie le lien de l’activité au groupe (WhatsApp, SMS…) pour qu’ils votent.'],
+ paris:['Paris','Petits paris entre amis (qui sera en retard ?…). Points au classement si tu as vu juste.'],
+ messages:['Messages','La discussion du groupe : réponses, photos, liens. L’admin peut épingler un message.'],
+ agenda:['Agenda','Ajoute la sortie au calendrier de ton téléphone pour ne pas l’oublier.'],
+ histo:['Historique','Qui a voté quoi, et quand.']
+};
+const ii=k=>'<span class="ii" role="button" tabindex="0" data-a="info" data-k="'+k+'" aria-label="Aide">i</span>';
+function showInfo(el){
+  document.querySelectorAll('.tipb').forEach(x=>x.remove());
+  const t=INFO[el.dataset.k];if(!t)return;
+  const r=el.getBoundingClientRect(),b=document.createElement('div'),w=Math.min(280,innerWidth-24);
+  b.className='tipb';b.style.width=w+'px';b.innerHTML='<b>'+esc(t[0])+'</b>'+esc(t[1]);document.body.appendChild(b);
+  b.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';
+  const below=r.bottom+8+b.offsetHeight<innerHeight;b.style.top=(scrollY+(below?r.bottom+8:r.top-8-b.offsetHeight))+'px';
+}
 function actState(a){
   const p=S.d.projects.find(x=>x.id===a.project_id)||{};
   const admin=p.admin_id===S.me.id;
@@ -652,142 +740,179 @@ function actState(a){
   const ready=actOk&&!!locked;
   const bt=S.d.bets.filter(b=>b.activity_id===a.id&&b.kind!=='draw').find(b=>(b.status==='open'&&!S.d.picks.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))||(b.status==='judging'&&!S.d.vd.some(x=>x.bet_id===b.id&&x.user_id===S.me.id)));
   let todo=null;
-  if(canVote&&!myAv&&!ready) todo={k:'avis',ic:'👍',tx:'Dis si tu viens',go:'stAvis'};
-  else if(canVote&&!locked&&!open.length) todo={k:'propose',ic:'📅',tx:'Propose une date',go:'stDates'};
-  else if(unv.length) todo={k:'dates',ic:'🗳️',tx:unv.length>1?'Vote pour '+unv.length+' dates':'Vote pour la date',go:'stDates'};
-  else if(bt) todo={k:'bet',ic:bt.status==='judging'?'⚖️':'🎲',tx:bt.status==='judging'?'Donne ton verdict':'Fais ton pari',go:'stBets'};
-  return {p,admin,members,invited,canVote,voters,myAv,yesAct,slots,open,locked,actOk,unv,best,ready,todo};
+  if(canVote&&!myAv&&!ready) todo={k:'avis',ic:'👍',tx:'Dis si tu viens'};
+  else if(canVote&&!locked&&!open.length) todo={k:'propose',ic:'📅',tx:'Propose une date'};
+  else if(unv.length) todo={k:'dates',ic:'🗳️',tx:unv.length>1?'Vote pour '+unv.length+' dates':'Vote pour la date'};
+  else if(bt) todo={k:'bet',ic:bt.status==='judging'?'⚖️':'🎲',tx:bt.status==='judging'?'Donne ton verdict':'Fais ton pari'};
+  return {p,admin,members,invited,canVote,voters,myAv,yesAct,slots,open,locked,actOk,unv,best,ready,todo,bt};
 }
 function projTodos(p){
   const st=projStats(p),admin=p.admin_id===S.me.id,out=[];
-  if(admin&&st.members.length<2) out.push({ic:'👥',tx:'Invite tes amis',sub:p.title,a:'openP',id:p.id,k:'invite'});
-  if(admin&&!st.acts.length) out.push({ic:'➕',tx:'Ajoute une activité',sub:p.title,a:'openP',id:p.id,k:'act'});
-  st.acts.forEach(a=>{const s=actState(a);if(s.todo)out.push({ic:s.todo.ic,tx:s.todo.tx,sub:p.title+' · '+a.title,a:'openA',id:a.id,k:s.todo.k})});
+  if(admin&&st.members.length<2) out.push({ic:'👥',tx:'Invite tes amis',k:'invite',p:p.id,id:''});
+  if(admin&&!st.acts.length) out.push({ic:'➕',tx:'Crée une activité',k:'act',p:p.id,id:''});
+  st.acts.forEach(a=>{const s=actState(a);if(s.todo)out.push({ic:s.todo.ic,tx:s.todo.tx,k:s.todo.k,p:p.id,id:a.id,act:a.title})});
   return out;
 }
-function todoRow(t){return '<button class="tdr" data-a="'+t.a+'" data-id="'+t.id+'"><span class="tdi">'+t.ic+'</span><span class="tdt"><b>'+esc(t.tx)+'</b><small>'+esc(t.sub)+'</small></span><span class="dot"></span><span class="tda">›</span></button>'}
-function nextBtn(t,n){
-  const at=t.open?'data-a="openA" data-id="'+t.open+'"':t.form?'data-a="openForm" data-f="'+t.form+'"':'data-a="goStep" data-g="'+t.go+'"';
-  return '<button class="nx" '+at+'><span class="nxi">'+t.ic+'</span><span class="nxt"><small>À TOI DE JOUER'+(n>1?' · '+n+' ÉTAPES':'')+'</small><b>'+esc(t.tx)+'</b>'+(t.sub?'<em>'+esc(t.sub)+'</em>':'')+'</span><span class="nxa">Go ›</span></button>';
-}
-function waitBanner(s,a){
-  let ic='⏳',tx;
-  if(!s.canVote){ic='🚫';tx='Tu n’es pas invité(e) à cette activité'}
-  else if(!s.actOk) tx='Il manque '+(a.quorum-s.yesAct.length)+' 👍 pour valider';
-  else tx='Il manque '+Math.max(1,a.quorum-s.best)+' ✅ sur une date';
-  const url=location.origin+location.pathname+'?t='+a.project_id+':'+a.id,few=s.voters.length<a.quorum;
-  return '<div class="nx wait"><span class="nxi">'+ic+'</span><span class="nxt"><small>EN ATTENTE DES AUTRES</small><b>'+esc(tx)+'</b>'+(few?'<em>⚠️ Seuil ('+a.quorum+') supérieur aux invités ('+s.voters.length+')</em>':'')+'</span>'+(s.canVote?'<button class="nxa" data-a="share" data-t="'+esc(url)+'" data-n="'+esc(a.title)+'">📤 Relancer</button>':'')+'</div>';
-}
+const todoAttr=t=>'data-a="todo" data-k="'+t.k+'" data-p="'+t.p+'" data-id="'+t.id+'"';
 function stepper(s,a){
-  const st=[['👍','Envie',s.actOk,s.yesAct.length+'/'+a.quorum],['📅','Date',!!s.locked,(s.locked?a.quorum:s.best)+'/'+a.quorum],['🎉','Prête',s.ready,'']];
+  const st=[['👍','Partants',s.actOk,s.yesAct.length+'/'+a.quorum],['📅','Date',!!s.locked,(s.locked?a.quorum:s.best)+'/'+a.quorum],['🎉','Prête',s.ready,'']];
   const cur=st.findIndex(x=>!x[2]);
-  return '<div class="stp3">'+st.map((x,i)=>'<div class="sp'+(x[2]?' ok':i===cur?' cur':'')+'"><i>'+(x[2]?'✓':x[0])+'</i><span>'+x[1]+(x[3]?' <small>'+x[3]+'</small>':'')+'</span></div>').join('<b></b>')+'</div>';
+  return '<div class="stp3">'+st.map((x,i)=>'<div class="sp'+(x[2]?' ok':i===cur?' cur':'')+'"><i>'+(x[2]?'✓':x[0])+'</i><span>'+x[1]+(x[3]?' <small>'+x[3]+'</small>':'')+'</span></div>').join('<b></b>')+ii('etapes')+'</div>';
 }
 function foldCard(k,title,body,right,cls){const o=!!S.fold[k];return '<div class="card cmp fold'+(cls||'')+'"><button class="fh" data-a="fold" data-k="'+esc(k)+'"><b class="ttl">'+title+'</b>'+(right||'')+'<span class="chev'+(o?' o':'')+'">⌄</span></button>'+(o?'<div class="fb">'+body+'</div>':'')+'</div>'}
+const heroHead=(t,k)=>'<div class="hk">'+(t||'À TOI DE JOUER')+ii(k||'step')+'</div>';
 
 function hdr(){
   const un=S.d?totalUnread():0;
   return '<div class="hdr"><div class="in2"><button class="logo" data-a="home">'+MARK+'<span>LOBBY</span></button><div class="hr">'
-  +(Install.possible()?'<button class="ib" data-a="goOnb" data-i="2" aria-label="Installer l’app" title="Installer l’app">📲</button>':'')
   +'<button class="ib'+(un||Push.st==='on'?' on':'')+'" data-a="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg>'+(un?'<em class="bn">'+(un>9?'9+':un)+'</em>':'')+'</button>'
-  +'<div class="me">'+meBubble()+'<span>'+esc(nameOf(S.me.id))+'</span></div><button class="ib" data-a="logout" aria-label="Déconnexion" title="Déconnexion"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/></svg></button></div></div>'+(S.bell?bellPanel():'')+'</div>';
+  +'<button class="mbtn'+(S.menu?' on':'')+'" data-a="menu" aria-label="Menu">'+meBubble()+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>'
+  +(S.bell?bellPanel():'')+(S.menu?menuPanel():'')+'</div>';
 }
+function menuPanel(){
+  const th=document.documentElement.getAttribute('data-th')||'std',ps=Push.st;
+  let h='<div class="menup"><div class="mhd">'+meBubble()+'<div><b>'+esc(nameOf(S.me.id))+'</b><small>'+esc(S.me.email||'')+'</small></div></div>'
+   +'<div class="mi"><span>🎨 Thème</span><div class="seg">'+[['std','🌗','Standard'],['light','☀️','Clair'],['dark','🌙','Sombre']].map(t=>'<button class="'+(th===t[0]?'on':'')+'" data-a="theme" data-t="'+t[0]+'" title="'+t[2]+'" aria-label="'+t[2]+'">'+t[1]+'</button>').join('')+'</div></div>'
+   +(ps==='nosup'?'':'<button class="mi" data-a="'+(ps==='on'?'pushOff':'pushOn')+'"><span>🔔 Notifications</span><span class="sw'+(ps==='on'?' on':'')+'"></span></button>')
+   +(Install.possible()?'<button class="mi" data-a="goOnb" data-i="2"><span>📲 Installer l’app</span></button>':'')
+   +'<button class="mi" data-a="majCheck"><span>🔄 Vérifier les mises à jour</span></button>'
+   +'<button class="mi" data-a="verList"><span>✨ Nouveautés</span><span class="r">v'+VERSION+'</span></button>';
+  if(S.verOpen){const list=VERSIONS.slice(0,S.verFull?VERSIONS.length:3);h+='<div class="mvl">'+list.map(v=>'<div><b>v'+esc(v[0])+'</b> <small>'+esc(v[1])+'</small><p>'+esc(v[2])+'</p></div>').join('')+(VERSIONS.length>3?'<button class="lnkb" data-a="verMore">'+(S.verFull?'Réduire':'Tout voir')+'</button>':'')+'</div>'}
+  h+='<button class="mi" data-a="help"><span>❓ Comment ça marche</span></button>'
+   +'<button class="mi red" data-a="logout"><span>🚪 Se déconnecter</span></button>'
+   +'<div class="mver" id="majSt">Lobby v'+VERSION+' · '+esc(VERSIONS[0][1])+'</div></div>';
+  return h;
+}
+function footHTML(){return '<div class="foot"><button class="lnkb" data-a="'+(S.me&&S.d?'menu':'majCheck')+'">Lobby v'+VERSION+' · '+esc(VERSIONS[0][1].split(' ')[0])+'</button></div>'}
 
+// ---------- accueil ----------
 function viewHome(){
   const list=S.d.projects.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
-  const acts=S.d.acts,ready=acts.filter(a=>actState(a).ready).length;
-  const todos=list.flatMap(projTodos);
-  let h='<div class="ptitle"><h1>Salut '+esc(nameOf(S.me.id))+' 👋</h1><div class="sub">'
-   +(list.length?(todos.length?'👉 <b style="color:var(--coral)">'+todos.length+' chose'+pl(todos.length)+' à faire</b>':'✨ Tout est à jour')+' · 📁 '+list.length+' · 🎯 '+acts.length+(ready?' · 🎉 '+ready:''):'Organise ta première sortie en 1 minute ⏱️')+'</div></div>';
-  h+='<div class="qa"><button class="btn coral'+(list.length?'':' pulse')+(S.form==='new'?' on':'')+'" data-a="form" data-f="new">➕ Projet</button><button class="btn'+(S.form==='join'?' on':'')+'" data-a="form" data-f="join">🔑 Rejoindre</button><button class="btn'+(S.form==='quick'?' on':'')+'" data-a="form" data-f="quick">⚡ Rapide</button></div>';
-  h+='<div class="form'+(S.form==='new'?' show':'')+'"><div class="card cmp"><div class="sub" style="margin-bottom:8px">📁 Un projet = un groupe (potes, couple, collègues…)</div><input class="in" id="pt" placeholder="Nom du projet (ex : Les copains)" maxlength="60"><button class="btn gold wide" data-a="newProject">Créer le projet</button></div></div>';
-  h+='<div class="form'+(S.form==='join'?' show':'')+'"><div class="card cmp"><input class="in" id="jc" placeholder="Code reçu (6 caractères)" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-weight:900"><button class="btn gold wide" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div></div>';
-  h+='<div class="form'+(S.form==='quick'?' show':'')+'"><div class="card cmp"><div class="sub" style="margin-bottom:8px">⚡ Une seule personne : propose des dates, elle répond.</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="btn ghost" data-a="qAdd" style="padding:0">➕ une date</button><button class="btn gold wide" style="margin-top:8px" data-a="quick">Créer et obtenir le code</button></div></div>';
-  if(todos.length){const all=S.fold.todo,sh=all?todos:todos.slice(0,4);
-    h+='<div class="card cmp todo"><div class="row"><b class="ttl">👉 À faire</b><span class="chip coral">'+todos.length+'</span></div>'+sh.map(todoRow).join('')+(todos.length>4?'<button class="lnkb" data-a="fold" data-k="todo">'+(all?'Réduire':'Tout voir ('+todos.length+')')+'</button>':'')+'</div>'}
-  h+='<div class="sec">📁 Mes projets <span class="sub">'+list.length+'</span></div>';
-  if(!list.length) return h+'<div class="empty">🎈 Aucun projet pour l’instant.<br>Crée ton groupe avec <b>➕ Projet</b> ou rejoins tes amis avec <b>🔑 Rejoindre</b>.</div>';
-  h+='<div class="grid">'+list.map((p,i)=>{
-    const st=projStats(p),n=projTodos(p).length,un=S.d.msgs.filter(m=>m.project_id===p.id&&isUnread(m)).length;
+  const busy=list.filter(p=>projTodos(p).length).length;
+  let h='<div class="ptitle"><h1>Salut '+esc(nameOf(S.me.id))+' 👋</h1><div class="sub">'+(list.length?(busy?'👉 <b style="color:var(--coral)">'+busy+' groupe'+pl(busy)+' t’attend'+(busy>1?'ent':'')+'</b>':'✨ Tout est à jour, rien à faire'):'Organise ta première sortie en 1 minute ⏱️')+'</div></div>';
+  const fNew='<input class="in" id="pt" placeholder="Nom du groupe (ex : Les copains)" maxlength="60"><button class="btn gold xl" data-a="newProject">Créer le groupe</button>';
+  const fJoin='<div class="card cmp"><div class="row" style="justify-content:flex-start"><b class="ttl">🔑 Rejoindre un groupe</b>'+ii('rejoindre')+'</div><input class="in mt8" id="jc" placeholder="Code reçu (6 caractères)" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-weight:900"><button class="btn gold wide" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div></div>';
+  const fQuick='<div class="card cmp"><div class="row" style="justify-content:flex-start"><b class="ttl">⚡ Mode rapide</b>'+ii('rapide')+'</div><input class="in mt8" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="btn ghost" data-a="qAdd" style="padding:0">➕ une date</button><button class="btn gold wide" style="margin-top:8px" data-a="quick">Créer et obtenir le code</button></div>';
+  if(!list.length){
+    h+='<div class="card hx">'+heroHead('POUR COMMENCER','projet')+'<h2>🎈 Crée ton groupe</h2><div class="sub" style="margin-bottom:10px">Donne-lui un nom, puis invite tes amis.</div>'+fNew+'</div>';
+    h+='<div class="row g6" style="justify-content:center;margin:4px 0 10px"><button class="btn ghost" data-a="form" data-f="join">🔑 J’ai un code</button><button class="btn ghost" data-a="form" data-f="quick">⚡ Juste avec 1 personne</button></div>';
+    if(S.form==='join')h+=fJoin;if(S.form==='quick')h+=fQuick;
+    return h;
+  }
+  h+='<div class="sec">📁 Mes groupes '+ii('projet')+'<span class="row g6" style="margin-left:auto"><button class="btn sm'+(S.form==='new'?' on':'')+'" data-a="form" data-f="new">➕ Nouveau</button><button class="btn sm'+(S.form==='join'?' on':'')+'" data-a="form" data-f="join">🔑 Code</button></span></div>';
+  if(S.form==='new')h+='<div class="card cmp"><div class="row" style="justify-content:flex-start"><b class="ttl">➕ Nouveau groupe</b>'+ii('projet')+'</div><div class="mt8">'+fNew+'</div><button class="lnkb" data-a="form" data-f="quick">⚡ Juste avec 1 personne ? Mode rapide</button></div>';
+  if(S.form==='join')h+=fJoin;if(S.form==='quick')h+=fQuick;
+  const ord=list.map(p=>({p,t:projTodos(p)})).sort((x,y)=>(y.t.length?1:0)-(x.t.length?1:0));
+  h+='<div class="grid">'+ord.map(({p,t},i)=>{
+    const st=projStats(p),un=S.d.msgs.filter(m=>m.project_id===p.id&&isUnread(m)).length;
     const next=st.acts.map(a=>S.d.slots.find(s=>s.id===a.locked_slot_id)).filter(s=>s&&new Date(s.starts_at)>new Date()).sort((x,y)=>x.starts_at.localeCompare(y.starts_at))[0];
-    return '<div class="card cmp click pc" style="--i:'+i+'" data-a="openP" data-id="'+p.id+'"><div class="row"><b class="t1">'+esc(p.title)+(p.admin_id===S.me.id?' <span class="crown" title="Tu es admin">👑</span>':'')+'</b><span class="row g6">'+(un?'<span class="chip">💬 '+un+'</span>':'')+(n?'<span class="chip coral blink">👉 '+n+'</span>':'')+'</span></div>'
-    +'<div class="sub mt4">'+(next?'🎉 <b style="color:var(--gold)">'+esc(fmtFull(next.starts_at))+'</b>':'🎯 '+st.acts.length+' activité'+pl(st.acts.length)+' · 🔒 '+st.locked+' date'+pl(st.locked)+' fixée'+pl(st.locked))+'</div>'
-    +'<div class="meta"><div class="avs">'+avs(st.members)+'</div><div class="bar mini"><i style="width:'+pct(st.locked,st.acts.length||1)+'%"></i></div></div></div>'}).join('')+'</div>';
+    let body;
+    if(t.length){const f=t[0];body='<button class="stepb" '+todoAttr(f)+'><span class="si">'+f.ic+'</span><span class="stx"><b>'+esc(f.tx)+'</b>'+(f.act?'<small>'+esc(f.act)+'</small>':'')+'</span><span class="sgo">Go ›</span></button>'+(t.length>1?'<div class="sub mt4">+ '+(t.length-1)+' autre'+pl(t.length-1)+' étape'+pl(t.length-1)+'</div>':'')}
+    else body='<div class="sline">'+(next?'🎉 <b style="color:var(--gold)">'+esc(fmtFull(next.starts_at))+'</b>':st.acts.length?'⏳ On attend les autres':'Aucune activité')+'</div>';
+    return '<div class="card cmp click pc'+(t.length?' has':'')+'" style="--i:'+i+'" data-a="openP" data-id="'+p.id+'"><div class="row"><b class="t1">'+esc(p.title)+(p.admin_id===S.me.id?' <span class="crown" title="Tu es admin">👑</span>':'')+'</b><span class="row g6">'+(un?'<span class="chip">💬 '+un+'</span>':'')+'<span class="avs">'+avs(st.members)+'</span></span></div>'+body+'</div>'}).join('')+'</div>';
   h+=histHTML('home',S.d.log,true);
   return h;
 }
-function inviteCard(p,admin,st){
-  const active=new Date(p.invite_expires_at)>new Date(),link=location.origin+location.pathname+'?j='+p.invite_code,solo=st.members.length<2,k='code'+p.id,o=S.fold[k];
-  let h='<div class="card cmp'+(solo?' hl':'')+'" id="stInv"><div class="row"><b class="ttl">👥 Membres · '+st.members.length+'</b>'+(active?'<span class="sub">⏳ '+esc(fmtFull(p.invite_expires_at))+'</span>':'<span class="chip coral">⛔ Code expiré</span>')+'</div>'
-   +'<div class="avs mt8">'+avs(st.members)+'</div>'+(solo?'<div class="sub mt8">Tu es seul(e) : envoie le lien à ton groupe 👇</div>':'');
-  if(active) h+='<div class="row g6 mt8"><button class="btn gold'+(solo?' pulse':'')+'" style="flex:1;height:36px" data-a="share" data-t="'+esc(link)+'" data-n="'+esc(p.title)+'">📤 Inviter</button><button class="btn cbtn" style="height:36px" data-a="copy" data-t="'+esc(p.invite_code)+'" aria-label="Copier le code"><span class="codebox sm'+(S.codeFx?' fx':'')+'"><span class="code">'+esc(p.invite_code)+'</span>'+(S.codeFx?[...Array(10)].map((_,i)=>'<i style="--a:'+(i*36)+'deg"></i>').join(''):'')+'</span>📋</button></div>';
-  else if(!admin) h+='<div class="sub mt8">Demande à l’admin de renouveler le code.</div>';
+
+// ---------- projet ----------
+function inviteBody(p,admin){
+  const active=new Date(p.invite_expires_at)>new Date(),link=location.origin+location.pathname+'?j='+p.invite_code,k='code'+p.id,o=S.fold[k];
+  let h='';
+  if(active) h+='<div class="row g6"><button class="btn gold" style="flex:1;height:38px" data-a="share" data-t="'+esc(link)+'" data-n="'+esc(p.title)+'">📤 Envoyer le lien</button><button class="btn cbtn" style="height:38px" data-a="copy" data-t="'+esc(p.invite_code)+'" aria-label="Copier le code"><span class="codebox sm'+(S.codeFx?' fx':'')+'"><span class="code">'+esc(p.invite_code)+'</span>'+(S.codeFx?[...Array(10)].map((_,i)=>'<i style="--a:'+(i*36)+'deg"></i>').join(''):'')+'</span>📋</button></div><div class="sub mt4">Code '+ii('code')+' valable jusqu’au '+esc(fmtFull(p.invite_expires_at))+'</div>';
+  else h+='<div class="sub">⛔ Le code a expiré.'+(admin?'':' Demande à l’admin de le renouveler.')+'</div>';
   if(admin){
     if(!active||o) h+='<div class="sub mt8">🔄 Nouveau code valable :</div><div class="row g6 mt4"><button class="btn" style="flex:1" data-a="regen" data-h="1">1 h</button><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 j</button></div>';
     if(active) h+='<button class="lnkb" data-a="fold" data-k="'+k+'">'+(o?'Masquer':'🔄 Renouveler le code')+'</button>';
   }
-  return h+'</div>';
+  return h;
 }
+const actForm=()=>'<input class="in" id="at" placeholder="🎯 Titre (ex : Restaurant, Bowling…)" maxlength="80"><div id="ad" class="hidden"><textarea class="in" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="🔗 Lien (https://…)"><input class="in" id="ai" placeholder="🖼️ Lien d’une image (https://…)"></div><div class="row g6"><button class="btn ghost" data-a="det">➕ Détails</button><button class="btn gold" data-a="newAct" style="flex:1;height:40px">Créer l’activité</button></div>';
 function viewProject(){
   const p=S.d.projects.find(x=>x.id===S.pid);if(!p){S.view='home';return viewHome()}
   const st=projStats(p),admin=p.admin_id===S.me.id,todos=projTodos(p),t=todos[0];
-  let h='<div class="ptitle"><button class="back" data-a="back">‹ Accueil</button><h1>'+esc(p.title)+(admin?' <span class="crown" title="Tu es admin">👑</span>':'')+'</h1><div class="sub">👥 '+st.members.length+' membre'+pl(st.members.length)+' · 🎯 '+st.acts.length+' activité'+pl(st.acts.length)+(st.locked?' · 🔒 '+st.locked:'')+'</div></div>';
-  if(t) h+=nextBtn(t.k==='invite'?{ic:'👥',tx:'Invite tes amis',go:'stInv'}:t.k==='act'?{ic:'➕',tx:'Ajoute une première activité',form:'act'}:{ic:t.ic,tx:t.tx,sub:t.sub.split(' · ').slice(1).join(' · '),open:t.id},todos.length);
+  let h='<div class="ptitle"><button class="back" data-a="back">‹ Mes groupes</button><h1>'+esc(p.title)+(admin?' <span class="crown" title="Tu es admin">👑</span>':'')+'</h1><div class="row g6" style="justify-content:flex-start;margin-top:6px"><span class="avs">'+avs(st.members)+'</span><span class="sub">'+st.members.length+' membre'+pl(st.members.length)+' · '+st.acts.length+' activité'+pl(st.acts.length)+'</span></div></div>';
+  // héros
+  if(t&&t.k==='invite') h+='<div class="card hx" id="stInv">'+heroHead('À TOI DE JOUER','inviter')+'<h2>👥 Invite tes amis</h2><div class="sub" style="margin-bottom:10px">Tu es seul(e) dans le groupe. Envoie le lien : ils rejoignent en un clic.</div>'+inviteBody(p,admin).replace('class="btn gold" style="flex:1;height:38px"','class="btn gold pulse" style="flex:1;height:46px;font-size:14.5px"')+'</div>';
+  else if(t&&t.k==='act') h+='<div class="card hx">'+heroHead('À TOI DE JOUER','activite')+'<h2>➕ Crée la première sortie</h2><div class="sub" style="margin-bottom:10px">Resto, ciné, week-end… Tes amis diront s’ils sont partants.</div>'+actForm()+'</div>';
+  else if(t) h+='<button class="card hx hxb" '+todoAttr(t)+'>'+heroHead()+'<span class="hrow"><span class="hi">'+t.ic+'</span><span><b>'+esc(t.tx)+'</b><small>'+esc(t.act||'')+'</small></span><span class="sgo">Go ›</span></span></button>';
   h+='<div class="cols"><div>';
-  h+='<div class="sec">🎯 Activités <button class="btn coral'+(st.acts.length?'':' pulse')+(S.form==='act'?' on':'')+'" data-a="form" data-f="act">➕ Activité</button></div>';
-  h+='<div class="form'+(S.form==='act'?' show':'')+'"><div class="card cmp"><input class="in" id="at" placeholder="🎯 Titre (ex : Restaurant)" maxlength="80"><div id="ad" class="hidden"><textarea class="in" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="🔗 Lien (https://…)"><input class="in" id="ai" placeholder="🖼️ Lien d’une image (https://…)"></div><div class="row g6"><button class="btn ghost" data-a="det">➕ Détails</button><button class="btn gold" data-a="newAct" style="flex:1">Créer</button></div></div></div>';
-  if(!st.acts.length) h+='<div class="empty">Pas encore d’activité.<br>Resto, ciné, week-end… ajoute-en une avec <b>➕ Activité</b>.</div>';
-  h+=st.acts.map((a,i)=>{const s=actState(a);
-    return '<div class="card click arow'+(s.ready?' lock':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'">'+thumb(a,'sm')+'<div class="ar"><div class="row"><b class="t1">'+esc(a.title)+'</b>'+(s.todo?'<span class="chip coral blink">'+s.todo.ic+' À toi</span>':s.ready?'<span class="chip gold">🎉 Prête</span>':'')+'</div>'
-    +'<div class="sub mt4">'+(s.locked?'🔒 <b style="color:var(--gold)">'+esc(fmtFull(s.locked.starts_at))+'</b>':'📅 '+s.open.length+' date'+pl(s.open.length))+' · 👍 '+s.yesAct.length+'/'+a.quorum+'</div></div><span class="tda">›</span></div>'}).join('');
+  if(st.acts.length||!admin){
+    h+='<div class="sec">🎯 Activités '+ii('activite')+'<button class="btn sm'+(S.form==='act'?' on':'')+'" style="margin-left:auto" data-a="form" data-f="act">➕ Activité</button></div>';
+    if(S.form==='act') h+='<div class="card cmp">'+actForm()+'</div>';
+    if(!st.acts.length) h+='<div class="empty">Pas encore d’activité.<br>Ajoute-en une avec <b>➕ Activité</b>.</div>';
+    h+=st.acts.map((a,i)=>{const s=actState(a);
+      return '<div class="card click arow'+(s.ready?' lock':'')+(s.todo?' td':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'">'+thumb(a,'sm')+'<div class="ar"><b class="t1">'+esc(a.title)+'</b>'
+      +'<div class="sub mt4">'+(s.todo?'<b style="color:var(--coral)">'+s.todo.ic+' '+esc(s.todo.tx)+'</b>':s.ready?'🎉 <b style="color:var(--gold)">'+esc(fmtFull(s.locked.starts_at))+'</b>':'⏳ On attend les autres')+'</div></div>'
+      +'<span class="mini3"><span class="'+(s.actOk?'ok':'')+'">👍 '+s.yesAct.length+'/'+a.quorum+'</span><span class="'+(s.locked?'ok':'')+'">📅 '+(s.locked?'🔒':s.best+'/'+a.quorum)+'</span></span></div>'}).join('');
+  }
   h+='</div><div>';
-  h+=inviteCard(p,admin,st);
-  h+=chatCard(p.id,null,5);
+  h+=chatCard(p.id,null,3);
+  if(!(t&&t.k==='invite')) h+=foldCard('inv'+p.id,'👥 Membres & invitation',inviteBody(p,admin),'<span class="sub">'+st.members.length+'</span>');
   h+=leaderboard(p.id);
   h+=histHTML('p'+p.id,S.d.log.filter(e=>e.project_id===p.id),false);
-  if(admin) h+=foldCard('padm'+p.id,'⚙️ Réglages','<button class="btn ghost red" data-a="delP" style="padding:0">🗑 Supprimer ce projet</button>');
+  if(admin) h+=foldCard('padm'+p.id,'⚙️ Réglages','<button class="btn ghost red" data-a="delP" style="padding:0">🗑 Supprimer ce groupe</button>');
   h+='</div></div>';
+  return h;
+}
+
+// ---------- activité ----------
+function datesInner(a,s,admin,hl,hero){
+  const days=[...Array(7)].map((_,i)=>addD(S.week,i)),lockDay=s.locked?iso(pd(s.locked.starts_at)):null;
+  let h='<div class="week"><button class="btn sq" data-a="wk" data-n="-7" aria-label="Semaine précédente">‹</button><span>'+esc(days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' – '+esc(days[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><button class="btn sq" data-a="wk" data-n="7" aria-label="Semaine suivante">›</button></div>'
+   +'<div class="strip">'+days.map((d,i)=>{const k=iso(d),ds=s.slots.filter(x=>iso(pd(x.starts_at))===k),td=ds.some(x=>s.unv.includes(x));return '<button class="day'+(k===S.sel?' on':'')+(k===lockDay?' lk':'')+(td?' td':'')+'" style="--i:'+i+'" data-a="day" data-k="'+k+'"><small>'+DAYS[i]+'</small><b>'+d.getDate()+(k===lockDay?'★':'')+'</b><i class="'+(ds.length?'':'off')+'"></i></button>'}).join('')+'</div>';
+  const todays=s.slots.filter(x=>iso(pd(x.starts_at))===S.sel).sort((x,y)=>x.starts_at.localeCompare(y.starts_at));
+  h+='<div class="dl"><div class="dlh">'+esc(fmtDay(new Date(S.sel+'T00:00')))+'</div>'+(todays.length?todays.map(x=>{
+    const votes=S.d.sv.filter(v=>v.slot_id===x.id),yes=votes.filter(v=>v.choice==='oui').map(v=>v.user_id),mine=votes.find(v=>v.user_id===S.me.id);
+    const isL=a.locked_slot_id===x.id,dis=!(x.available&&s.canVote),todo=s.unv.includes(x);
+    return '<div class="sl'+(isL?' lk':'')+(x.available?'':' na')+'"><b class="tm">'+esc(fmtTime(x.starts_at))+(isL?' 🔒':'')+'</b><div class="slm"><div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'+(yes.length?'<div class="avs">'+avs(yes)+'</div>':'<small class="sub">'+(x.available?'personne encore':'🚫 pas libre')+'</small>')+'</div><span class="cnt">'+yes.length+'/'+a.quorum+'</span>'
+     +'<button class="vt ok'+(mine&&mine.choice==='oui'?' on':'')+(todo&&hero?' pulse big':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+' aria-label="Je suis dispo">✅</button><button class="vt no'+(mine&&mine.choice==='non'?' on':'')+(todo&&hero?' big':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+' aria-label="Pas dispo">❌</button>'
+     +(admin?'<button class="vt ad" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options">⋯</button>':'')+'</div>'
+     +(admin&&S.slotMenu===x.id?'<div class="row g6 slmenu"><button class="btn" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Pas libre':'✅ Libre')+'</button><button class="btn ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'');
+  }).join(''):'<div class="sub" style="padding:6px 0">Aucun créneau ce jour'+(s.slots.length?' · les points sous les jours indiquent des créneaux':'')+'.</div>')+'</div>';
+  if(!s.locked) h+='<div class="cta2"><input class="in" id="st" type="time" value="20:00" aria-label="Heure"><button class="btn coral'+(hl?' pulse':'')+'" data-a="newSlot" style="flex:1;height:'+(hl?'44px':'38px')+'">➕ Proposer '+esc(new Date(S.sel+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))+'</button></div>';
   return h;
 }
 function viewActivity(){
   const a=S.d.acts.find(x=>x.id===S.aid);if(!a){S.view='project';return viewProject()}
   const s=actState(a),p=s.p,admin=s.admin,t=s.todo,canEdit=admin||a.created_by===S.me.id;
-  const sv=sid=>S.d.sv.filter(v=>v.slot_id===sid);
+  const phase=s.ready?'🎉 C’est calé ! Il n’y a plus qu’à y aller.':!s.actOk?'Étape 1/3 · on regarde qui est partant':!s.locked?'Étape 2/3 · on choisit la date':'Étape 1/3 · on attend des partants';
   let h='<div class="ah">'+(canEdit?'<button class="thb" data-a="lookOpen" aria-label="Modifier l’image">'+thumb(a)+'<em>✎</em></button>':thumb(a))
-   +'<div class="aht"><button class="back" data-a="back">‹ '+esc(p.title)+'</button><h1>'+esc(a.title)+'</h1><div class="sub">👥 '+s.voters.length+' invité'+pl(s.voters.length)+' · 🎯 seuil '+a.quorum+'</div></div></div>';
-  if(a.description) h+='<div class="desc">'+esc(a.description)+'</div>';
-  const lk=safeUrl(a.link);if(lk){let host=lk;try{host=new URL(lk).hostname.replace(/^www\./,'')}catch(e){}h+='<div style="margin:-2px 0 10px"><a class="lnk" href="'+esc(lk)+'" target="_blank" rel="noopener">🔗 '+esc(host)+'</a></div>'}
-  if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];h+='<div class="ready"><div class="row"><div><b>🎉 Sortie prête !</b><div class="sub" style="margin-top:2px;color:var(--txt)">📅 '+esc(fmtFull(s.locked.starts_at))+'</div></div><button class="btn gold" data-a="ics">📅 Agenda</button></div>'+[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>'}
-  h+='<div class="cols eq"><div>';
+   +'<div class="aht"><button class="back" data-a="back">‹ '+esc(p.title)+'</button><h1>'+esc(a.title)+'</h1><div class="sub">'+phase+'</div></div></div>';
   if(!s.ready) h+=stepper(s,a);
-  if(t) h+=nextBtn(t);else if(!s.ready) h+=waitBanner(s,a);
-  // 1. avis
-  const on=c=>s.myAv&&s.myAv.choice===c;
-  h+='<div class="card cmp'+(t&&t.k==='avis'?' hl':'')+'" id="stAvis"><div class="row"><b class="ttl">👍 Tu viens ?</b><span class="sub">'+s.yesAct.length+'/'+a.quorum+' partant'+pl(s.yesAct.length)+(s.actOk?' ✅':'')+'</span></div>'
-   +'<div class="row g6 mt8"><button class="btn vbig'+(on('oui')?' on':'')+(t&&t.k==='avis'?' pulse':'')+'" data-a="vA" data-c="oui"'+(s.canVote?'':' disabled')+'>👍 Partant</button><button class="btn no vbig'+(on('non')?' on':'')+'" data-a="vA" data-c="non"'+(s.canVote?'':' disabled')+'>👎 Pas dispo</button></div>'
-   +(s.yesAct.length?'<div class="avs mt8">'+avs(s.yesAct)+'</div>':'')+'</div>';
-  // 2. dates
-  const days=[...Array(7)].map((_,i)=>addD(S.week,i)),lockDay=s.locked?iso(pd(s.locked.starts_at)):null;
-  const hl=t&&(t.k==='dates'||t.k==='propose');
-  h+='<div class="card cmp'+(hl?' hl':'')+'" id="stDates"><div class="row"><b class="ttl">📅 Dates</b><span class="sub">'+(s.locked?'🔒 '+esc(fmtFull(s.locked.starts_at)):s.slots.length?'Meilleure : '+s.best+'/'+a.quorum+' ✅':'Aucune date')+'</span></div>'
-   +'<div class="week"><button class="btn sq" data-a="wk" data-n="-7" aria-label="Semaine précédente">‹</button><span>'+esc(days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' – '+esc(days[6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+'</span><button class="btn sq" data-a="wk" data-n="7" aria-label="Semaine suivante">›</button></div>'
-   +'<div class="strip">'+days.map((d,i)=>{const k=iso(d),ds=s.slots.filter(x=>iso(pd(x.starts_at))===k),td=ds.some(x=>s.unv.includes(x));return '<button class="day'+(k===S.sel?' on':'')+(k===lockDay?' lk':'')+(td?' td':'')+'" style="--i:'+i+'" data-a="day" data-k="'+k+'"><small>'+DAYS[i]+'</small><b>'+d.getDate()+(k===lockDay?'★':'')+'</b><i class="'+(ds.length?'':'off')+'"></i></button>'}).join('')+'</div>';
-  const todays=s.slots.filter(x=>iso(pd(x.starts_at))===S.sel).sort((x,y)=>x.starts_at.localeCompare(y.starts_at));
-  h+='<div class="dl"><div class="dlh">'+esc(fmtDay(new Date(S.sel+'T00:00')))+'</div>'+(todays.length?todays.map(x=>{
-    const votes=sv(x.id),yes=votes.filter(v=>v.choice==='oui').map(v=>v.user_id),mine=votes.find(v=>v.user_id===S.me.id);
-    const isL=a.locked_slot_id===x.id,dis=!(x.available&&s.canVote),todo=s.unv.includes(x);
-    return '<div class="sl'+(isL?' lk':'')+(x.available?'':' na')+'"><b class="tm">'+esc(fmtTime(x.starts_at))+(isL?' 🔒':'')+'</b><div class="slm"><div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'+(yes.length?'<div class="avs">'+avs(yes)+'</div>':'<small class="sub">'+(x.available?'personne encore':'🚫 pas libre')+'</small>')+'</div><span class="cnt">'+yes.length+'/'+a.quorum+'</span>'
-     +'<button class="vt ok'+(mine&&mine.choice==='oui'?' on':'')+(todo?' pulse':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+' aria-label="Je suis là">✅</button><button class="vt no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+' aria-label="Pas dispo">❌</button>'
-     +(admin?'<button class="vt ad" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options">⋯</button>':'')+'</div>'
-     +(admin&&S.slotMenu===x.id?'<div class="row g6 slmenu"><button class="btn" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Pas libre':'✅ Libre')+'</button><button class="btn ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'');
-  }).join(''):'<div class="sub" style="padding:6px 0">Aucun créneau ce jour.</div>')+'</div>';
-  if(!s.locked) h+='<div class="cta2"><input class="in" id="st" type="time" value="20:00" aria-label="Heure"><button class="btn coral'+(t&&t.k==='propose'?' pulse':'')+'" data-a="newSlot" style="flex:1;height:38px">➕ Proposer '+esc(new Date(S.sel+'T00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))+'</button></div>';
-  h+='</div>';
+  // héros = l'étape en cours
+  let hero='',heroK='';
+  if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'],d=new Date(s.locked.starts_at);
+    hero='<div class="card hx ready2">'+heroHead('SORTIE PRÊTE 🎉','agenda')+'<div class="hdate">'+esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+' · '+s.yesAct.length+' partant'+pl(s.yesAct.length)+'</div><div class="avs mt8">'+avs(s.yesAct)+'</div><button class="btn gold xl mt8" data-a="ics">📅 Ajouter à mon agenda</button>'+[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>';heroK='ready'}
+  else if(t&&t.k==='avis'){
+    hero='<div class="card hx" id="stAvis">'+heroHead('À TOI DE JOUER','avis')+'<h2>Tu viens à « '+esc(a.title)+' » ?</h2><div class="sub">'+s.yesAct.length+'/'+a.quorum+' partant'+pl(s.yesAct.length)+' pour valider '+ii('seuil')+'</div>'
+     +'<div class="row g6 mt8"><button class="btn gold xl pulse" data-a="vA" data-c="oui">👍 Partant</button><button class="btn xl" data-a="vA" data-c="non">👎 Pas dispo</button></div>'+(s.yesAct.length?'<div class="avs mt8">'+avs(s.yesAct)+'</div>':'')+'</div>';heroK='avis'}
+  else if(t&&(t.k==='propose'||t.k==='dates')){
+    hero='<div class="card hx" id="stDates">'+heroHead('À TOI DE JOUER','dates')+'<h2>'+(t.k==='propose'?'📅 Propose une date':'🗳️ '+esc(t.tx))+'</h2><div class="sub">'+(t.k==='propose'?'Choisis un jour, une heure, puis « Proposer ».':'Touche ✅ si tu es dispo, ❌ sinon.')+'</div>'+datesInner(a,s,admin,t.k==='propose',true)+'</div>';heroK='dates'}
+  else if(t&&t.k==='bet'){hero='<div class="hk" style="margin:0 0 6px">'+(t.ic+' À TOI DE JOUER · '+esc(t.tx).toUpperCase())+ii('paris')+'</div><div class="hxbet">'+betCard(s.bt,a,admin)+'</div>';heroK='bet'}
+  else{
+    let tx,sub,w;
+    if(!s.canVote){tx='🚫 Tu n’es pas invité(e)';sub='Seuls les invités votent pour cette activité.';w=0}
+    else if(!s.actOk){const n=a.quorum-s.yesAct.length;tx='⏳ Il manque '+n+' partant'+pl(n);sub='Encore '+n+' ami'+pl(n)+' doi'+(n>1?'vent':'t')+' dire 👍 Partant.';w=pct(s.yesAct.length,a.quorum)}
+    else{const n=Math.max(1,a.quorum-s.best);tx='⏳ Il manque '+n+' vote'+pl(n)+' sur une date';sub='Quand une date atteint '+a.quorum+' ✅, elle est bloquée 🔒.';w=pct(s.best,a.quorum)}
+    const url=location.origin+location.pathname+'?t='+a.project_id+':'+a.id;
+    hero='<div class="card hx wait">'+heroHead('EN ATTENTE DES AUTRES','relancer')+'<h2>'+tx+'</h2><div class="sub">'+sub+(s.voters.length<a.quorum?'<br>⚠️ Seuil ('+a.quorum+') supérieur au nombre d’invités ('+s.voters.length+').':'')+'</div><div class="bar"><i style="width:'+w+'%"></i></div>'+(s.canVote?'<button class="btn xl mt8" data-a="share" data-t="'+esc(url)+'" data-n="'+esc(a.title)+'">📤 Relancer le groupe</button>':'')+'</div>';heroK='wait'}
+  h+=hero;
+  h+='<div class="cols eq"><div>';
+  // avis (compact si pas le héros)
+  if(heroK!=='avis'){const on=c=>s.myAv&&s.myAv.choice===c;
+    h+='<div class="card cmp line" id="stAvis"><b class="ttl">👍 Tu viens ?</b>'+ii('avis')+'<span class="avs">'+avs(s.yesAct)+'</span><span class="sub" style="margin-left:auto">'+s.yesAct.length+'/'+a.quorum+(s.actOk?' ✅':'')+'</span><button class="vt ok'+(on('oui')?' on':'')+'" data-a="vA" data-c="oui"'+(s.canVote?'':' disabled')+' aria-label="Partant">👍</button><button class="vt no'+(on('non')?' on':'')+'" data-a="vA" data-c="non"'+(s.canVote?'':' disabled')+' aria-label="Pas dispo">👎</button></div>'}
+  // dates (si pas le héros)
+  if(heroK!=='dates'){
+    if(s.locked) h+=foldCard('dts'+a.id,'📅 Date 🔒 '+esc(fmtFull(s.locked.starts_at)),datesInner(a,s,admin,false),'');
+    else h+='<div class="card cmp" id="stDates"><div class="row"><span class="row g6"><b class="ttl">📅 Dates</b>'+ii('dates')+'</span><span class="sub">'+(s.slots.length?'Meilleure : '+s.best+'/'+a.quorum+' ✅':'Aucune date')+'</span></div>'+datesInner(a,s,admin,false)+'</div>';
+  }
   h+='</div><div>';
   h+=chatCard(p.id,a.id,3);
-  h+=betsHTML(a,admin);
-  if(admin) h+=foldCard('aadm'+a.id,'⚙️ Réglages','<div class="row"><span class="sub">🎯 Seuil de « oui »</span><div class="row g6"><button class="btn sq" data-a="q" data-n="-1">−</button><b style="font-size:15px;min-width:18px;text-align:center">'+a.quorum+'</b><button class="btn sq" data-a="q" data-n="1">+</button></div></div>'
-    +'<div class="sub mt8">👥 Invités (aucun coché = tout le projet)</div><div class="row g6 mt4" style="flex-wrap:wrap;justify-content:flex-start">'+s.members.map(u=>'<button class="btn sm'+(s.invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>'
+  h+=betsHTML(a,admin,heroK==='bet'?s.bt.id:null);
+  if(a.description||safeUrl(a.link)){const lk=safeUrl(a.link);let host=lk;try{host=new URL(lk).hostname.replace(/^www\./,'')}catch(e){}
+    h+=foldCard('inf'+a.id,'📝 Infos',(a.description?'<div class="desc" style="margin:0">'+esc(a.description)+'</div>':'')+(lk?'<a class="lnk" href="'+esc(lk)+'" target="_blank" rel="noopener">🔗 '+esc(host)+'</a>':''),'')}
+  if(admin) h+=foldCard('aadm'+a.id,'⚙️ Réglages','<div class="row"><span class="sub">🎯 Seuil de « oui » '+ii('seuil')+'</span><div class="row g6"><button class="btn sq" data-a="q" data-n="-1">−</button><b style="font-size:15px;min-width:18px;text-align:center">'+a.quorum+'</b><button class="btn sq" data-a="q" data-n="1">+</button></div></div>'
+    +'<div class="sub mt8">👥 Invités (aucun coché = tout le groupe)</div><div class="row g6 mt4" style="flex-wrap:wrap;justify-content:flex-start">'+s.members.map(u=>'<button class="btn sm'+(s.invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>'
     +'<div class="row g6 mt8" style="justify-content:flex-start">'+(canEdit?'<button class="btn sm" data-a="lookOpen">🖼️ Image</button>':'')+'<button class="btn ghost red sm" data-a="delA">🗑 Supprimer l’activité</button></div>');
   h+=histHTML('a'+a.id,S.d.log.filter(e=>e.activity_id===a.id),false);
   h+='</div></div>';
@@ -831,7 +956,7 @@ function chatCard(pid,aid,n){
   n=n||5;
   const list=msgsOf(pid,aid),pins=list.filter(m=>m.pinned).slice(0,1),last=list.filter(m=>!m.pinned).slice(0,n).reverse(),un=unreadOf(pid,aid);
   const row=(m,pin)=>'<div class="crow">'+avU(m.user_id)+'<div class="ct"><b>'+esc(nameOf(m.user_id))+'</b> <span>'+(pin?'📌 ':'')+esc(msgPreview(m).slice(0,90))+'</span></div><time>'+esc(ago(m.created_at))+'</time></div>';
-  return '<div class="card cmp click chatc" data-a="openChat" data-p="'+pid+'" data-t="'+(aid||'')+'"><div class="row"><b class="ttl">💬 Messages</b><span class="row g6">'+(un?'<span class="chip coral blink">'+un+' 🆕</span>':'')+'<span class="sub" style="font-weight:800">'+(list.length?'Ouvrir ›':'✍️ Écrire ›')+'</span></span></div>'
+  return '<div class="card cmp click chatc" data-a="openChat" data-p="'+pid+'" data-t="'+(aid||'')+'"><div class="row"><span><b class="ttl">💬 Messages</b>'+ii('messages')+'</span><span class="row g6">'+(un?'<span class="chip coral blink">'+un+' 🆕</span>':'')+'<span class="sub" style="font-weight:800">'+(list.length?'Ouvrir ›':'✍️ Écrire ›')+'</span></span></div>'
    +(list.length?'<div class="cl">'+pins.map(m=>row(m,1)).join('')+last.map(m=>row(m,0)).join('')+'</div>':'')+'</div>';
 }
 function msgHTML(m,admin){
@@ -887,8 +1012,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.1';
+const VERSION='2.2';
 const VERSIONS=[
+ ['2.2','01/12/2026 23:00','Refonte claire : une seule grande action « À toi de jouer » en haut de chaque écran, étape suivante directement sur chaque groupe, menu ☰ pour le thème, les mises à jour, les notifications et la déconnexion, boutons ⓘ qui expliquent chaque élément, détails repliés'],
  ['2.1','30/11/2026 18:10','Interface plus claire : bandeau « À toi de jouer » avec l’action suivante qui clignote, liste « À faire » sur l’accueil, étapes 👍 Envie → 📅 Date → 🎉 Prête, écrans compacts avec émojis, réglages/historique/paris repliés, bouton Agenda quand la sortie est prête'],
  ['2.0','28/11/2026 23:35','Célébration (confettis, carillon) quand une sortie devient prête et quand un pari est résolu'],
  ['1.9','28/11/2026 23:20','Petite célébration (animation, confettis, son léger et vibration) quand tu installes l’app ou actives les notifications'],
@@ -928,18 +1054,12 @@ const Maj={dispo:null,dernier:0,
   annoncer(){if(document.getElementById('majb'))return;const b=document.createElement('div');b.id='majb';b.className='majb';b.innerHTML='<span>🔄 Nouvelle version '+this.dispo+'</span><button data-a="majgo">Mettre à jour</button>';document.body.appendChild(b)},
   go(){try{localStorage.setItem('lobby_maj_de',VERSION)}catch(e){}setTimeout(()=>location.replace(location.pathname+'?maj='+Date.now()),200)},
   async manuel(el){const st=$('majSt');if(el){el.disabled=true;el.textContent='Vérification…'}
-    try{const v=await this.enLigne();if(v&&this.cmp(v,VERSION)>0){this.dispo=v;if(st)st.textContent='🔄 Mise à jour vers la version '+v+'…';this.go();return}if(st)st.textContent='Version '+VERSION+' : tu es à jour ✅'}
+    try{const v=await this.enLigne();if(v&&this.cmp(v,VERSION)>0){this.dispo=v;if(st)st.textContent='🔄 Mise à jour vers la version '+v+'…';this.go();return}if(st)st.textContent='Version '+VERSION+' : tu es à jour ✅';toast('✅ Tu es à jour (v'+VERSION+')')}
     catch(e){toast('Vérification impossible : pas de connexion ?')}
-    if(el){el.disabled=false;el.textContent='🔄 Vérifier les mises à jour'}},
+    if(el){el.disabled=false;el.innerHTML='<span>🔄 Vérifier les mises à jour</span>'}},
   init(){try{const q=new URLSearchParams(location.search);if(q.has('maj')){q.delete('maj');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
     try{const de=localStorage.getItem('lobby_maj_de');if(de){localStorage.removeItem('lobby_maj_de');if(de!==VERSION)setTimeout(()=>toast('Lobby est à jour : v'+VERSION+' ✅'),1500)}}catch(e){}
     document.addEventListener('visibilitychange',()=>this.verifier());addEventListener('focus',()=>this.verifier());setInterval(()=>this.verifier(),5*60000);setTimeout(()=>this.verifier(),1200)}};
-function footHTML(){
-  const full=S.verFull,list=VERSIONS.slice(0,full?VERSIONS.length:3);
-  const th=document.documentElement.getAttribute('data-th')||'std';
-  return '<div class="foot"><div class="thm">'+[['std','🌗 Standard'],['light','☀️ Clair'],['dark','🌙 Sombre']].map(t=>'<button class="'+(th===t[0]?'on':'')+'" data-a="theme" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>Lobby <b>v'+VERSION+'</b> · '+esc(VERSIONS[0][1])+'<div class="vb"><button class="btn" data-a="majCheck">🔄 Vérifier les mises à jour</button><button class="btn ghost" data-a="verList">'+(S.verOpen?'Masquer les nouveautés':'Nouveautés')+'</button></div><div id="majSt" style="margin-top:6px"></div>'
-   +(S.verOpen?'<div class="vl">'+list.map(v=>'<div><b>v'+esc(v[0])+'</b><small>'+esc(v[1])+'</small>'+esc(v[2])+'</div>').join('')+(VERSIONS.length>3?'<button class="btn ghost" data-a="verMore">'+(full?'Réduire':'Tout voir')+'</button>':'')+'</div>':'')+'</div>';
-}
 
 // ---------- paris ----------
 const TPL=[['who','Qui arrive en retard ?'],['who','Qui annule au dernier moment ?'],['who','Qui oublie son portefeuille ?'],['who','Qui fait le premier selfie ?'],['who','Qui boit le plus ?'],['who','Qui part le premier ?'],['yesno','Tout le monde sera à l’heure ?'],['yesno','Quelqu’un va annuler ?'],['yesno','Il va pleuvoir ?'],['draw','Qui paie l’addition ?'],['draw','Qui choisit la prochaine sortie ?'],['draw','Qui conduit au retour ?']];
@@ -1004,12 +1124,12 @@ function betCard(b,a,admin){
   return h+'</div>';
 }
 function confetti(){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];return '<div class="cfw">'+[...Array(16)].map((_,i)=>'<span class="cf" style="left:'+(i*6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.1)+'s"></span>').join('')+'</div>'}
-function betsHTML(a,admin){
-  const bs=betsOf(a.id),open=bs.filter(b=>b.status!=='resolved').length;
+function betsHTML(a,admin,skip){
+  const bs=betsOf(a.id).filter(b=>b.id!==skip),open=bs.filter(b=>b.status!=='resolved').length;
   if(!bs.length&&!admin) return '';
   let h='<div id="stBets">';
-  if(bs.length) h+='<div class="sec">🎲 Paris <span class="sub">'+bs.length+(open?' · '+open+' en cours':'')+'</span></div>'+bs.map(b=>betCard(b,a,admin)).join('');
-  if(admin) h+=foldCard('bet'+a.id,bs.length?'➕ Proposer un pari':'🎲 Ajouter des paris',
+  if(bs.length) h+='<div class="sec"><span>🎲 Paris '+ii('paris')+'</span><span class="sub">'+bs.length+(open?' · '+open+' en cours':'')+'</span></div>'+bs.map(b=>betCard(b,a,admin)).join('');
+  if(admin) h+=foldCard('bet'+a.id,bs.length?'➕ Proposer un pari':'🎲 Ajouter des paris '+ii('paris'),
     '<div class="chips">'+TPL.filter(t=>!bs.some(b=>b.question===t[1])).map(t=>'<button class="tp" data-a="betNew" data-q="'+esc(t[1])+'" data-k="'+t[0]+'">'+KI[t[0]]+' '+esc(t[1])+'</button>').join('')+'</div>'
     +'<div class="sub" style="margin:10px 0 6px">✍️ Ou invente le tien :</div><input class="in" id="bq" maxlength="120" placeholder="Ex : Qui va se perdre en route ?"><div class="row g6" style="margin-bottom:8px">'+['who','yesno','draw'].map(k=>'<button class="btn sm'+(S.betKind===k?' on':'')+'" style="flex:1" data-a="betKind" data-k="'+k+'">'+KI[k]+' '+({who:'Qui ?',yesno:'Oui/Non',draw:'Tirage'}[k])+'</button>').join('')+'</div><button class="btn gold wide" data-a="betNew" data-custom="1">Ajouter ce pari</button>',
     bs.length?'':'<span class="sub">Retard ? Addition ? 😄</span>');
@@ -1055,7 +1175,7 @@ function histHTML(key,list,withProj){
   const seen=seenTs(),nw=list.filter(e=>e.user_id!==S.me.id&&e.created_at>seen).length;
   const rows=list.slice(0,full?40:5);
   const row=e=>{const [ic,tx]=logInfo(e),pj=withProj?(S.d.projects.find(x=>x.id===e.project_id)||{}).title:'';return '<div class="lrow"><span class="li">'+LI[ic]+'</span><div class="lt"><span>'+esc(tx)+'</span>'+(pj?'<small>'+esc(pj)+'</small>':'')+'</div><time>'+esc(ago(e.created_at))+'</time></div>'};
-  let h='<div class="card cmp hist"><button class="hh" data-a="hist" data-k="'+esc(key)+'"><b class="ttl">📜 Historique</b>'+(nw?'<span class="chip coral">'+nw+' nouveau'+(nw>1?'x':'')+'</span>':'<span class="chip">'+list.length+'</span>')+'<span class="chev'+(open?' o':'')+'">⌄</span></button>';
+  let h='<div class="card cmp hist"><button class="hh" data-a="hist" data-k="'+esc(key)+'"><b class="ttl">📜 Historique</b>'+ii('histo')+''+(nw?'<span class="chip coral">'+nw+' nouveau'+(nw>1?'x':'')+'</span>':'<span class="chip">'+list.length+'</span>')+'<span class="chev'+(open?' o':'')+'">⌄</span></button>';
   if(!open) return h+'</div>';
   if(!list.length) return h+'<div class="lprev">Rien pour l’instant. Les votes et changements apparaîtront ici.</div></div>';
   h+='<div class="lbody">'+rows.map(row).join('')+'</div>';
@@ -1174,8 +1294,14 @@ async function act(btn){
     if(a==='nudgeX'){Nudge.hide();return}
     if(a==='nudgeInst'){Nudge.hide();if(!(await Install.go())){if(S.me){S.onb={i:2};return render()}const b=document.createElement('div');b.id='nudge';b.className='majb nudge help';b.innerHTML='<div>'+Install.help()+'</div><button class="x" data-a="nudgeX">✕</button>';document.body.appendChild(b)}return}
     if(a==='nudgePush'){Nudge.hide();await Push.enable();return render()}
-    if(a==='goOnb'){S.onb={i:Number(btn.dataset.i)||0};return render()}
-    if(a==='bell'){S.bell=!S.bell;return render()}
+    if(a==='goOnb'){S.menu=false;S.onb={i:Number(btn.dataset.i)||0};return render()}
+    if(a==='bell'){S.bell=!S.bell;S.menu=false;return render()}
+    if(a==='menu'){S.menu=!S.menu;S.bell=false;if(!S.menu)S.verOpen=false;return render()}
+    if(a==='info'){showInfo(btn);return}
+    if(a==='help'){S.menu=false;S.onb={i:0};return render()}
+    if(a==='todo'){const k=btn.dataset.k,pid=btn.dataset.p;S.menu=false;S.form=null;
+      if(k==='invite'||k==='act'){S.pid=pid;S.view='project';render();if(k==='act')setTimeout(()=>{const i=$('at');if(i)i.focus()},80);return}
+      const x=S.d.acts.find(v=>v.id===id);if(!x)return;S.pid=x.project_id;S.aid=id;S.view='activity';setDefaultDay(x);return render()}
     if(a==='obSkip'){return Onb.finish()}
     if(a==='obPrev'){S.onb.i=Math.max(0,S.onb.i-1);return render()}
     if(a==='obNext'){if(S.onb.i>=3)return Onb.finish();S.onb.i++;return render()}
@@ -1315,7 +1441,7 @@ async function act(btn){
     if(a==='delS'){const {error}=await L.from('slots').delete().eq('id',id);if(error)throw error;return refresh()}
   }catch(e){err(e)}
 }
-document.addEventListener('click',e=>{if(S.bell&&!e.target.closest('.bellp')&&!e.target.closest('[data-a=bell]')){S.bell=false;render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-a=info]'))document.querySelectorAll('.tipb').forEach(x=>x.remove());if(S.menu&&!e.target.closest('.menup')&&!e.target.closest('[data-a=menu]')){S.menu=false;S.verOpen=false;render();return}if(S.bell&&!e.target.closest('.bellp')&&!e.target.closest('[data-a=bell]')){S.bell=false;render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mb'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendMsg()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mb'){e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mf'){const f=e.target.files&&e.target.files[0];e.target.value='';pickImage(f)}});
