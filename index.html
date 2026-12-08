@@ -585,6 +585,35 @@ html[data-th=light] .shw{background:rgba(40,30,20,.35)}
 .seg2 button b{font-size:14px;font-weight:900}.seg2 button small{font-size:11.5px;color:var(--mut);line-height:1.3}
 .seg2 button.on{border-color:var(--gold);background:var(--gbg)}
 .sh textarea.in{height:64px}
+
+/* v2.7 rôles, statuts, sorties par date */
+.gear svg{display:block;color:var(--txt)}
+.pht .gear+.gear{margin-left:-4px}
+.phm{width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.hint2{font-size:12.5px;color:var(--mut);margin:-6px 0 12px;line-height:1.5}.hint2 svg{vertical-align:-2px}
+.lrw.req{border-color:var(--coral);box-shadow:0 0 0 3px rgba(224,118,92,.12)}
+.stb{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.02em;padding:3px 8px;border-radius:99px;white-space:nowrap;line-height:1.2}
+.stb.ok{background:var(--sage);color:#0f2412}
+.stb.wait{border:1.5px solid var(--gold);color:var(--gold);padding:2px 7px}
+.stb.old{background:var(--surf2);color:var(--mut)}
+.acr{display:flex;align-items:center;gap:8px;min-width:0}.acr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:900}
+.acb .when{display:block;font-size:12.5px;font-weight:800;color:var(--txt);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.when .oth{color:var(--mut);font-weight:700}
+.acb .todo{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;font-weight:900;color:var(--coral)}
+.mutl{display:block;margin-top:4px;font-size:12px;color:var(--mut);font-weight:700}
+.ac.past{opacity:.62}
+.sec2{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
+.sec2 span{background:var(--surf2);border-radius:99px;padding:1px 8px;font-size:10.5px}
+.phtt{flex:1;min-width:0}.phtt h1{font-size:clamp(22px,4.5vw,30px);margin:0 0 6px;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mrows{display:grid;gap:6px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--surf2);border-radius:12px;min-height:44px}
+.mrow b{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow b small{color:var(--mut);font-weight:700}
+.mrow .av{margin:0;width:28px;height:28px;font-size:10px;flex:0 0 28px}
+.mrow .btn.sm{flex:0 0 auto}
+.rb{font-size:11px;font-weight:900;padding:3px 8px;border-radius:99px;white-space:nowrap}.rb.own{background:var(--gbg);color:var(--gold)}.rb.adm{background:rgba(138,180,216,.18);color:var(--sky)}
+.seg2.sm button{padding:9px 10px}.seg2.sm b{font-size:13px}
+.note.pend{border:1px dashed var(--gold);margin:0 0 10px}
+.fold .ac{box-shadow:none}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -718,12 +747,12 @@ const err=e=>{console.error(e);toast(e&&e.message?e.message:'Erreur')};
 // ---------- données ----------
 async function load(){
   const q=t=>L.from(t).select('*');
-  const [p,m,pr,a,s,sv,av,ai,lg,mg,rd,bt,bp,bv]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150),q('messages').order('created_at',{ascending:false}).limit(300),q('message_reads'),q('bets').order('created_at'),q('bet_picks'),q('bet_verdicts')]);
+  const [p,m,pr,a,s,sv,av,ai,lg,mg,rd,bt,bp,bv,jr]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150),q('messages').order('created_at',{ascending:false}).limit(300),q('message_reads'),q('bets').order('created_at'),q('bet_picks'),q('bet_verdicts'),q('join_requests')]);
   const cnt={};try{(await Promise.all((p.data||[]).map(x=>L.rpc('bet_counts',{pid:x.id})))).forEach(r=>(r.data||[]).forEach(c=>cnt[c.bet_id]=c.n))}catch(e){}
   const bad=[p,m,pr,a,s,sv,av,ai].find(r=>r.error);
   if(bad) throw bad.error;
   const names={};(pr.data||[]).forEach(x=>names[x.user_id]=x.display_name||'Ami');
-  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],msgs:(mg&&mg.data)||[],bets:(bt&&bt.data)||[],picks:(bp&&bp.data)||[],vd:(bv&&bv.data)||[],cnt,reads:Object.fromEntries(((rd&&rd.data)||[]).map(r=>[r.thread_id,r.read_at])),hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
+  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],msgs:(mg&&mg.data)||[],bets:(bt&&bt.data)||[],jr:(jr&&jr.data)||[],picks:(bp&&bp.data)||[],vd:(bv&&bv.data)||[],cnt,reads:Object.fromEntries(((rd&&rd.data)||[]).map(r=>[r.thread_id,r.read_at])),hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
 }
 async function refresh(){try{await load();render()}catch(e){err(e)}}
 
@@ -748,7 +777,8 @@ async function afterLogin(){
 async function joinCode(code,silent){
   const {data,error}=await L.rpc('join_project',{code:code.trim()});
   if(error){S.msg='Code invalide ou expiré.';S.err=true;if(!silent)toast(S.msg);else toast(S.msg);return false}
-  await load();S.view='project';S.pid=data;toast('Tu as rejoint le projet !');return true;
+  if(!data){await load();S.view='home';S.msg='';toast('✋ Demande envoyée : un admin doit l’accepter');return true}
+  await load();S.view='project';S.pid=data;toast('Tu as rejoint le groupe ! 🎉');return true;
 }
 
 // ---------- rendu ----------
@@ -816,6 +846,8 @@ const pl=n=>n>1?'s':'';
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const INFO={
  dates:['Comment ça marche ?','Chacun peut proposer une autre date, ou carrément un autre plan (activité, lieu, photo). Réponds « Oui, je viens » ou « Pas dispo » à chaque proposition : dès qu’une proposition a assez de oui (le seuil), elle est retenue 🎉.'],
+ entree:['Entrée avec le code','Directe : le code ou le lien suffit pour entrer. Sur validation : la personne envoie une demande, un admin l’accepte ou la refuse.'],
+ quiinv:['Qui peut inviter ?','Tout le monde : chaque membre peut partager le lien. Admins : seuls le créateur et les admins voient le lien et le code.'],
  seuil:['Seuil','Nombre de « oui » nécessaires sur une même date pour la retenir.'],
  inviter:['Inviter','Envoie le lien par WhatsApp ou SMS : tes amis rejoignent le groupe en un clic.'],
  code:['Code d’invitation','À donner si ton ami ouvre Lobby lui-même (bouton « Rejoindre »). Il expire à la date affichée.'],
@@ -834,7 +866,7 @@ function showInfo(el){
 }
 function actState(a){
   const p=S.d.projects.find(x=>x.id===a.project_id)||{};
-  const admin=p.admin_id===S.me.id;
+  const admin=isAdm(a.project_id);
   const members=S.d.members.filter(m=>m.project_id===a.project_id).map(m=>m.user_id);
   const invited=S.d.inv.filter(i=>i.activity_id===a.id).map(i=>i.user_id);
   const canVote=!invited.length||invited.includes(S.me.id);
@@ -944,16 +976,22 @@ function sheetHTML(){
      +'<button class="lnkb" data-a="det">➕ Ajouter des détails ou un lien</button><div id="ad" class="hidden"><textarea class="in mt8" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="🔗 Lien (https://…)"></div><div class="phz mt8">'+(S.newActImg?'<img src="'+esc(S.newActImg)+'" alt=""><button class="lnkb" data-a="naRm">✕ Retirer</button>':'')+'<label class="btn wide">'+(S.imgBusy?'⏳ Envoi…':S.newActImg?'📷 Changer de photo':'📷 Ajouter une photo (facultatif)')+'<input type="file" accept="image/*" id="naf" hidden></label></div>'
      +'<button class="btn gold xl mt12" data-a="newAct">Créer la sortie</button>'}
   else if(sh.k==='invite'&&p){t='👥 Inviter des amis';const active=new Date(p.invite_expires_at)>new Date(),link=location.origin+location.pathname+'?j='+p.invite_code;
-    b=active?'<div class="sub">Envoie le lien sur WhatsApp, SMS… : ils rejoignent « '+esc(p.title)+' » en un clic.</div><button class="btn gold xl mt12" data-a="share" data-t="'+esc(link)+'" data-n="'+esc(p.title)+'">📤 Envoyer le lien</button>'
+    if(!canInvite(p)) b='<div class="sub">Seuls les admins du groupe peuvent inviter.</div>';
+    else b=active?'<div class="sub">Envoie le lien sur WhatsApp, SMS… : '+(p.join_mode==='approval'?'ils enverront une demande, un admin l’acceptera.':'ils rejoignent « '+esc(p.title)+' » en un clic.')+'</div><button class="btn gold xl mt12" data-a="share" data-t="'+esc(link)+'" data-n="'+esc(p.title)+'">📤 Partager le lien</button>'
       +'<div class="shs">Ou donne ce code '+ii('code')+'</div><button class="codeb" data-a="copy" data-t="'+esc(p.invite_code)+'"><span class="codebox'+(S.codeFx?' fx':'')+'"><span class="code">'+esc(p.invite_code)+'</span></span><small>📋 Copier · valable jusqu’au '+esc(fmtFull(p.invite_expires_at))+'</small></button>'
-      :'<div class="sub">⛔ Le code a expiré. Demande à l’admin du groupe d’en créer un nouveau.</div>'}
-  else if(sh.k==='gset'&&p){const admin=p.admin_id===S.me.id;t='⚙️ '+esc(p.title);
-    b='<div class="shs">Membres</div><div class="mlist">'+S.d.members.filter(m=>m.project_id===p.id).map(m=>'<div>'+avU(m.user_id)+'<span>'+esc(nameOf(m.user_id))+(m.user_id===p.admin_id?' 👑':'')+'</span></div>').join('')+'</div>'
-     +'<div class="shs">Code d’invitation '+ii('code')+'</div><div class="sub">'+(new Date(p.invite_expires_at)>new Date()?'<b style="color:var(--txt);letter-spacing:.15em">'+esc(p.invite_code)+'</b> · valable jusqu’au '+esc(fmtFull(p.invite_expires_at)):'⛔ Expiré')+'</div>'
-     +(admin?'<div class="sub mt8">🔄 Créer un nouveau code valable :</div><div class="row g6 mt4"><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button><button class="btn" style="flex:1" data-a="regen" data-h="720">30 jours</button></div>':'')
+      :'<div class="sub">⛔ Le code a expiré. Demande à un admin du groupe d’en créer un nouveau.</div>'}
+  else if(sh.k==='reqs'&&p){t='🙋 Demandes pour rejoindre';b=reqsHTML(p)||'<div class="empty">Aucune demande en attente.</div>'}
+  else if(sh.k==='gset'&&p){const r0=roleOf(p.id,S.me.id),own=r0==='owner',adm=r0!=='member',mem=S.d.members.filter(m=>m.project_id===p.id);t='⚙️ '+esc(p.title);
+    b='<div class="shs">👥 Membres · '+mem.length+'</div><div class="mrows">'+mem.map(m=>{const r=roleOf(p.id,m.user_id);return '<div class="mrow">'+avU(m.user_id)+'<b>'+esc(nameOf(m.user_id))+(m.user_id===S.me.id?' <small>(toi)</small>':'')+'</b>'+(r==='owner'?'<span class="rb own">👑 Créateur</span>':r==='admin'?'<span class="rb adm">⭐ Admin</span>':'')+(own&&r!=='owner'?'<button class="btn sm" data-a="setRole" data-u="'+m.user_id+'" data-r="'+(r==='admin'?'member':'admin')+'">'+(r==='admin'?'Retirer admin':'⭐ Nommer admin')+'</button>':'')+'</div>'}).join('')+'</div>'
+     +(own?'<div class="sub mt4">Les admins peuvent gérer les sorties, les invitations et les demandes.</div>':'')
+     +(adm?reqsHTML(p):'')
+     +(adm?'<div class="shs">🚪 Entrée avec le code '+ii('entree')+'</div><div class="seg2 sm">'+segB('jm','open',p.join_mode!=='approval','🚪 Directe','Le code suffit')+segB('jm','approval',p.join_mode==='approval','✋ Sur validation','Un admin accepte')+'</div>'
+       +'<div class="shs">📤 Qui peut inviter ? '+ii('quiinv')+'</div><div class="seg2 sm">'+segB('mi','1',p.members_invite!==false,'👥 Tout le monde','Chaque membre')+segB('mi','0',p.members_invite===false,'⭐ Admins','Seulement eux')+'</div>':'')
+     +(canInvite(p)?'<div class="shs">🔑 Code d’invitation '+ii('code')+'</div><div class="sub">'+(new Date(p.invite_expires_at)>new Date()?'<b style="color:var(--txt);letter-spacing:.15em">'+esc(p.invite_code)+'</b> · valable jusqu’au '+esc(fmtFull(p.invite_expires_at)):'⛔ Expiré')+'</div>':'')
+     +(adm?'<div class="sub mt8">🔄 Créer un nouveau code valable :</div><div class="row g6 mt4"><button class="btn" style="flex:1" data-a="regen" data-h="24">24 h</button><button class="btn" style="flex:1" data-a="regen" data-h="168">7 jours</button><button class="btn" style="flex:1" data-a="regen" data-h="720">30 jours</button></div>':'')
      +leaderboard(p.id)
      +'<div class="shs">Historique</div>'+histHTML('p'+p.id,S.d.log.filter(e=>e.project_id===p.id),false)
-     +(admin?'<button class="btn ghost red mt12" data-a="delP" style="padding:0">🗑 Supprimer ce groupe</button>':'')}
+     +(own?'<button class="btn ghost red mt12" data-a="delP" style="padding:0">🗑 Supprimer ce groupe</button>':'<button class="btn ghost red mt12" data-a="leaveP" style="padding:0">🚪 Quitter le groupe</button>')}
   else if(sh.k==='aset'&&a){const s=actState(a),canEdit=s.admin||a.created_by===S.me.id;t='⚙️ '+esc(a.title);const lk=safeUrl(a.link);
     b=(a.description||lk?'<div class="shs">Infos</div>'+(a.description?'<div class="desc" style="margin:0 0 6px">'+esc(a.description)+'</div>':'')+(lk?'<a class="lnk" href="'+esc(lk)+'" target="_blank" rel="noopener">🔗 '+esc(lk.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))+'</a>':''):'')
      +(canEdit?'<div class="shs">Image</div><button class="btn" data-a="lookOpen">🖼️ Changer l’image</button>':'')
@@ -972,23 +1010,27 @@ function sheetHTML(){
 
 // ---------- accueil ----------
 function groupLine(p){
-  const st=projStats(p),admin=p.admin_id===S.me.id;
+  const st=projStats(p),adm=isAdm(p.id),reqs=S.d.jr.filter(x=>x.project_id===p.id).length;
   const todo=st.acts.filter(a=>{const s=actState(a);return s.todo&&s.todo.k!=='bet'}).length;
   if(todo) return ['coral','🗳️ '+todo+' sortie'+pl(todo)+' attend'+(todo>1?'ent':'')+' ta réponse'];
-  if(admin&&st.members.length<2) return ['coral','👋 Invite tes amis'];
+  if(adm&&reqs) return ['coral','🙋 '+reqs+' demande'+pl(reqs)+' pour rejoindre'];
   const nx=st.acts.map(a=>({a,s:S.d.slots.find(s=>s.id===a.locked_slot_id)})).filter(x=>x.s&&new Date(x.s.starts_at)>new Date()).sort((x,y)=>x.s.starts_at.localeCompare(y.s.starts_at))[0];
-  if(nx) return ['gold','🎉 '+nx.a.title+' · '+dShort(nx.s.starts_at)+' '+fmtTime(nx.s.starts_at)];
+  if(nx) return ['gold','✅ '+nx.a.title+' · '+dShort(nx.s.starts_at)+' '+fmtTime(nx.s.starts_at)];
+  if(st.members.length<2) return ['mut','👤 Tu es seul(e) · invite tes amis'];
   if(!st.acts.length) return ['mut','Aucune sortie pour l’instant'];
-  return ['mut','⏳ En attente des autres'];
+  return ['mut','⏳ Sorties provisoires · on attend les autres'];
 }
 function viewHome(){
   const list=S.d.projects.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
   const waiting=S.d.acts.filter(a=>{const s=actState(a);return s.todo&&s.todo.k!=='bet'}).length;
   let h='<div class="ptitle"><h1>Salut '+esc(nameOf(S.me.id))+' 👋</h1><div class="sub">'+(!list.length?'Organise ta première sortie en 1 minute ⏱️':waiting?'<b style="color:var(--coral)">'+waiting+' sortie'+pl(waiting)+' attend'+(waiting>1?'ent':'')+' ta réponse</b>':'Tout est à jour ✨')+'</div></div>';
   if(!list.length){
+    h+=S.d.jr.filter(r=>r.user_id===S.me.id).map(r=>'<div class="note pend">⏳ Demande envoyée pour « <b>'+esc(r.project_title||'un groupe')+'</b> » : en attente de l’admin.</div>').join('');
     h+='<div class="card mc"><div class="mct">🎈 Crée ton groupe</div><div class="sub" style="margin:4px 0 12px">Un groupe = tes potes, ta famille… Ensuite, tu proposes des sorties et chacun répond Oui ou Non.</div><button class="btn gold xl pulse" data-a="sheet" data-k="newGroup">➕ Créer un groupe</button><button class="btn xl mt8" data-a="sheet" data-k="join">🔑 J’ai un code</button></div>';
     return h;
   }
+  const mine=S.d.jr.filter(r=>r.user_id===S.me.id);
+  h+=mine.map(r=>'<div class="note pend">⏳ Demande envoyée pour « <b>'+esc(r.project_title||'un groupe')+'</b> » : en attente de l’admin. <button class="lnkb" style="padding:0" data-a="jrCancel" data-p="'+r.project_id+'">Annuler</button></div>').join('');
   h+='<div class="sec">Mes groupes</div>';
   h+=list.map((p,i)=>{const st=projStats(p),[c,tx]=groupLine(p);
     return '<button class="gc" style="--i:'+i+'" data-a="openP" data-id="'+p.id+'"><span class="gch"><b>'+esc(p.title)+'</b><span class="avs">'+avs(st.members)+'</span></span><span class="gcs '+c+'">'+(c==='coral'?'<i class="dot"></i>':'')+esc(tx)+'</span></button>'}).join('');
@@ -1002,17 +1044,46 @@ function chatRow(pid,aid,label){
   const list=msgsOf(pid,aid),un=unreadOf(pid,aid),m=list[0];
   return lineRow('openChat','💬',label,m?esc(nameOf(m.user_id))+' : '+esc(msgPreview(m).slice(0,60)):'Aucun message · écris au groupe',un?'<span class="chip coral">'+un+'</span>':'',' data-p="'+pid+'" data-t="'+(aid||'')+'"');
 }
+// ---------- rôles ----------
+const roleOf=(pid,uid)=>{const p=S.d.projects.find(x=>x.id===pid);if(p&&p.admin_id===uid)return 'owner';const m=S.d.members.find(x=>x.project_id===pid&&x.user_id===uid);return m&&m.role==='admin'?'admin':'member'};
+const isAdm=pid=>roleOf(pid,S.me.id)!=='member';
+const canInvite=p=>isAdm(p.id)||p.members_invite!==false;
+const ADDUSER='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></svg>';
+const segB=(k,v,on,t,sub)=>'<button class="'+(on?'on':'')+'" data-a="gsSet" data-k="'+k+'" data-v="'+v+'"><b>'+t+'</b><small>'+sub+'</small></button>';
+function reqsHTML(p){
+  const r=S.d.jr.filter(x=>x.project_id===p.id);if(!r.length)return '';
+  return '<div class="shs">🙋 Demandes pour rejoindre · '+r.length+'</div><div class="mrows">'+r.map(x=>'<div class="mrow"><span class="av" style="background:'+col(x.user_id)+'">'+esc((x.user_name||'?').slice(0,2).toUpperCase())+'</span><b>'+esc(x.user_name||'Quelqu’un')+'<small> · '+esc(ago(x.created_at))+'</small></b><button class="btn sm gold" data-a="jrOk" data-u="'+x.user_id+'">✅ Accepter</button><button class="btn sm" data-a="jrNo" data-u="'+x.user_id+'" aria-label="Refuser">❌</button></div>').join('')+'</div>';
+}
+// ---------- sorties classées par date ----------
+function evInfo(a){
+  const s=actState(a),now=new Date(),fut=s.open.filter(x=>new Date(x.starts_at)>now);
+  const lk=s.locked?new Date(s.locked.starts_at):null,first=s.locked||fut[0]||null;
+  return {a,s,first,next:first?new Date(first.starts_at):null,past:!!(lk&&lk<now),others:s.locked?0:Math.max(0,fut.length-1)};
+}
+const stBadge=(s,past)=>past?'<span class="stb old">✔️ Passée</span>':s.locked?'<span class="stb ok">✅ Confirmé</span>':'<span class="stb wait">⏳ Provisoire</span>';
+function evCard(e,i){
+  const {a,s}=e;let act='';
+  if(!e.past){if(s.todo)act='<span class="todo"><i class="dot"></i>'+(s.todo.k==='vote'?'À toi de répondre':s.todo.k==='propose'?'Propose une date':esc(s.todo.tx))+'</span>';else if(s.out)act='<span class="mutl">🙅 Tu ne viens pas</span>'}
+  const when=e.first?'📅 '+esc(dShort(e.first.starts_at))+' · '+esc(fmtTime(e.first.starts_at))+(e.first.title?' · 🔄 '+esc(e.first.title):'')+(e.others?' <span class="oth">+ '+e.others+' autre'+pl(e.others)+' date'+pl(e.others)+'</span>':''):'📅 Pas encore de date';
+  return '<button class="ac'+(e.past?' past':'')+(act.indexOf('todo')>0?' td':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'">'+thumb(a,'sm')+'<span class="acb"><span class="acr"><b>'+esc(a.title)+'</b>'+stBadge(s,e.past)+'</span><span class="when">'+when+'</span>'+act+'</span><span class="tda">›</span></button>';
+}
 function viewProject(){
   const p=S.d.projects.find(x=>x.id===S.pid);if(!p){S.view='home';return viewHome()}
-  const st=projStats(p),admin=p.admin_id===S.me.id,solo=st.members.length<2;
-  let h='<button class="back" data-a="back">‹ Mes groupes</button><div class="pht"><h1>'+esc(p.title)+'</h1><button class="gear" data-a="sheet" data-k="gset" aria-label="Réglages du groupe">⚙️</button></div>'
-   +'<div class="phm"><span class="avs">'+avs(st.members)+'</span><span class="sub">'+st.members.length+' membre'+pl(st.members.length)+'</span>'+(solo&&admin?'':'<button class="btn gold sm2" data-a="invite">👤 Inviter</button>')+'</div>';
-  if(solo&&admin) h+='<div class="card mc hl"><div class="mct">👋 Tu es seul(e) ici</div><div class="sub" style="margin:4px 0 12px">Invite tes amis pour organiser des sorties ensemble.</div><button class="btn gold xl pulse" data-a="invite">📤 Inviter mes amis</button></div>';
+  const st=projStats(p),r=roleOf(p.id,S.me.id),adm=r!=='member',solo=st.members.length<2,reqs=S.d.jr.filter(x=>x.project_id===p.id);
+  let h='<button class="back" data-a="back">‹ Mes groupes</button><div class="pht"><h1>'+esc(p.title)+(r==='owner'?' <span class="crown" title="Créateur">👑</span>':r==='admin'?' <span class="crown" title="Admin">⭐</span>':'')+'</h1>'
+   +(canInvite(p)?'<button class="gear" data-a="invite" aria-label="Inviter des amis" title="Inviter des amis">'+ADDUSER+'</button>':'')
+   +'<button class="gear" data-a="sheet" data-k="gset" aria-label="Réglages du groupe" title="Réglages">⚙️</button></div>'
+   +'<button class="phm" data-a="sheet" data-k="gset"><span class="avs">'+avs(st.members)+'</span><span class="sub">'+st.members.length+' membre'+pl(st.members.length)+(p.join_mode==='approval'?' · ✋ sur validation':'')+'</span></button>';
+  if(solo&&canInvite(p)) h+='<div class="hint2">👋 Tu es seul(e) pour l’instant : touche <b>'+ADDUSER.replace('width="20" height="20"','width="14" height="14"')+'</b> en haut pour inviter tes amis.</div>';
+  if(adm&&reqs.length) h+=lineRow('sheet','🙋',reqs.length+' demande'+pl(reqs.length)+' pour rejoindre','Touche pour accepter ou refuser','<span class="chip coral">'+reqs.length+'</span>',' data-k="reqs"').replace('class="lrw"','class="lrw req"');
+  const now=Date.now(),D=864e5,evs=st.acts.map(evInfo),up=evs.filter(e=>e.next&&!e.past).sort((x,y)=>x.next-y.next);
+  const secs=[['🔥 Cette semaine',up.filter(e=>e.next-now<=7*D)],['📆 Dans les 30 jours',up.filter(e=>e.next-now>7*D&&e.next-now<=30*D)],['🗓️ Plus tard',up.filter(e=>e.next-now>30*D)],['❓ Date à trouver',evs.filter(e=>!e.next)]];
   h+='<div class="sec">Sorties</div>';
   if(!st.acts.length) h+='<div class="empty" style="padding:14px">Pas encore de sortie. Resto, ciné, week-end… lance la première !</div>';
-  h+=st.acts.map((a,i)=>{const s=actState(a),[c,tx]=actStatus(a,s);
-    return '<button class="ac'+(c==='coral'?' td':'')+'" style="--i:'+i+'" data-a="openA" data-id="'+a.id+'">'+thumb(a,'sm')+'<span class="acb"><b>'+esc(a.title)+'</b><span class="gcs '+c+'">'+(c==='coral'?'<i class="dot"></i>':'')+esc(tx)+'</span></span><span class="tda">›</span></button>'}).join('');
-  h+='<button class="btn '+(st.acts.length?'':solo&&admin?'gold ':'gold pulse ')+'xl mt8" data-a="sheet" data-k="newAct">➕ Nouvelle sortie</button>';
+  let i=0;secs.forEach(([t,l])=>{if(!l.length)return;h+='<div class="sec2">'+t+'<span>'+l.length+'</span></div>'+l.map(e=>evCard(e,i++)).join('')});
+  h+='<button class="btn '+(st.acts.length?'':'gold ')+'xl mt8" data-a="sheet" data-k="newAct">➕ Nouvelle sortie</button>';
+  const past=evs.filter(e=>e.past).sort((x,y)=>y.next-x.next);
+  if(past.length) h+='<div class="mt12">'+foldCard('past'+p.id,'📜 Sorties passées',past.map((e,k)=>evCard(e,k)).join(''),'<span class="sub">'+past.length+'</span>')+'</div>';
   h+='<div class="sec">Discussion</div>'+chatRow(p.id,null,'Discussion du groupe');
   return h;
 }
@@ -1037,7 +1108,7 @@ function slotRow(a,s,x){
 function viewActivity(){
   const a=S.d.acts.find(x=>x.id===S.aid);if(!a){S.view='project';return viewProject()}
   const s=actState(a),p=s.p;
-  let h='<button class="back" data-a="back">‹ '+esc(p.title)+'</button><div class="pht">'+thumb(a)+'<h1>'+esc(a.title)+'</h1><button class="gear" data-a="sheet" data-k="aset" aria-label="Réglages de la sortie">⚙️</button></div>';
+  const pastA=!!(s.locked&&new Date(s.locked.starts_at)<new Date());let h='<button class="back" data-a="back">‹ '+esc(p.title)+'</button><div class="pht">'+thumb(a)+'<div class="phtt"><h1>'+esc(a.title)+'</h1>'+stBadge(s,pastA)+'</div><button class="gear" data-a="sheet" data-k="aset" aria-label="Réglages de la sortie">⚙️</button></div>';
   if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];
     const L0=s.locked;h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div>'+(L0.title?'<div class="fin">🔄 Finalement : <b>'+esc(L0.title)+'</b></div>'+(safeUrl(L0.image)?'<div class="plimg big" style="background-image:url(\''+esc(safeUrl(L0.image))+'\')"></div>':''):'')+'<div class="hdate">'+esc(dLong(s.locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+'</div>'+(L0.place?'<a class="plc big" href="'+esc(mapUrl(L0.place))+'" target="_blank" rel="noopener">📍 '+esc(L0.place)+' <span>· Itinéraire ›</span></a>':'')+(L0.note?'<div class="nte">📝 '+esc(L0.note)+'</div>':'')
      +'<div class="drw mt8"><span class="avs">'+avs(s.going)+'</span><small>'+s.going.length+' personne'+pl(s.going.length)+' : '+esc(names(s.going))+'</small></div>'
@@ -1113,7 +1184,7 @@ function msgHTML(m,admin){
 }
 function viewChat(){
   const c=S.chat,p=S.d.projects.find(x=>x.id===c.pid);if(!p){S.view='home';return viewHome()}
-  const admin=p.admin_id===S.me.id,acts=S.d.acts.filter(a=>a.project_id===p.id);
+  const admin=isAdm(p.id),acts=S.d.acts.filter(a=>a.project_id===p.id);
   const list=msgsOf(c.pid,c.aid),asc=list.slice(0,120).reverse(),pins=list.filter(m=>m.pinned).reverse();
   const pill=(aid,label,emoji)=>{const u=unreadOf(c.pid,aid);return '<button class="thr'+((c.aid||null)===aid?' on':'')+'" data-a="openChat" data-p="'+c.pid+'" data-t="'+(aid||'')+'"><span>'+emoji+'</span><b>'+esc(label)+'</b>'+(u?'<i>'+u+'</i>':'')+'</button>'};
   const rp=S.replyTo&&S.d.msgs.find(x=>x.id===S.replyTo);
@@ -1172,8 +1243,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.6';
+const VERSION='2.7';
 const VERSIONS=[
+ ['2.7','09/12/2026 00:35','Sorties classées par date (cette semaine, 30 jours, plus tard, date à trouver) avec statut clair ✅ Confirmé / ⏳ Provisoire, sorties passées repliées ; rôles : le créateur nomme des admins ; entrée directe ou sur validation ; choix de qui peut inviter ; bouton d’invitation discret 👤+'],
  ['2.6','09/12/2026 00:15','Propositions plus claires : vraie question « Tu viens à cette date ? » avec « ✅ Oui, je viens » / « ❌ Pas dispo » ; « Nouvelle proposition » en 2 choix : 📅 une autre date (par défaut) ou 🔄 un autre plan avec titre, lieu (Itinéraire), description et photo ; le plan retenu s’affiche en grand et part dans l’agenda'],
  ['2.5','08/12/2026 23:59','Correctif : la pastille « Paris » compte tous les paris qui t’attendent (mises, verdicts, tirages à lancer) ; en-tête des paris simplifié'],
  ['2.4','08/12/2026 23:55','Correctifs : les fenêtres ne se ferment/rouvrent plus à chaque clic (+, −, choix…) ; « Proposer une date » affiche clairement la date choisie et les raccourcis suivent ta saisie ; photos des sorties envoyées depuis le téléphone (galerie ou appareil photo) au lieu d’un lien'],
@@ -1358,6 +1430,7 @@ function startRealtime(){
     const e=pl.new;refresh().then(()=>{if(e&&e.kind==='lock')Fx.party('🔒','Sortie prête : '+((e.detail&&e.detail.title)||'')+' !');else if(e&&e.kind==='bet_res')Fx.party('🏆','Pari résolu !');if(e&&e.user_id!==S.me.id){const [,tx]=logInfo(e);toast('🔔 '+tx)}});})
    .on('postgres_changes',{event:'*',schema:'lobby',table:'bets'},()=>{if(!S.drawing)refresh()})
    .on('postgres_changes',{event:'*',schema:'lobby',table:'bet_verdicts'},()=>refresh())
+   .on('postgres_changes',{event:'*',schema:'lobby',table:'join_requests'},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'lobby',table:'messages'},pl=>{
     const m=pl.new;refresh().then(()=>{
      if(pl.eventType==='INSERT'&&m&&m.user_id!==S.me.id){
@@ -1463,6 +1536,12 @@ async function act(btn){
     if(a==='menu'){S.menu=!S.menu;S.menuFresh=S.menu;S.bell=false;if(!S.menu)S.verOpen=false;return render()}
     if(a==='info'){showInfo(btn);return}
     if(a==='noop')return;
+    if(a==='gsSet'){const p=S.d.projects.find(x=>x.id===S.pid);if(!p)return;let jm=p.join_mode||'open',mi=p.members_invite!==false;if(btn.dataset.k==='jm')jm=btn.dataset.v;else mi=btn.dataset.v==='1';
+      const {error}=await L.rpc('set_group_settings',{pid:p.id,jm,mi});if(error)throw error;p.join_mode=jm;p.members_invite=mi;toast('Réglage enregistré');return refresh()}
+    if(a==='setRole'){const {error}=await L.rpc('set_member_role',{pid:S.pid,uid:btn.dataset.u,r:btn.dataset.r});if(error)throw error;toast(btn.dataset.r==='admin'?'⭐ Nommé(e) admin':'Admin retiré');return refresh()}
+    if(a==='jrOk'||a==='jrNo'){const {error}=await L.rpc(a==='jrOk'?'approve_join':'deny_join',{pid:S.pid,uid:btn.dataset.u});if(error)throw error;toast(a==='jrOk'?'✅ Accepté(e) dans le groupe':'Demande refusée');return refresh()}
+    if(a==='jrCancel'){const {error}=await L.from('join_requests').delete().eq('project_id',btn.dataset.p).eq('user_id',S.me.id);if(error)throw error;toast('Demande annulée');return refresh()}
+    if(a==='leaveP'){const p=S.d.projects.find(x=>x.id===S.pid);if(!p||!confirm('Quitter « '+p.title+' » ?'))return;const {error}=await L.from('project_members').delete().eq('project_id',p.id).eq('user_id',S.me.id);if(error)throw error;S.sheet=null;S.view='home';toast('Tu as quitté le groupe');return refresh()}
     if(a==='sheet'){const k=btn.dataset.k;S.menu=false;S.bell=false;S.msg='';S.err=false;S.slotMenu=null;S.sheet={k,v:S.view+(S.pid||'')+(S.aid||''),fresh:true};if(k==='newAct')S.newActImg='';if(k==='propose'||k==='newAct')S.df={d:iso(addD(new Date(),1)),t:'20:00'};if(k==='propose'){S.pmode='date';S.slotImg=undefined}if(k==='gset')S.hist['p'+S.pid]=true;if(k==='aset')S.hist['a'+S.aid]=true;if(k==='hist')S.hist.home=true;render();setTimeout(()=>{const f=document.querySelector('.sh #pt,.sh #jc,.sh #qt');if(f)f.focus()},60);return}
     if(a==='sheetX'){S.sheet=null;return render()}
     if(a==='naRm'){S.newActImg='';return render()}
@@ -1482,7 +1561,7 @@ async function act(btn){
       r=await L.from('slot_votes').upsert({slot_id:sid,user_id:S.me.id,choice:'oui'});
       S.sheet=null;S.slotImg=undefined;toast(plan?'🔄 Plan proposé, tu es compté(e) partant(e)':'📅 Date proposée, tu es compté(e) partant(e)');return refresh()}
     if(a==='invite'){const p=S.d.projects.find(x=>x.id===S.pid);if(!p)return;
-      if(new Date(p.invite_expires_at)<=new Date()&&p.admin_id===S.me.id){const {error}=await L.rpc('regenerate_invite',{pid:p.id,expires:new Date(Date.now()+168*36e5).toISOString()});if(error)throw error;await load()}
+      if(new Date(p.invite_expires_at)<=new Date()&&isAdm(p.id)){const {error}=await L.rpc('regenerate_invite',{pid:p.id,expires:new Date(Date.now()+168*36e5).toISOString()});if(error)throw error;await load()}
       S.sheet={k:'invite',v:S.view+(S.pid||'')+(S.aid||''),fresh:true};return render()}
     if(a==='notComing'){const x=S.d.acts.find(v=>v.id===S.aid);if(!x||!confirm('Tu ne viens pas à « '+x.title+' » ? Tes réponses aux dates seront retirées.'))return;
       const sids=S.d.slots.filter(v=>v.activity_id===S.aid).map(v=>v.id);
