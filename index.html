@@ -675,6 +675,19 @@ html[data-th=light] .wm.my .bub{background:#d9fdd3;border-color:#b9e6b1}
 html[data-th=light] .wm.my .bub .tm{color:#5b7a5f}
 html[data-th=light] .bqt{background:rgba(0,0,0,.05)}
 @media(min-width:901px){.wcomp>div{max-width:1088px}}
+
+/* v2.9 cartes de vote dans la discussion */
+.bub.pcard{min-width:250px;max-width:86%;border-color:var(--gold);background:linear-gradient(140deg,var(--gbg),var(--surf) 70%)}
+.wm.my .bub.pcard{background:linear-gradient(140deg,var(--gbg),var(--surf) 70%);border-color:var(--gold)}
+.bub.pcard.lk{border-color:var(--sage)}
+.bub.pcard .nm{color:var(--gold)!important}
+.pct{font-size:15.5px;font-weight:900;margin-top:2px}
+.pcd{font-size:15px;font-weight:900;margin-top:2px}
+.bub.pcard .bar{height:6px;margin-top:8px}
+.pcc{font-size:12px;color:var(--mut);margin-top:5px;font-weight:700}.pcc b{color:var(--txt)}
+.pclk{margin-top:8px;font-weight:900;color:var(--sage);font-size:13.5px}
+.yn.sm{margin-top:8px;gap:6px}.yn.sm .yb{height:40px;font-size:13.5px;border-radius:11px}
+.sysm .lnkb{display:block;margin:4px auto 0;padding:0;color:var(--gold)}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -1070,7 +1083,7 @@ function sheetHTML(){
     t=mine?'Ton message':'Message de '+esc(nameOf(m.user_id));
     b='<div class="qrx">'+QREACT.map(e=>'<button class="'+(myR===e?'on':'')+'" data-a="react" data-id="'+m.id+'" data-e="'+e+'" aria-label="Réagir '+e+'">'+e+'</button>').join('')+'</div>'
      +'<button class="mi" data-a="reply" data-id="'+m.id+'"><span>↩️ Répondre</span></button>'
-     +((m.body||'').trim()?'<button class="mi" data-a="copyMsg" data-id="'+m.id+'"><span>📋 Copier le texte</span></button>':'')
+     +((m.body||'').trim()&&m.kind==='msg'?'<button class="mi" data-a="copyMsg" data-id="'+m.id+'"><span>📋 Copier le texte</span></button>':'')
      +(adm?'<button class="mi" data-a="pinMsg" data-id="'+m.id+'" data-p="'+(m.pinned?0:1)+'"><span>📌 '+(m.pinned?'Désépingler':'Épingler en haut')+'</span></button>':'')
      +((mine||adm)?'<button class="mi red" data-a="delMsg" data-id="'+m.id+'"><span>🗑 Supprimer</span></button>':'')
      +(mine?'<div class="seen2">'+(sn.length?'👀 Vu par '+esc(names(sn)):'✓ Envoyé, pas encore vu')+'</div>':'')}
@@ -1261,9 +1274,23 @@ function dayLabel(d){const t=new Date(),k=iso(new Date(d));if(k===iso(t))return 
 function rxOf(mid){const g={};S.d.rx.filter(x=>x.message_id===mid).forEach(x=>{(g[x.emoji]=g[x.emoji]||[]).push(x.user_id)});return g}
 function seenBy(m){const th=m.activity_id||m.project_id,rs=(S.tr&&S.tr[th])||[];return rs.filter(r=>r.user_id!==S.me.id&&r.user_id!==m.user_id&&new Date(r.read_at)>=new Date(m.created_at)).map(r=>r.user_id)}
 function loadReads(){if(S.view!=='chat'||!S.chat)return;const th=S.chat.aid||S.chat.pid;L.rpc('thread_reads',{p_thread:th}).then(r=>{if(r&&r.data){S.tr=S.tr||{};const old=JSON.stringify(S.tr[th]||[]);S.tr[th]=r.data;if(old!==JSON.stringify(r.data)&&S.view==='chat')render()}}).catch(()=>{})}
+function slotCard(m){
+  const me=m.user_id===S.me.id,x=S.d.slots.find(v=>v.id===m.ref_id),a=x&&S.d.acts.find(v=>v.id===x.activity_id);
+  if(!x||!a) return '<div class="sysm">💡 Proposition retirée <span>'+esc(hm(m.created_at))+'</span></div>';
+  const s=actState(a),yes=s.yesOf(x.id),mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),isL=a.locked_slot_id===x.id,closed=!x.available||new Date(x.starts_at)<new Date()||(s.locked&&!isL),dis=!s.canVote;
+  return '<div class="wm'+(me?' my':'')+' first">'+(me?'':avU(m.user_id))+'<div class="bub pcard'+(isL?' lk':'')+'" data-a="msgMenu" data-id="'+m.id+'"><b class="nm">💡 '+(me?'Ta proposition':esc(nameOf(m.user_id))+' propose')+'</b>'
+   +(x.title?'<div class="pct">🔄 '+esc(x.title)+'</div>':'')
+   +'<div class="pcd">📅 '+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</div>'
+   +(x.place?'<a class="plc" href="'+esc(mapUrl(x.place))+'" target="_blank" rel="noopener">📍 '+esc(x.place)+'</a>':'')
+   +(x.note?'<div class="nte">📝 '+esc(x.note)+'</div>':'')
+   +'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div><div class="pcc"><b>'+yes.length+'/'+a.quorum+'</b> viennent'+(yes.length?' · '+esc(names(yes)):'')+'</div>'
+   +(isL?'<div class="pclk">🎉 Proposition retenue !</div>':closed?'<div class="pcc">🔒 Vote terminé</div>':'<div class="yn sm"><button class="yb yes'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+'>✅ Je viens</button><button class="yb no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+'>❌ Pas dispo</button></div>')
+   +'<span class="tm">'+esc(hm(m.created_at))+'</span></div></div>';
+}
 function bubble(m,prev,othersN){
+  if(m.kind==='slot') return slotCard(m);
   const me=m.user_id===S.me.id,first=!prev||prev.user_id!==m.user_id||iso(new Date(prev.created_at))!==iso(new Date(m.created_at))||(new Date(m.created_at)-new Date(prev.created_at))>5*60e3;
-  if(m.kind==='status') return '<div class="sysm">'+rich(m.body||'')+' <span>'+esc(hm(m.created_at))+'</span></div>';
+  if(m.kind==='status'){const ra=m.ref_id&&S.d.acts.find(v=>v.id===m.ref_id);return '<div class="sysm">'+rich(m.body||'')+' <span>'+esc(hm(m.created_at))+'</span>'+(ra&&!(S.chat&&S.chat.aid===ra.id)?'<button class="lnkb" data-a="openA" data-id="'+ra.id+'">Voir la sortie ›</button>':'')+'</div>'}
   const par=m.reply_to&&S.d.msgs.find(x=>x.id===m.reply_to),img=safeUrl(m.image_url),au=safeUrl(m.audio_url),rx=rxOf(m.id),seen=me?seenBy(m):[];
   const tick=me?'<span class="tk'+(seen.length>=othersN?' rd':'')+'">'+(seen.length?'✓✓':'✓')+'</span>':'';
   let b='<div class="wm'+(me?' my':'')+(first?' first':'')+'">'+(me?'':first?avU(m.user_id):'<span class="avsp"></span>')
@@ -1368,8 +1395,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.8';
+const VERSION='2.9';
 const VERSIONS=[
+ ['2.9','09/12/2026 00:20','La discussion décide : chaque proposition (date ou autre plan) arrive dans le fil avec ✅ Je viens / ❌ Pas dispo, comme un sondage ; messages automatiques « nouvelle sortie » et « c’est calé ! »'],
  ['2.8','09/12/2026 01:10','Messagerie façon WhatsApp : bulles, séparateurs de jours, 🎤 messages vocaux, photos plein écran, réactions emoji, ✓✓ « vu par », réponse et épingle depuis un appui sur le message'],
  ['2.7','09/12/2026 00:35','Sorties classées par date (cette semaine, 30 jours, plus tard, date à trouver) avec statut clair ✅ Confirmé / ⏳ Provisoire, sorties passées repliées ; rôles : le créateur nomme des admins ; entrée directe ou sur validation ; choix de qui peut inviter ; bouton d’invitation discret 👤+'],
  ['2.6','09/12/2026 00:15','Propositions plus claires : vraie question « Tu viens à cette date ? » avec « ✅ Oui, je viens » / « ❌ Pas dispo » ; « Nouvelle proposition » en 2 choix : 📅 une autre date (par défaut) ou 🔄 un autre plan avec titre, lieu (Itinéraire), description et photo ; le plan retenu s’affiche en grand et part dans l’agenda'],
