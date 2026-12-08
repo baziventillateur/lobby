@@ -547,6 +547,19 @@ html[data-th=light] .yb.yes.on{color:#fff}
 html[data-th=light] .btn.gold{color:#3a2400}
 html[data-th=light] .shw{background:rgba(40,30,20,.35)}
 @media(max-width:520px){.drd b{font-size:16px}.yb{height:46px;font-size:15px}.mct{font-size:18px}}
+
+/* v2.4 : pas de ré-animation à chaque rafraîchissement */
+.shw,.shw .sh,.menup,.bellp{animation:none}
+.shw.fresh{animation:lbFade .2s both}.shw.fresh .sh{animation:lbUp .3s cubic-bezier(.2,1,.3,1) both}
+.menup.fresh{animation:pop .22s cubic-bezier(.2,1.3,.4,1)}
+.bellp.fresh{animation:pop .25s cubic-bezier(.2,1.3,.4,1)}
+.gc,.ac{animation:none}
+.anim .gc,.anim .ac{animation:up .35s calc(var(--i,0)*.05s) both}
+.onb.nofx,.onb.nofx .pn{animation:none!important}
+.dfsum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--gbg);border:1px solid var(--gold);color:var(--txt);font-size:14px;font-weight:900;text-align:center}
+.phz{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 14px}
+.phz img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.phz label.btn{height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -728,8 +741,11 @@ function render(){
   const key=S.view+(S.pid||'')+(S.aid||'')+(S.chat?(S.chat.aid||S.chat.pid):'')+(S.onb?'o':'');
   if(S.sheet&&S.sheet.v!==S.view+(S.pid||'')+(S.aid||''))S.sheet=null;
   const keep={};a.querySelectorAll('.sh input[id],.sh textarea[id]').forEach(i=>{if(i.type!=='file')keep[i.id]=i.value});
+  const oldSh=a.querySelector('.sh'),shTop=oldSh?oldSh.scrollTop:0;
   a.innerHTML=hdr()+'<div class="main">'+(S.view==='chat'?viewChat():S.view==='project'?viewProject():S.view==='activity'?viewActivity():viewHome())+'</div>'+(S.onb?Onb.html():'')+footHTML()+(S.sheet?sheetHTML():'')+confirmHTML()+(S.look?lookHTML():'');
   for(const k in keep){const e=$(k);if(e)e.value=keep[k]}
+  const nSh=a.querySelector('.sh');if(nSh&&oldSh)nSh.scrollTop=shTop;
+  if(S.sheet)S.sheet.fresh=false;S.menuFresh=false;S.bellFresh=false;S.lookFresh=false;
   document.body.classList.toggle('shopen',!!S.sheet);
   startRealtime();
   document.querySelectorAll('.tipb').forEach(x=>x.remove());
@@ -843,7 +859,7 @@ function hdr(){
 }
 function menuPanel(){
   const th=document.documentElement.getAttribute('data-th')||'std',ps=Push.st;
-  let h='<div class="menup"><div class="mhd">'+meBubble()+'<div><b>'+esc(nameOf(S.me.id))+'</b><small>'+esc(S.me.email||'')+'</small></div></div>'
+  let h='<div class="menup'+(S.menuFresh?' fresh':'')+'"><div class="mhd">'+meBubble()+'<div><b>'+esc(nameOf(S.me.id))+'</b><small>'+esc(S.me.email||'')+'</small></div></div>'
    +'<button class="mi" data-a="sheet" data-k="quick"><span>⚡ Sortie rapide à deux</span></button>'
    +'<button class="mi" data-a="sheet" data-k="hist"><span>📜 Historique</span></button>'
    +'<div class="mi"><span>🎨 Thème</span><div class="seg">'+[['std','🌗','Standard'],['light','☀️','Clair'],['dark','🌙','Sombre']].map(t=>'<button class="'+(th===t[0]?'on':'')+'" data-a="theme" data-t="'+t[0]+'" title="'+t[2]+'" aria-label="'+t[2]+'">'+t[1]+'</button>').join('')+'</div></div>'
@@ -865,22 +881,29 @@ function dayChips(){
   for(let i=2;i<9&&out.length<6;i++){const d=addD(t,i),w=d.getDay();if(w===5||w===6||w===0)out.push([iso(d),cap(d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))])}
   return out;
 }
+const dfTxt=()=>{const f=S.df||{};if(!f.d)return '🕓 Pas de date pour l’instant';if(!f.t)return 'Choisis une heure';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'':'📅 '+dLong(d.toISOString())+' à '+f.t.slice(0,5)};
+const dfGo=()=>{const f=S.df||{};if(!f.d||!f.t)return 'Proposer cette date';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'Proposer cette date':'✅ Proposer · '+dShort(d.toISOString())+' à '+f.t.slice(0,5)};
+function syncDF(){const f=S.df||{};
+  document.querySelectorAll('.chp[data-a=pickD]').forEach(c=>c.classList.toggle('on',c.dataset.v===(f.d||'')));
+  document.querySelectorAll('.chp[data-a=pickT]').forEach(c=>c.classList.toggle('on',c.dataset.v===(f.t||'').slice(0,5)));
+  const sm=$('dfsum');if(sm)sm.textContent=dfTxt();const g=$('dfgo');if(g)g.textContent=dfGo();}
 function dateFields(later){
-  const t=new Date(),def=iso(addD(t,1));
-  return '<div class="chips2">'+(later?'<button class="chp" data-a="pickD" data-v="">Plus tard</button>':'')+dayChips().map(([v,l],i)=>'<button class="chp'+(v===def?' on':'')+'" data-a="pickD" data-v="'+v+'">'+esc(l)+'</button>').join('')+'</div>'
-   +'<div class="dt2 mt8"><input class="in" id="sd" type="date" min="'+iso(t)+'" value="'+def+'" aria-label="Jour"><input class="in" id="st" type="time" value="20:00" aria-label="Heure"></div>'
-   +'<div class="chips2">'+['12:00','19:00','20:00','21:00'].map(v=>'<button class="chp tm'+(v==='20:00'?' on':'')+'" data-a="pickT" data-v="'+v+'">'+v.replace(':00',' h')+'</button>').join('')+'</div>';
+  const t=new Date(),f=S.df||(S.df={d:iso(addD(t,1)),t:'20:00'});
+  return '<div class="chips2">'+(later?'<button class="chp'+(f.d===''?' on':'')+'" data-a="pickD" data-v="">Plus tard</button>':'')+dayChips().map(([v,l])=>'<button class="chp'+(v===f.d?' on':'')+'" data-a="pickD" data-v="'+v+'">'+esc(l)+'</button>').join('')+'</div>'
+   +'<div class="dt2 mt8"><input class="in" id="sd" type="date" min="'+iso(t)+'" value="'+esc(f.d)+'" aria-label="Jour"><input class="in" id="st" type="time" value="'+esc(f.t)+'" aria-label="Heure"></div>'
+   +'<div class="chips2">'+['12:00','19:00','20:00','21:00'].map(v=>'<button class="chp tm'+(v===(f.t||'').slice(0,5)?' on':'')+'" data-a="pickT" data-v="'+v+'">'+v.replace(':00',' h')+'</button>').join('')+'</div>'
+   +'<div class="dfsum" id="dfsum">'+esc(dfTxt())+'</div>';
 }
 function sheetHTML(){
   const sh=S.sheet;if(!sh)return '';
   const p=S.d.projects.find(x=>x.id===S.pid),a=S.d.acts.find(x=>x.id===S.aid);
   let t='',b='';
-  if(sh.k==='propose'&&a){t='📅 Proposer une date';b='<div class="sub" style="margin-bottom:10px">Pour « '+esc(a.title)+' ». Tu seras compté(e) dispo à cette date.</div>'+dateFields()+'<button class="btn gold xl mt12" data-a="newSlot2">Proposer cette date</button>'}
+  if(sh.k==='propose'&&a){t='📅 Proposer une date';b='<div class="sub" style="margin-bottom:10px">Pour « '+esc(a.title)+' ». Tu seras compté(e) dispo à cette date.</div>'+dateFields()+'<button class="btn gold xl mt12" id="dfgo" data-a="newSlot2">'+esc(dfGo())+'</button>'}
   else if(sh.k==='newAct'&&p){t='➕ Nouvelle sortie';
     b='<div class="shs">C’est quoi ?</div><div class="chips2">'+[['🍽️','Resto'],['🎬','Ciné'],['🎳','Bowling'],['🎉','Soirée'],['⚽','Foot'],['🏖️','Week-end']].map(x=>'<button class="chp" data-a="pickTitle" data-v="'+x[1]+'">'+x[0]+' '+x[1]+'</button>').join('')+'</div>'
      +'<input class="in mt8" id="at" placeholder="Titre (ex : Resto italien)" maxlength="80">'
      +'<div class="shs">Une première date ? <span style="font-weight:700;text-transform:none;letter-spacing:0">(facultatif)</span></div>'+dateFields(true)
-     +'<button class="lnkb" data-a="det">➕ Ajouter des détails (lien, photo…)</button><div id="ad" class="hidden"><textarea class="in mt8" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="🔗 Lien (https://…)"><input class="in" id="ai" placeholder="🖼️ Lien d’une image (https://…)"></div>'
+     +'<button class="lnkb" data-a="det">➕ Ajouter des détails ou un lien</button><div id="ad" class="hidden"><textarea class="in mt8" id="ax" placeholder="Détails…"></textarea><input class="in" id="al" placeholder="🔗 Lien (https://…)"></div><div class="phz mt8">'+(S.newActImg?'<img src="'+esc(S.newActImg)+'" alt=""><button class="lnkb" data-a="naRm">✕ Retirer</button>':'')+'<label class="btn wide">'+(S.imgBusy?'⏳ Envoi…':S.newActImg?'📷 Changer de photo':'📷 Ajouter une photo (facultatif)')+'<input type="file" accept="image/*" id="naf" hidden></label></div>'
      +'<button class="btn gold xl mt12" data-a="newAct">Créer la sortie</button>'}
   else if(sh.k==='invite'&&p){t='👥 Inviter des amis';const active=new Date(p.invite_expires_at)>new Date(),link=location.origin+location.pathname+'?j='+p.invite_code;
     b=active?'<div class="sub">Envoie le lien sur WhatsApp, SMS… : ils rejoignent « '+esc(p.title)+' » en un clic.</div><button class="btn gold xl mt12" data-a="share" data-t="'+esc(link)+'" data-n="'+esc(p.title)+'">📤 Envoyer le lien</button>'
@@ -906,7 +929,7 @@ function sheetHTML(){
   else if(sh.k==='quick'){t='⚡ Sortie rapide à deux';b='<div class="sub" style="margin-bottom:8px">Pour caler une date avec une seule personne. '+ii('rapide')+'</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="lnkb" data-a="qAdd">➕ une autre date</button><button class="btn gold xl mt8" data-a="quick">Créer et obtenir le code</button>'}
   else if(sh.k==='hist'){t='📜 Historique';b=histHTML('home',S.d.log,true)}
   else return '';
-  return '<div class="shw" data-a="sheetX"><div class="sh" data-a="noop" role="dialog" aria-modal="true"><div class="shh"><b>'+t+'</b><button class="ib" data-a="sheetX" aria-label="Fermer">✕</button></div>'+b+'</div></div>';
+  return '<div class="shw'+(S.sheet.fresh?' fresh':'')+'" data-a="sheetX"><div class="sh" data-a="noop" role="dialog" aria-modal="true"><div class="shh"><b>'+t+'</b><button class="ib" data-a="sheetX" aria-label="Fermer">✕</button></div>'+b+'</div></div>';
 }
 
 // ---------- accueil ----------
@@ -976,7 +999,7 @@ function viewActivity(){
      +'<div class="drw mt8"><span class="avs">'+avs(s.going)+'</span><small>'+s.going.length+' personne'+pl(s.going.length)+' : '+esc(names(s.going))+'</small></div>'
      +'<button class="btn gold xl mt12" data-a="ics">📅 Ajouter à mon agenda</button>'
      +(s.going.includes(S.me.id)?'<button class="lnkb mt8" data-a="notComing">Je ne peux plus venir</button>':'')
-     +[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join('')+'</div>';
+     +(S._cfA!==a.id?[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join(''):'')+'</div>';S._cfA=a.id;
   }else{
     const url=location.origin+location.pathname+'?t='+a.project_id+':'+a.id;
     h+='<div class="card mc'+(s.todo&&s.todo.k!=='bet'?' hl':'')+'"><div class="mct">Quand es-tu dispo ?'+ii('dates')+'</div><div class="sub">Une date est retenue dès que <b style="color:var(--txt)">'+a.quorum+' personne'+pl(a.quorum)+'</b> disent oui.</div>';
@@ -1014,8 +1037,8 @@ function thumb(a,cls){
 function lookHTML(){
   const a=S.d.acts.find(x=>x.id===S.look);if(!a)return '';
   const cur=a.icon||look(a).e;
-  return '<div class="onb"><div class="pn" style="max-width:400px"><h2>Image de l’activité</h2><p>Choisis une icône, ou ajoute une photo (restaurant, lieu…).</p><div class="egrid">'+EMOJIS.map(e=>'<button class="eb'+(e===cur?' on':'')+'" data-a="pickE" data-e="'+e+'">'+e+'</button>').join('')+'</div>'
-  +'<input class="in" id="lkimg" placeholder="Lien d’une image (https://…)" value="'+esc(safeUrl((a.images||[])[0]))+'" style="margin-top:10px"><div class="sub" style="margin:-2px 0 10px">Laisse vide pour garder l’icône.</div>'
+  return '<div class="onb'+(S.lookFresh?'':' nofx')+'"><div class="pn" style="max-width:400px"><h2>Image de la sortie</h2><p>Choisis une icône, ou ajoute une photo (restaurant, lieu…).</p><div class="egrid">'+EMOJIS.map(e=>'<button class="eb'+(e===cur?' on':'')+'" data-a="pickE" data-e="'+e+'">'+e+'</button>').join('')+'</div>'
+  +(()=>{const img=S.lookImg!==undefined?S.lookImg:safeUrl((a.images||[])[0]);return '<div class="phz">'+(img?'<img src="'+esc(img)+'" alt=""><button class="lnkb" data-a="lkRm">✕ Retirer la photo</button>':'')+'<label class="btn'+(img?'':' gold')+' wide">'+(S.imgBusy?'⏳ Envoi…':img?'📷 Changer de photo':'📷 Ajouter une photo')+'<input type="file" accept="image/*" id="lkf" hidden></label>'+(img?'':'<div class="sub" style="margin-top:6px">Sans photo, c’est l’icône choisie qui s’affiche.</div>')+'</div>'})()
   +'<div class="row" style="gap:8px"><button class="btn" style="flex:1;height:38px" data-a="lkNo">Annuler</button><button class="btn gold" style="flex:1;height:38px;font-size:13px" data-a="lkSave">Enregistrer</button></div></div></div>';
 }
 
@@ -1064,7 +1087,7 @@ function bellPanel(){
   const th={};S.d.msgs.filter(isUnread).forEach(m=>{const k=m.activity_id||m.project_id;(th[k]=th[k]||{pid:m.project_id,aid:m.activity_id,n:0,last:m}).n++});
   const items=Object.values(th).sort((a,b)=>b.last.created_at.localeCompare(a.last.created_at));
   const st=Push.st;
-  return '<div class="bellp card"><div class="sub" style="font-weight:900;letter-spacing:.1em;margin-bottom:6px">NOTIFICATIONS</div>'
+  return '<div class="bellp card'+(S.bellFresh?' fresh':'')+'"><div class="sub" style="font-weight:900;letter-spacing:.1em;margin-bottom:6px">NOTIFICATIONS</div>'
    +(items.length?items.slice(0,6).map(t=>'<div class="crow click2" data-a="openChat" data-p="'+t.pid+'" data-t="'+(t.aid||'')+'">'+avU(t.last.user_id)+'<div class="ct"><b>'+esc(threadTitle(t.pid,t.aid))+'</b><span>'+esc(nameOf(t.last.user_id))+' : '+esc(msgPreview(t.last).slice(0,70))+'</span></div><span class="chip coral">'+t.n+'</span></div>').join(''):'<div class="lprev" style="white-space:normal">Aucun nouveau message 🎉</div>')
    +'<div class="row" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)"><span class="sub">Alertes sur cet appareil</span>'+(st==='on'?'<button class="btn" data-a="pushOff">Désactiver</button>':st==='nosup'?'<span class="sub">indisponible</span>':st==='denied'?'<span class="sub">bloquées</span>':'<button class="btn gold" data-a="pushOn">Activer</button>')+'</div></div>';
 }
@@ -1074,6 +1097,22 @@ async function sendMsg(){
   S.draft='';S.replyTo=null;S.pendImg=null;S.scrollEnd=true;
   const {error}=await L.from('messages').insert(row);if(error){toast('Envoi impossible');console.error(error)}
   await refresh();
+}
+async function uploadImg(file,pid){
+  const bmp=await createImageBitmap(file);const sc=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+  const path=pid+'/'+uuid()+'.jpg';
+  const {error}=await sb.storage.from('lobby-img').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+  return sb.storage.from('lobby-img').getPublicUrl(path).data.publicUrl;
+}
+async function pickActImg(file,which){
+  if(!file)return;S.imgBusy=true;render();
+  try{const a=which==='look'?S.d.acts.find(x=>x.id===S.look):null,pid=a?a.project_id:S.pid;
+    const url=await uploadImg(file,pid);if(which==='look')S.lookImg=url;else S.newActImg=url;toast('📷 Photo ajoutée')}
+  catch(e){console.error(e);toast('Photo impossible à envoyer')}
+  S.imgBusy=false;render();
 }
 async function pickImage(file){
   if(!file||!S.chat)return;toast('Envoi de la photo…');
@@ -1089,8 +1128,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.3';
+const VERSION='2.4';
 const VERSIONS=[
+ ['2.4','08/12/2026 23:55','Correctifs : les fenêtres ne se ferment/rouvrent plus à chaque clic (+, −, choix…) ; « Proposer une date » affiche clairement la date choisie et les raccourcis suivent ta saisie ; photos des sorties envoyées depuis le téléphone (galerie ou appareil photo) au lieu d’un lien'],
  ['2.3','08/12/2026 23:45','Refonte complète, façon Doodle : une sortie = des dates avec deux gros boutons Oui / Non, un gros bouton « Proposer une date », statut clair sur chaque groupe et chaque sortie ; réglages, historique, code et paris rangés derrière ⚙️ ; formulaires en fenêtres qui glissent du bas ; répondre Oui à une date compte comme partant'],
  ['2.2','01/12/2026 23:00','Refonte claire : une seule grande action « À toi de jouer » en haut de chaque écran, étape suivante directement sur chaque groupe, menu ☰ pour le thème, les mises à jour, les notifications et la déconnexion, boutons ⓘ qui expliquent chaque élément, détails repliés'],
  ['2.1','30/11/2026 18:10','Interface plus claire : bandeau « À toi de jouer » avec l’action suivante qui clignote, liste « À faire » sur l’accueil, étapes 👍 Envie → 📅 Date → 🎉 Prête, écrans compacts avec émojis, réglages/historique/paris repliés, bouton Agenda quand la sortie est prête'],
@@ -1373,13 +1413,15 @@ async function act(btn){
     if(a==='nudgeInst'){Nudge.hide();if(!(await Install.go())){if(S.me){S.onb={i:2};return render()}const b=document.createElement('div');b.id='nudge';b.className='majb nudge help';b.innerHTML='<div>'+Install.help()+'</div><button class="x" data-a="nudgeX">✕</button>';document.body.appendChild(b)}return}
     if(a==='nudgePush'){Nudge.hide();await Push.enable();return render()}
     if(a==='goOnb'){S.menu=false;S.onb={i:Number(btn.dataset.i)||0};return render()}
-    if(a==='bell'){S.bell=!S.bell;S.menu=false;return render()}
-    if(a==='menu'){S.menu=!S.menu;S.bell=false;if(!S.menu)S.verOpen=false;return render()}
+    if(a==='bell'){S.bell=!S.bell;S.bellFresh=S.bell;S.menu=false;return render()}
+    if(a==='menu'){S.menu=!S.menu;S.menuFresh=S.menu;S.bell=false;if(!S.menu)S.verOpen=false;return render()}
     if(a==='info'){showInfo(btn);return}
     if(a==='noop')return;
-    if(a==='sheet'){const k=btn.dataset.k;S.menu=false;S.bell=false;S.msg='';S.err=false;S.slotMenu=null;S.sheet={k,v:S.view+(S.pid||'')+(S.aid||'')};if(k==='gset')S.hist['p'+S.pid]=true;if(k==='aset')S.hist['a'+S.aid]=true;if(k==='hist')S.hist.home=true;render();setTimeout(()=>{const f=document.querySelector('.sh #pt,.sh #jc,.sh #qt');if(f)f.focus()},60);return}
+    if(a==='sheet'){const k=btn.dataset.k;S.menu=false;S.bell=false;S.msg='';S.err=false;S.slotMenu=null;S.sheet={k,v:S.view+(S.pid||'')+(S.aid||''),fresh:true};if(k==='newAct')S.newActImg='';if(k==='propose'||k==='newAct')S.df={d:iso(addD(new Date(),1)),t:'20:00'};if(k==='gset')S.hist['p'+S.pid]=true;if(k==='aset')S.hist['a'+S.aid]=true;if(k==='hist')S.hist.home=true;render();setTimeout(()=>{const f=document.querySelector('.sh #pt,.sh #jc,.sh #qt');if(f)f.focus()},60);return}
     if(a==='sheetX'){S.sheet=null;return render()}
-    if(a==='pickD'||a==='pickT'||a==='pickTitle'){const el=$(a==='pickD'?'sd':a==='pickT'?'st':'at');if(el)el.value=btn.dataset.v;btn.parentNode.querySelectorAll('.chp').forEach(c=>c.classList.toggle('on',c===btn));return}
+    if(a==='naRm'){S.newActImg='';return render()}
+    if(a==='pickD'||a==='pickT'){const v=btn.dataset.v,el=$(a==='pickD'?'sd':'st');if(el)el.value=v;S.df=S.df||{};S.df[a==='pickD'?'d':'t']=v;syncDF();return}
+    if(a==='pickTitle'){const el=$('at');if(el)el.value=btn.dataset.v;btn.parentNode.querySelectorAll('.chp').forEach(c=>c.classList.toggle('on',c===btn));return}
     if(a==='newSlot2'){const d=($('sd')||{}).value,t=($('st')||{}).value;if(!d||!t)return toast('Choisis un jour et une heure');
       const dt=new Date(d+'T'+t);if(dt<new Date())return toast('Cette date est déjà passée');
       if(S.d.slots.some(x=>x.activity_id===S.aid&&Math.abs(new Date(x.starts_at)-dt)<60000))return toast('Cette date est déjà proposée');
@@ -1388,7 +1430,7 @@ async function act(btn){
       S.sheet=null;toast('📅 Date proposée, tu es compté(e) dispo');return refresh()}
     if(a==='invite'){const p=S.d.projects.find(x=>x.id===S.pid);if(!p)return;
       if(new Date(p.invite_expires_at)<=new Date()&&p.admin_id===S.me.id){const {error}=await L.rpc('regenerate_invite',{pid:p.id,expires:new Date(Date.now()+168*36e5).toISOString()});if(error)throw error;await load()}
-      S.sheet={k:'invite',v:S.view+(S.pid||'')+(S.aid||'')};return render()}
+      S.sheet={k:'invite',v:S.view+(S.pid||'')+(S.aid||''),fresh:true};return render()}
     if(a==='notComing'){const x=S.d.acts.find(v=>v.id===S.aid);if(!x||!confirm('Tu ne viens pas à « '+x.title+' » ? Tes réponses aux dates seront retirées.'))return;
       const sids=S.d.slots.filter(v=>v.activity_id===S.aid).map(v=>v.id);
       for(const v of S.d.sv.filter(v=>v.user_id===S.me.id&&sids.includes(v.slot_id))){await L.from('slot_votes').delete().eq('slot_id',v.slot_id).eq('user_id',S.me.id)}
@@ -1480,12 +1522,13 @@ async function act(btn){
     }
     if(a==='hist'){const k=btn.dataset.k;S.hist[k]=!S.hist[k];if(S.hist[k]){try{localStorage.setItem('lobby_seen',new Date().toISOString())}catch(e){}}return render()}
     if(a==='histMore'){const k=btn.dataset.k;S.histFull[k]=!S.histFull[k];return render()}
-    if(a==='lookOpen'){S.sheet=null;S.look=S.aid;S.lookE=null;return render()}
-    if(a==='lkNo'){S.look=null;S.lookE=null;return render()}
+    if(a==='lookOpen'){S.sheet=null;S.lookFresh=true;S.lookImg=undefined;S.look=S.aid;S.lookE=null;return render()}
+    if(a==='lkNo'){S.lookImg=undefined;S.look=null;S.lookE=null;return render()}
     if(a==='pickE'){S.lookE=btn.dataset.e;const x=S.d.acts.find(v=>v.id===S.look);if(x)x.icon=S.lookE;const im=$('lkimg');const keep=im?im.value:'';render();const n=$('lkimg');if(n)n.value=keep;return}
-    if(a==='lkSave'){const x=S.d.acts.find(v=>v.id===S.look);const img=($('lkimg').value||'').trim();
+    if(a==='lkSave'){const x=S.d.acts.find(v=>v.id===S.look);const img=S.lookImg!==undefined?S.lookImg:((x.images||[])[0]||'');
       const {error}=await L.rpc('set_activity_look',{p_aid:S.look,p_icon:S.lookE||x.icon||null,p_image:img});if(error)throw error;
-      S.look=null;S.lookE=null;toast('Image mise à jour');return refresh()}
+      S.look=null;S.lookE=null;S.lookImg=undefined;toast('Image mise à jour');return refresh()}
+    if(a==='lkRm'){S.lookImg='';return render()}
     if(a==='cfNo'){S.confirm=null;return render()}
     if(a==='cfYes'){const c=S.confirm;S.confirm=null;if(c&&c.kind==='regen'){
       const exp=new Date(Date.now()+c.h*3600e3).toISOString();
@@ -1504,11 +1547,11 @@ async function act(btn){
     if(a==='delP'){if(!confirm('Supprimer ce groupe et tout son contenu ?'))return;S.sheet=null;const {error}=await L.from('projects').delete().eq('id',S.pid);if(error)throw error;S.view='home';return refresh()}
     if(a==='newAct'){
       const t=($('at').value||'').trim();if(!t)return toast('Donne un titre');
-      const img=($('ai').value||'').trim();
+      const img=S.newActImg||'';
       const nid=uuid();const {error}=await L.from('activities').insert({id:nid,project_id:S.pid,created_by:S.me.id,title:t,description:($('ax').value||'').trim(),link:($('al').value||'').trim(),images:img?[img]:[]});if(error)throw error;
       const sd=($('sd')||{}).value,stt=($('st')||{}).value;
       if(sd&&stt&&new Date(sd+'T'+stt)>new Date()){const sid=uuid();const r2=await L.from('slots').insert({id:sid,activity_id:nid,created_by:S.me.id,starts_at:new Date(sd+'T'+stt).toISOString()});if(!r2.error)await L.from('slot_votes').upsert({slot_id:sid,user_id:S.me.id,choice:'oui'})}
-      S.form=null;S.sheet=null;toast('Sortie créée 🎉 Tes amis peuvent répondre');await load();S.aid=nid;S.view='activity';setDefaultDay(S.d.acts.find(x=>x.id===nid));return render();
+      S.form=null;S.sheet=null;S.newActImg='';toast('Sortie créée 🎉 Tes amis peuvent répondre');await load();S.aid=nid;S.view='activity';setDefaultDay(S.d.acts.find(x=>x.id===nid));return render();
     }
     if(a==='delA'){if(!confirm('Supprimer cette sortie ?'))return;S.sheet=null;const {error}=await L.from('activities').delete().eq('id',S.aid);if(error)throw error;S.view='project';return refresh()}
     if(a==='q'){const x=S.d.acts.find(v=>v.id===S.aid);const n=Math.max(1,x.quorum+Number(btn.dataset.n));const {error}=await L.from('activities').update({quorum:n}).eq('id',S.aid);if(error)throw error;return refresh()}
@@ -1540,9 +1583,10 @@ async function act(btn){
   }catch(e){err(e)}
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-a=info]'))document.querySelectorAll('.tipb').forEach(x=>x.remove());if(S.menu&&!e.target.closest('.menup')&&!e.target.closest('[data-a=menu]')){S.menu=false;S.verOpen=false;render();return}if(S.bell&&!e.target.closest('.bellp')&&!e.target.closest('[data-a=bell]')){S.bell=false;render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&(t.id==='sd'||t.id==='st')){S.df=S.df||{};S.df[t.id==='sd'?'d':'t']=t.value;syncDF()}}));
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mb'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendMsg()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mb'){e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='mf'){const f=e.target.files&&e.target.files[0];e.target.value='';pickImage(f)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.type!=='file')return;const f=t.files&&t.files[0];t.value='';if(t.id==='mf')pickImage(f);else if(t.id==='lkf')pickActImg(f,'look');else if(t.id==='naf')pickActImg(f,'new')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&S.d)refresh()});
 Maj.init();Nudge.init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
