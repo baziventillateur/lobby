@@ -688,6 +688,16 @@ html[data-th=light] .bqt{background:rgba(0,0,0,.05)}
 .pclk{margin-top:8px;font-weight:900;color:var(--sage);font-size:13.5px}
 .yn.sm{margin-top:8px;gap:6px}.yn.sm .yb{height:40px;font-size:13.5px;border-radius:11px}
 .sysm .lnkb{display:block;margin:4px auto 0;padding:0;color:var(--gold)}
+
+/* v3.0 jour J */
+.dayj{margin-top:12px;padding:12px;border-radius:14px;background:var(--surf);border:1px solid var(--line)}
+.djb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.djb button{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;border:2px solid var(--line2);background:var(--surf2);color:var(--txt);font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 var(--sh)}
+.djb button span{font-size:18px}
+.djb button.on{border-color:var(--sage);background:rgba(143,191,143,.22)}
+.djl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.djc{display:flex;align-items:center;gap:8px;font-size:13px}.djc .av{width:26px;height:26px;font-size:9px;margin:0}.djc b{flex:1}.djc small{color:var(--mut);font-weight:800}
+.djc.st small{color:var(--txt)}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -1126,7 +1136,7 @@ function viewHome(){
 function lineRow(a,ic,title,sub,badge,extra){return '<button class="lrw" data-a="'+a+'"'+(extra||'')+'><span class="lri">'+ic+'</span><span class="lrt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(badge||'')+'<span class="tda">›</span></button>'}
 function chatRow(pid,aid,label){
   const list=msgsOf(pid,aid),un=unreadOf(pid,aid),m=list[0];
-  return lineRow('openChat','💬',label,m?esc(nameOf(m.user_id))+' : '+esc(msgPreview(m).slice(0,60)):'Aucun message · écris au groupe',un?'<span class="chip coral">'+un+'</span>':'',' data-p="'+pid+'" data-t="'+(aid||'')+'"');
+  return lineRow('openChat','💬',label,m?(m.kind==='msg'||!m.kind?esc(nameOf(m.user_id))+' : ':'')+esc(msgPreview(m).slice(0,60)):'Aucun message · écris au groupe',un?'<span class="chip coral">'+un+'</span>':'',' data-p="'+pid+'" data-t="'+(aid||'')+'"');
 }
 // ---------- rôles ----------
 const roleOf=(pid,uid)=>{const p=S.d.projects.find(x=>x.id===pid);if(p&&p.admin_id===uid)return 'owner';const m=S.d.members.find(x=>x.project_id===pid&&x.user_id===uid);return m&&m.role==='admin'?'admin':'member'};
@@ -1189,6 +1199,17 @@ function slotRow(a,s,x){
    +(canEd&&S.slotMenu===x.id?'<div class="row g6 mt8" style="justify-content:flex-start;flex-wrap:wrap">'+(plan?'<button class="btn sm" data-a="editSlot" data-id="'+x.id+'">✏️ Modifier le plan</button>':'')+(s.admin?'<button class="btn sm" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Plus possible':'✅ Rendre possible')+'</button>':'')+'<button class="btn sm ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'')
    +'</div>';
 }
+const inDayJ=s=>{if(!s.locked)return false;const st=+new Date(s.locked.starts_at),n=Date.now();return n>st-6*36e5&&n<st+3*36e5};
+const JJ={'🚗':'en route','⏱️':'dans 10 min','📍':'sur place','😅':'en retard'};
+function dayJ(a,s){
+  if(!inDayJ(s))return '';
+  const st=+new Date(s.locked.starts_at),last={};
+  S.d.msgs.filter(m=>m.activity_id===a.id&&m.kind==='status'&&new Date(m.created_at)>st-8*36e5).forEach(m=>{const ic=Object.keys(JJ).find(k=>(m.body||'').startsWith(k));if(ic&&(!last[m.user_id]||last[m.user_id].t<m.created_at))last[m.user_id]={ic,t:m.created_at}});
+  const meGo=s.going.includes(S.me.id),mine=last[S.me.id]&&last[S.me.id].ic;
+  return '<div class="dayj"><div class="mck">🚦 C’EST AUJOURD’HUI !</div>'
+   +(meGo?'<div class="djb">'+[['go','🚗','Je pars'],['10','⏱️','Dans 10 min'],['here','📍','Je suis là'],['late','😅','En retard']].map(b=>'<button class="'+(mine===b[1]?'on':'')+'" data-a="jj" data-k="'+b[0]+'"><span>'+b[1]+'</span>'+b[2]+'</button>').join('')+'</div>':'')
+   +'<div class="djl">'+s.going.map(u=>{const l=last[u];return '<span class="djc'+(l?' st':'')+'">'+avU(u)+'<b>'+esc(nameOf(u))+'</b><small>'+(l?l.ic+' '+JJ[l.ic]:'🏠 pas encore parti')+'</small></span>'}).join('')+'</div></div>';
+}
 function viewActivity(){
   const a=S.d.acts.find(x=>x.id===S.aid);if(!a){S.view='project';return viewProject()}
   const s=actState(a),p=s.p;
@@ -1196,7 +1217,8 @@ function viewActivity(){
   if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];
     const L0=s.locked;h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div>'+(L0.title?'<div class="fin">🔄 Finalement : <b>'+esc(L0.title)+'</b></div>'+(safeUrl(L0.image)?'<div class="plimg big" style="background-image:url(\''+esc(safeUrl(L0.image))+'\')"></div>':''):'')+'<div class="hdate">'+esc(dLong(s.locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+'</div>'+(L0.place?'<a class="plc big" href="'+esc(mapUrl(L0.place))+'" target="_blank" rel="noopener">📍 '+esc(L0.place)+' <span>· Itinéraire ›</span></a>':'')+(L0.note?'<div class="nte">📝 '+esc(L0.note)+'</div>':'')
      +'<div class="drw mt8"><span class="avs">'+avs(s.going)+'</span><small>'+s.going.length+' personne'+pl(s.going.length)+' : '+esc(names(s.going))+'</small></div>'
-     +'<button class="btn gold xl mt12" data-a="ics">📅 Ajouter à mon agenda</button>'
+     +dayJ(a,s)
+     +'<button class="btn '+(inDayJ(s)?'':'gold ')+'xl mt12" data-a="ics">📅 Ajouter à mon agenda</button>'
      +(s.going.includes(S.me.id)?'<button class="lnkb mt8" data-a="notComing">Je ne peux plus venir</button>':'')
      +(S._cfA!==a.id?[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join(''):'')+'</div>';S._cfA=a.id;
   }else{
@@ -1395,8 +1417,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.9';
+const VERSION='3.0';
 const VERSIONS=[
+ ['3.0','09/12/2026 00:40','Jour J : rappel automatique la veille et 2 h avant ; boutons 🚗 Je pars / ⏱️ Dans 10 min / 📍 Je suis là / 😅 En retard qui préviennent le groupe ; tableau « qui est où » en direct'],
  ['2.9','09/12/2026 00:20','La discussion décide : chaque proposition (date ou autre plan) arrive dans le fil avec ✅ Je viens / ❌ Pas dispo, comme un sondage ; messages automatiques « nouvelle sortie » et « c’est calé ! »'],
  ['2.8','09/12/2026 01:10','Messagerie façon WhatsApp : bulles, séparateurs de jours, 🎤 messages vocaux, photos plein écran, réactions emoji, ✓✓ « vu par », réponse et épingle depuis un appui sur le message'],
  ['2.7','09/12/2026 00:35','Sorties classées par date (cette semaine, 30 jours, plus tard, date à trouver) avec statut clair ✅ Confirmé / ⏳ Provisoire, sorties passées repliées ; rôles : le créateur nomme des admins ; entrée directe ou sur validation ; choix de qui peut inviter ; bouton d’invitation discret 👤+'],
@@ -1780,6 +1803,8 @@ async function act(btn){
     if(a==='lbX'){S.lb=null;return render()}
     if(a==='aPlay'){const u=btn.dataset.u;if(S.au&&S.aPlay===id){if(S.au.paused)S.au.play();else S.au.pause();return}
       if(S.au)S.au.pause();S.au=new Audio(u);S.aPlay=id;S.au.onplay=S.au.onpause=S.au.ontimeupdate=updAud;S.au.onended=()=>{S.aPlay=null;updAud()};S.au.play().catch(()=>toast('Lecture impossible'));return}
+    if(a==='jj'){const x=S.d.acts.find(v=>v.id===S.aid);if(!x)return;const nm=nameOf(S.me.id),t={go:'🚗 '+nm+' est en route',10:'⏱️ '+nm+' arrive dans 10 min',here:'📍 '+nm+' est sur place',late:'😅 '+nm+' aura un peu de retard'}[btn.dataset.k];
+      const {error}=await L.from('messages').insert({project_id:x.project_id,activity_id:x.id,user_id:S.me.id,body:t,kind:'status'});if(error)throw error;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}toast('👍 Le groupe est prévenu');return refresh()}
     if(a==='recStart'){Rec.start();return}
     if(a==='recX'){Rec.stop(false);return}
     if(a==='recSend'){Rec.stop(true);return}
