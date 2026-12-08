@@ -698,6 +698,11 @@ html[data-th=light] .bqt{background:rgba(0,0,0,.05)}
 .djl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .djc{display:flex;align-items:center;gap:8px;font-size:13px}.djc .av{width:26px;height:26px;font-size:9px;margin:0}.djc b{flex:1}.djc small{color:var(--mut);font-weight:800}
 .djc.st small{color:var(--txt)}
+
+/* v3.1 invités sans compte */
+.gwrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.ghd{display:flex;align-items:center;gap:8px;margin:0 0 16px}.ghd b{font-weight:900;letter-spacing:.14em;color:var(--gold);flex:1}
+.gcta{margin-top:14px;border-style:dashed}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -831,12 +836,12 @@ const err=e=>{console.error(e);toast(e&&e.message?e.message:'Erreur')};
 // ---------- données ----------
 async function load(){
   const q=t=>L.from(t).select('*');
-  const [p,m,pr,a,s,sv,av,ai,lg,mg,rd,bt,bp,bv,jr,rx]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150),q('messages').order('created_at',{ascending:false}).limit(300),q('message_reads'),q('bets').order('created_at'),q('bet_picks'),q('bet_verdicts'),q('join_requests'),q('message_reactions')]);
+  const [p,m,pr,a,s,sv,av,ai,lg,mg,rd,bt,bp,bv,jr,rx,gvt]=await Promise.all([q('projects'),q('project_members'),q('profiles'),q('activities').order('created_at'),q('slots').order('starts_at'),q('slot_votes'),q('activity_votes'),q('activity_invites'),q('activity_log').order('created_at',{ascending:false}).limit(150),q('messages').order('created_at',{ascending:false}).limit(300),q('message_reads'),q('bets').order('created_at'),q('bet_picks'),q('bet_verdicts'),q('join_requests'),q('message_reactions'),q('guest_votes')]);
   const cnt={};try{(await Promise.all((p.data||[]).map(x=>L.rpc('bet_counts',{pid:x.id})))).forEach(r=>(r.data||[]).forEach(c=>cnt[c.bet_id]=c.n))}catch(e){}
   const bad=[p,m,pr,a,s,sv,av,ai].find(r=>r.error);
   if(bad) throw bad.error;
   const names={};(pr.data||[]).forEach(x=>names[x.user_id]=x.display_name||'Ami');
-  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],msgs:(mg&&mg.data)||[],bets:(bt&&bt.data)||[],jr:(jr&&jr.data)||[],rx:(rx&&rx.data)||[],picks:(bp&&bp.data)||[],vd:(bv&&bv.data)||[],cnt,reads:Object.fromEntries(((rd&&rd.data)||[]).map(r=>[r.thread_id,r.read_at])),hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
+  S.d={projects:p.data||[],members:m.data||[],names,acts:a.data||[],slots:s.data||[],sv:sv.data||[],av:av.data||[],inv:ai.data||[],log:(lg&&lg.data)||[],msgs:(mg&&mg.data)||[],bets:(bt&&bt.data)||[],jr:(jr&&jr.data)||[],rx:(rx&&rx.data)||[],gv:(gvt&&gvt.data)||[],picks:(bp&&bp.data)||[],vd:(bv&&bv.data)||[],cnt,reads:Object.fromEntries(((rd&&rd.data)||[]).map(r=>[r.thread_id,r.read_at])),hasProfile:(pr.data||[]).some(x=>x.user_id===S.me.id&&x.display_name)};
 }
 async function refresh(){try{await load();render();loadReads()}catch(e){err(e)}}
 
@@ -844,6 +849,7 @@ async function refresh(){try{await load();render();loadReads()}catch(e){err(e)}}
 async function init(){
   const u=new URLSearchParams(location.search).get('j')||(location.hash.match(/j=([A-Za-z0-9]+)/)||[])[1];
   if(u) sessionStorage.setItem('lobby_join',u.toUpperCase());
+  const gq=new URLSearchParams(location.search).get('g');if(gq){sessionStorage.setItem('lobby_guest',gq);history.replaceState(null,'',location.pathname)}
   const tp=new URLSearchParams(location.search).get('t');if(tp){sessionStorage.setItem('lobby_open',tp);history.replaceState(null,'',location.pathname)}
   const {data}=await sb.auth.getSession();
   if(!data.session){render();return}
@@ -854,6 +860,9 @@ async function afterLogin(){
     await load();
     const code=sessionStorage.getItem('lobby_join');
     if(code&&S.d.hasProfile){sessionStorage.removeItem('lobby_join');await joinCode(code,true)}
+    const gt=sessionStorage.getItem('lobby_guest');
+    if(gt&&S.d.hasProfile){sessionStorage.removeItem('lobby_guest');try{const {data,error}=await L.rpc('join_by_guest_token',{tok:gt,gid:localStorage.getItem('lobby_gid')});
+      if(!error){await load();if(data){const ac=S.d.acts.find(x=>x.guest_token===gt);S.pid=data;if(ac){S.aid=ac.id;S.view='activity';setDefaultDay(ac)}else S.view='project';toast('Tu as rejoint le groupe ! 🎉')}else{S.view='home';toast('✋ Demande envoyée : un admin doit l’accepter')}}}catch(e){console.error(e)}}
     const op=sessionStorage.getItem('lobby_open');if(op&&S.d.hasProfile){sessionStorage.removeItem('lobby_open');const [pp,aa]=op.split(':');if(S.d.projects.some(x=>x.id===pp)){S.chat={pid:pp,aid:aa||null};S.pid=pp;if(aa)S.aid=aa;S.view='chat';S.scrollEnd=true}}
   }catch(e){err(e)}
   render();
@@ -865,10 +874,39 @@ async function joinCode(code,silent){
   await load();S.view='project';S.pid=data;toast('Tu as rejoint le groupe ! 🎉');return true;
 }
 
+// ---------- répondre sans compte (invités) ----------
+const guestId=()=>{let g=localStorage.getItem('lobby_gid');if(!g){g=uuid();try{localStorage.setItem('lobby_gid',g)}catch(e){}}return g};
+async function loadGuest(){const tok=sessionStorage.getItem('lobby_guest');try{const {data}=await L.rpc('guest_view',{tok,gid:guestId()});S.gv=data||false}catch(e){S.gv=false}render()}
+function whoTxt(yes,gn){const n=[...yes.map(nameOf),...gn.map(x=>x+' (invité)')];return n.length>3?n.slice(0,3).join(', ')+' +'+(n.length-3):n.join(', ')}
+function viewGuest(){
+  const top='<div class="ghd">'+MARK+'<b>LOBBY</b><button class="lnkb" data-a="gLogin">Se connecter</button></div>';
+  if(S.gv===undefined){loadGuest();return '<div class="gwrap">'+top+'<div class="empty">Chargement…</div></div>'}
+  if(!S.gv) return '<div class="gwrap">'+top+'<div class="card mc"><div class="mct">😕 Lien invalide</div><div class="sub" style="margin:4px 0 12px">Ce lien n’existe plus. Demande un nouveau lien à ton ami.</div><button class="btn xl" data-a="gQuit">Découvrir Lobby</button></div></div>';
+  const g=S.gv,a=g.activity,name=localStorage.getItem('lobby_gname')||'',slots=g.slots||[],locked=slots.find(x=>x.id===a.locked_slot_id);
+  let h='<div class="gwrap">'+top+'<div class="pht">'+thumb(a)+'<div class="phtt"><h1>'+esc(a.title)+'</h1><div class="sub">👥 '+esc(g.project||'')+(g.by?' · proposé par '+esc(g.by):'')+'</div></div></div>';
+  if(a.description) h+='<div class="desc">'+esc(a.description)+'</div>';
+  if(locked){h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div>'+(locked.title?'<div class="fin">🔄 <b>'+esc(locked.title)+'</b></div>':'')+'<div class="hdate">'+esc(dLong(locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(locked.starts_at))+'</div>'+(locked.place?'<a class="plc big" href="'+esc(mapUrl(locked.place))+'" target="_blank" rel="noopener">📍 '+esc(locked.place)+' <span>· Itinéraire ›</span></a>':'')+(locked.note?'<div class="nte">📝 '+esc(locked.note)+'</div>':'')+'<div class="pcc">'+(locked.yes||[]).length+' personne'+pl((locked.yes||[]).length)+' : '+esc((locked.yes||[]).join(', '))+'</div></div>'}
+  else if(!name){h+='<div class="card mc hl"><div class="mct">👋 Tu es invité(e) !</div><div class="sub" style="margin:4px 0 12px">Dis quand tu es dispo : <b style="color:var(--txt)">pas besoin de compte</b>, ça prend 10 secondes.</div><input class="in" id="gn" maxlength="30" placeholder="Ton prénom" autocomplete="given-name" style="font-size:16px"><button class="btn gold xl" data-a="gName">C’est parti 👉</button></div>'}
+  else{
+    h+='<div class="card mc'+(slots.some(x=>!x.mine)?' hl':'')+'"><div class="mct">Quand es-tu dispo ?</div><div class="sub">Salut <b style="color:var(--txt)">'+esc(name)+'</b> 👋 <button class="lnkb" style="padding:0" data-a="gRename">(changer)</button> · une date est retenue dès que '+a.quorum+' personne'+pl(a.quorum)+' viennent.</div>';
+    if(!slots.length) h+='<div class="note">Aucune date proposée pour l’instant. Repasse plus tard !</div>';
+    h+=slots.map(x=>{const yes=x.yes||[],todo=!x.mine;return '<div class="dr'+(x.mine?' '+x.mine:' todo')+'">'+(x.title?planHead({id:x.id,title:x.title,image:x.image,created_by:null}):'')
+      +'<div class="drh"><div class="drd"><b>'+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</b></div><div class="drc"><b>'+yes.length+'</b>/'+a.quorum+' ✅</div></div>'
+      +(x.place?'<a class="plc" href="'+esc(mapUrl(x.place))+'" target="_blank" rel="noopener">📍 '+esc(x.place)+'</a>':'')+(x.note?'<div class="nte">📝 '+esc(x.note)+'</div>':'')
+      +'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'+(yes.length?'<div class="drw"><small>'+esc(yes.length>4?yes.slice(0,4).join(', ')+' +'+(yes.length-4):yes.join(', '))+' '+(yes.length>1?'viennent':'vient')+'</small></div>':'')
+      +'<div class="qq'+(todo?' td':'')+'">'+(todo?'👉 ':'')+'Tu viens à cette date ?</div><div class="yn"><button class="yb yes'+(x.mine==='oui'?' on':'')+'" data-a="gVote" data-id="'+x.id+'" data-c="oui">✅ Oui, je viens</button><button class="yb no'+(x.mine==='non'?' on':'')+'" data-a="gVote" data-id="'+x.id+'" data-c="non">❌ Pas dispo</button></div></div>'}).join('');
+    if(slots.length&&slots.every(x=>x.mine)) h+='<div class="answered">✅ Merci '+esc(name)+', c’est noté ! Le groupe est prévenu.</div>';
+    h+='</div>';
+  }
+  h+='<div class="card mc gcta"><div class="mct" style="font-size:16px">💬 Suivre la discussion ?</div><div class="sub" style="margin:4px 0 10px">Crée ton compte en 30 s (sans mot de passe) pour discuter avec le groupe, recevoir les rappels et voir qui vient. Tes réponses seront gardées.</div><button class="btn xl" data-a="gLogin">Créer mon compte</button></div>';
+  return h+'</div>';
+}
+
 // ---------- rendu ----------
 function render(){
   const a=$('app');
   if(!S.me){
+    if(!S.showLogin&&sessionStorage.getItem('lobby_guest')){a.innerHTML=viewGuest();return}
     if(!S.showLogin&&!sessionStorage.getItem('lobby_join')){a.innerHTML=viewLanding();return}
     a.innerHTML=viewLogin();return}
   if(!S.d){a.innerHTML='<div class="auth"><div class="sub">Chargement…</div></div>';return}
@@ -967,7 +1005,8 @@ function actState(a){
   const voted=sid=>S.d.sv.some(v=>v.slot_id===sid&&v.user_id===S.me.id);
   const unv=canVote&&!out&&!locked?open.filter(s=>!voted(s.id)):[];
   const yesOf=sid=>S.d.sv.filter(v=>v.slot_id===sid&&v.choice==='oui').map(v=>v.user_id);
-  const best=open.map(s=>yesOf(s.id).length).sort((x,y)=>y-x)[0]||0;
+  const gy=sid=>S.d.gv.filter(g=>g.slot_id===sid&&g.choice==='oui').map(g=>g.guest_name);
+  const best=open.map(s=>yesOf(s.id).length+gy(s.id).length).sort((x,y)=>y-x)[0]||0;
   const ready=!!locked;
   const going=locked?yesOf(locked.id):[];
   const bts=S.d.bets.filter(b=>b.activity_id===a.id).filter(b=>b.kind==='draw'?(admin&&b.status!=='resolved'):((b.status==='open'&&!S.d.picks.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))||(b.status==='judging'&&!S.d.vd.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))));
@@ -978,7 +1017,7 @@ function actState(a){
     else if(unv.length) todo={k:'vote',ic:'🗳️',tx:'À toi de répondre'};
   }
   if(!todo&&bt) todo={k:'bet',ic:'🎲',tx:nbt>1?nbt+' paris t’attendent':'Un pari t’attend'};
-  return {p,admin,members,invited,canVote,voters,myAv,out,slots,shown,open,locked,unv,yesOf,best,ready,going,todo,bt,nbt};
+  return {p,admin,members,invited,canVote,voters,myAv,out,slots,shown,open,locked,unv,yesOf,gy,best,ready,going,gGoing:locked?gy(locked.id):[],todo,bt,nbt};
 }
 function foldCard(k,title,body,right,cls){const o=!!S.fold[k];return '<div class="card cmp fold'+(cls||'')+'"><button class="fh" data-a="fold" data-k="'+esc(k)+'"><b class="ttl">'+title+'</b>'+(right||'')+'<span class="chev'+(o?' o':'')+'">⌄</span></button>'+(o?'<div class="fb">'+body+'</div>':'')+'</div>'}
 const names=us=>{const n=us.map(nameOf);return n.length>3?n.slice(0,3).join(', ')+' +'+(n.length-3):n.join(', ')};
@@ -1136,7 +1175,7 @@ function viewHome(){
 function lineRow(a,ic,title,sub,badge,extra){return '<button class="lrw" data-a="'+a+'"'+(extra||'')+'><span class="lri">'+ic+'</span><span class="lrt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(badge||'')+'<span class="tda">›</span></button>'}
 function chatRow(pid,aid,label){
   const list=msgsOf(pid,aid),un=unreadOf(pid,aid),m=list[0];
-  return lineRow('openChat','💬',label,m?(m.kind==='msg'||!m.kind?esc(nameOf(m.user_id))+' : ':'')+esc(msgPreview(m).slice(0,60)):'Aucun message · écris au groupe',un?'<span class="chip coral">'+un+'</span>':'',' data-p="'+pid+'" data-t="'+(aid||'')+'"');
+  return lineRow('openChat','💬',label,m?(m.kind!=='status'?esc(nameOf(m.user_id))+' : ':'')+esc(msgPreview(m).slice(0,60)):'Aucun message · écris au groupe',un?'<span class="chip coral">'+un+'</span>':'',' data-p="'+pid+'" data-t="'+(aid||'')+'"');
 }
 // ---------- rôles ----------
 const roleOf=(pid,uid)=>{const p=S.d.projects.find(x=>x.id===pid);if(p&&p.admin_id===uid)return 'owner';const m=S.d.members.find(x=>x.project_id===pid&&x.user_id===uid);return m&&m.role==='admin'?'admin':'member'};
@@ -1187,13 +1226,13 @@ const mapUrl=pl=>'https://www.google.com/maps/search/?api=1&query='+encodeURICom
 const byName=x=>!x.created_by?'':x.created_by===S.me.id?'toi':esc(nameOf(x.created_by));
 function planHead(x,big){const img=safeUrl(x.image);return (img?'<div class="plimg'+(big?' big':'')+'" style="background-image:url(\''+esc(img)+'\')"></div>':'')+'<div class="plh">'+(img?'':thumb({id:x.id,title:x.title,images:[]},'sm'))+'<div><small class="by">🔄 Autre plan'+(byName(x)?' · proposé par '+byName(x):'')+'</small><b class="plt">'+esc(x.title)+'</b></div></div>'}
 function slotRow(a,s,x){
-  const yes=s.yesOf(x.id),mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),todo=s.unv.includes(x),dis=!(x.available&&s.canVote);
+  const yes=s.yesOf(x.id),gn=s.gy(x.id),nY=yes.length+gn.length,mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),todo=s.unv.includes(x),dis=!(x.available&&s.canVote);
   const canEd=s.admin||x.created_by===S.me.id,st=mine?' '+mine.choice:(todo?' todo':''),plan=!!x.title;
   return '<div class="dr'+st+(plan?' plan':'')+(x.available?'':' na')+'">'+(plan?planHead(x):'')
-   +'<div class="drh"><div class="drd">'+(plan?'':'<small class="by">📅 Date'+(byName(x)?' proposée par '+byName(x):'')+'</small>')+'<b>'+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</b></div><div class="drc"><b>'+yes.length+'</b>/'+a.quorum+' ✅</div>'+(canEd?'<button class="dmore" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options de la proposition">⋯</button>':'')+'</div>'
+   +'<div class="drh"><div class="drd">'+(plan?'':'<small class="by">📅 Date'+(byName(x)?' proposée par '+byName(x):'')+'</small>')+'<b>'+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</b></div><div class="drc"><b>'+nY+'</b>/'+a.quorum+' ✅</div>'+(canEd?'<button class="dmore" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options de la proposition">⋯</button>':'')+'</div>'
    +(x.place?'<a class="plc" href="'+esc(mapUrl(x.place))+'" target="_blank" rel="noopener">📍 '+esc(x.place)+'</a>':'')
    +(x.note?'<div class="nte">📝 '+esc(x.note)+'</div>':'')
-   +(x.available?'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'+(yes.length?'<div class="drw"><span class="avs">'+avs(yes)+'</span><small>'+esc(names(yes))+' '+(yes.length>1?'viennent':'vient')+'</small></div>':'')
+   +(x.available?'<div class="bar"><i style="width:'+pct(nY,a.quorum)+'%"></i></div>'+(nY?'<div class="drw">'+(yes.length?'<span class="avs">'+avs(yes)+'</span>':'')+'<small>'+esc(whoTxt(yes,gn))+' '+(nY>1?'viennent':'vient')+'</small></div>':'')
      +'<div class="qq'+(todo?' td':'')+'">'+(todo?'👉 ':'')+(plan?'Tu viens à ce plan ?':'Tu viens à cette date ?')+'</div><div class="yn"><button class="yb yes'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+'>✅ Oui, je viens</button><button class="yb no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+'>❌ Pas dispo</button></div>'
      :'<div class="sub mt4">🚫 Plus possible (visible par toi seul)</div>')
    +(canEd&&S.slotMenu===x.id?'<div class="row g6 mt8" style="justify-content:flex-start;flex-wrap:wrap">'+(plan?'<button class="btn sm" data-a="editSlot" data-id="'+x.id+'">✏️ Modifier le plan</button>':'')+(s.admin?'<button class="btn sm" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Plus possible':'✅ Rendre possible')+'</button>':'')+'<button class="btn sm ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'')
@@ -1216,7 +1255,7 @@ function viewActivity(){
   const pastA=!!(s.locked&&new Date(s.locked.starts_at)<new Date());let h='<button class="back" data-a="back">‹ '+esc(p.title)+'</button><div class="pht">'+thumb(a)+'<div class="phtt"><h1>'+esc(a.title)+'</h1>'+stBadge(s,pastA)+'</div><button class="gear" data-a="sheet" data-k="aset" aria-label="Réglages de la sortie">⚙️</button></div>';
   if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];
     const L0=s.locked;h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div>'+(L0.title?'<div class="fin">🔄 Finalement : <b>'+esc(L0.title)+'</b></div>'+(safeUrl(L0.image)?'<div class="plimg big" style="background-image:url(\''+esc(safeUrl(L0.image))+'\')"></div>':''):'')+'<div class="hdate">'+esc(dLong(s.locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+'</div>'+(L0.place?'<a class="plc big" href="'+esc(mapUrl(L0.place))+'" target="_blank" rel="noopener">📍 '+esc(L0.place)+' <span>· Itinéraire ›</span></a>':'')+(L0.note?'<div class="nte">📝 '+esc(L0.note)+'</div>':'')
-     +'<div class="drw mt8"><span class="avs">'+avs(s.going)+'</span><small>'+s.going.length+' personne'+pl(s.going.length)+' : '+esc(names(s.going))+'</small></div>'
+     +'<div class="drw mt8">'+(s.going.length?'<span class="avs">'+avs(s.going)+'</span>':'')+'<small>'+(s.going.length+s.gGoing.length)+' personne'+pl(s.going.length+s.gGoing.length)+' : '+esc(whoTxt(s.going,s.gGoing))+'</small></div>'
      +dayJ(a,s)
      +'<button class="btn '+(inDayJ(s)?'':'gold ')+'xl mt12" data-a="ics">📅 Ajouter à mon agenda</button>'
      +(s.going.includes(S.me.id)?'<button class="lnkb mt8" data-a="notComing">Je ne peux plus venir</button>':'')
@@ -1229,11 +1268,12 @@ function viewActivity(){
     if(!s.shown.length) h+='<div class="note">Aucune proposition pour l’instant. Lance la première 👇</div>';
     h+=s.shown.filter(x=>x.available||s.admin).map(x=>slotRow(a,s,x)).join('');
     h+='<button class="btn '+(s.todo&&s.todo.k==='propose'?'gold pulse ':'')+'xl mt12" data-a="sheet" data-k="propose">'+(s.shown.length?'➕ Faire une autre proposition':'➕ Proposer une date')+'</button>';
-    if(s.canVote&&!s.out&&s.shown.length&&!s.unv.length) h+='<div class="answered">✅ Merci, tu as répondu à tout ! On attend les autres.<button class="lnkb" data-a="share" data-t="'+esc(url)+'" data-n="'+esc(a.title)+'">📤 Relancer le groupe</button></div>';
+    if(s.canVote&&!s.out&&s.shown.length&&!s.unv.length) h+='<div class="answered">✅ Merci, tu as répondu à tout ! On attend les autres.<button class="lnkb" data-a="guestShare">📤 Relancer le groupe</button></div>';
     if(s.canVote&&!s.out) h+='<button class="lnkb mt8" data-a="notComing">🙅 Je ne viens pas à cette sortie</button>';
     h+='</div>';
   }
   h+='<div class="sec">Et aussi</div>';
+  if(!s.ready) h+=lineRow('guestShare','🔗','Faire répondre des amis','Un lien pour répondre sans créer de compte','');
   h+=chatRow(p.id,a.id,'Discussion de la sortie');
   const bs=S.d.bets.filter(b=>b.activity_id===a.id),bo=bs.filter(b=>b.status!=='resolved').length;
   if(bs.length||s.admin) h+=lineRow('sheet','🎲','Paris entre amis',s.nbt?'<b style="color:var(--coral)">'+(s.nbt>1?s.nbt+' paris t’attendent !':'Un pari t’attend !')+'</b>':bs.length?bs.length+' pari'+pl(bs.length)+(bo?' · '+bo+' en cours':''):'Qui sera en retard ? Qui paie ? 😄',s.nbt?'<span class="chip coral">'+s.nbt+'</span>':'',' data-k="bets"');
@@ -1299,13 +1339,13 @@ function loadReads(){if(S.view!=='chat'||!S.chat)return;const th=S.chat.aid||S.c
 function slotCard(m){
   const me=m.user_id===S.me.id,x=S.d.slots.find(v=>v.id===m.ref_id),a=x&&S.d.acts.find(v=>v.id===x.activity_id);
   if(!x||!a) return '<div class="sysm">💡 Proposition retirée <span>'+esc(hm(m.created_at))+'</span></div>';
-  const s=actState(a),yes=s.yesOf(x.id),mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),isL=a.locked_slot_id===x.id,closed=!x.available||new Date(x.starts_at)<new Date()||(s.locked&&!isL),dis=!s.canVote;
+  const s=actState(a),yes=s.yesOf(x.id),gn=s.gy(x.id),nY=yes.length+gn.length,mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),isL=a.locked_slot_id===x.id,closed=!x.available||new Date(x.starts_at)<new Date()||(s.locked&&!isL),dis=!s.canVote;
   return '<div class="wm'+(me?' my':'')+' first">'+(me?'':avU(m.user_id))+'<div class="bub pcard'+(isL?' lk':'')+'" data-a="msgMenu" data-id="'+m.id+'"><b class="nm">💡 '+(me?'Ta proposition':esc(nameOf(m.user_id))+' propose')+'</b>'
    +(x.title?'<div class="pct">🔄 '+esc(x.title)+'</div>':'')
    +'<div class="pcd">📅 '+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</div>'
    +(x.place?'<a class="plc" href="'+esc(mapUrl(x.place))+'" target="_blank" rel="noopener">📍 '+esc(x.place)+'</a>':'')
    +(x.note?'<div class="nte">📝 '+esc(x.note)+'</div>':'')
-   +'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div><div class="pcc"><b>'+yes.length+'/'+a.quorum+'</b> viennent'+(yes.length?' · '+esc(names(yes)):'')+'</div>'
+   +'<div class="bar"><i style="width:'+pct(nY,a.quorum)+'%"></i></div><div class="pcc"><b>'+nY+'/'+a.quorum+'</b> viennent'+(nY?' · '+esc(whoTxt(yes,gn)):'')+'</div>'
    +(isL?'<div class="pclk">🎉 Proposition retenue !</div>':closed?'<div class="pcc">🔒 Vote terminé</div>':'<div class="yn sm"><button class="yb yes'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+'>✅ Je viens</button><button class="yb no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+'>❌ Pas dispo</button></div>')
    +'<span class="tm">'+esc(hm(m.created_at))+'</span></div></div>';
 }
@@ -1417,8 +1457,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='3.0';
+const VERSION='3.1';
 const VERSIONS=[
+ ['3.1','09/12/2026 00:45','Répondre sans compte : un lien à partager (WhatsApp, SMS…) permet de répondre Oui/Non aux dates avec juste son prénom ; les réponses comptent dans le seuil, le groupe est prévenu, et sont reprises si la personne crée son compte'],
  ['3.0','09/12/2026 00:40','Jour J : rappel automatique la veille et 2 h avant ; boutons 🚗 Je pars / ⏱️ Dans 10 min / 📍 Je suis là / 😅 En retard qui préviennent le groupe ; tableau « qui est où » en direct'],
  ['2.9','09/12/2026 00:20','La discussion décide : chaque proposition (date ou autre plan) arrive dans le fil avec ✅ Je viens / ❌ Pas dispo, comme un sondage ; messages automatiques « nouvelle sortie » et « c’est calé ! »'],
  ['2.8','09/12/2026 01:10','Messagerie façon WhatsApp : bulles, séparateurs de jours, 🎤 messages vocaux, photos plein écran, réactions emoji, ✓✓ « vu par », réponse et épingle depuis un appui sur le message'],
@@ -1566,6 +1607,7 @@ function logInfo(e){
    case 'act_yes':return ['ok',who+' veut faire '+t];
    case 'act_no':return ['no',who+' ne vient pas : '+t];
    case 'act_clear':return ['clr',who+' a retiré son avis sur '+t];
+   case 'guest_yes':return ['ok',(d.name||'Un invité')+' (sans compte) vient le '+at+' · '+t];
    case 'slot_new':return ['cal',who+' propose le '+at+' · '+t];
    case 'slot_yes':return ['ok',who+' est là le '+at+' · '+t];
    case 'slot_no':return ['no',who+' n’est pas là le '+at];
@@ -1609,6 +1651,7 @@ function startRealtime(){
    .on('postgres_changes',{event:'*',schema:'lobby',table:'bet_verdicts'},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'lobby',table:'join_requests'},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'lobby',table:'message_reactions'},()=>refresh())
+   .on('postgres_changes',{event:'*',schema:'lobby',table:'guest_votes'},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'lobby',table:'messages'},pl=>{
     const m=pl.new;refresh().then(()=>{
      if(pl.eventType==='INSERT'&&m&&m.user_id!==S.me.id){
@@ -1686,6 +1729,11 @@ function setDefaultDay(a){
 async function act(btn){
   const a=btn.dataset.a,id=btn.dataset.id;
   try{
+    if(a==='gName'||a==='gRename'){if(a==='gRename'){localStorage.removeItem('lobby_gname');return render()}const v=(($('gn')||{}).value||'').trim();if(!v)return toast('Écris ton prénom');localStorage.setItem('lobby_gname',v.slice(0,30));return render()}
+    if(a==='gVote'){const x=(S.gv.slots||[]).find(v=>v.id===id),c=btn.dataset.c,cur=x&&x.mine;const {error}=await L.rpc('guest_vote',{tok:sessionStorage.getItem('lobby_guest'),gid:guestId(),gname:localStorage.getItem('lobby_gname')||'Invité',sid:id,ch:cur===c?'':c});
+      if(error){toast(error.message||'Réponse impossible');return}try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}return loadGuest()}
+    if(a==='gLogin'){S.showLogin=true;return render()}
+    if(a==='gQuit'){sessionStorage.removeItem('lobby_guest');S.gv=undefined;return render()}
     if(a==='send'||a==='verify'){
       const email=($('em').value||'').trim().toLowerCase();S.email=email;
       if(a==='send'){
@@ -1803,6 +1851,10 @@ async function act(btn){
     if(a==='lbX'){S.lb=null;return render()}
     if(a==='aPlay'){const u=btn.dataset.u;if(S.au&&S.aPlay===id){if(S.au.paused)S.au.play();else S.au.pause();return}
       if(S.au)S.au.pause();S.au=new Audio(u);S.aPlay=id;S.au.onplay=S.au.onpause=S.au.ontimeupdate=updAud;S.au.onended=()=>{S.aPlay=null;updAud()};S.au.play().catch(()=>toast('Lecture impossible'));return}
+    if(a==='guestShare'){const x=S.d.acts.find(v=>v.id===S.aid);if(!x)return;const {data,error}=await L.rpc('activity_guest_link',{aid:x.id});if(error)throw error;
+      const url=location.origin+location.pathname+'?g='+data,txt='Tu viens à « '+x.title+' » ? Réponds en 10 secondes, sans compte 👉';
+      try{if(navigator.share){await navigator.share({title:x.title,text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(txt+' '+url);toast('🔗 Lien copié : colle-le dans WhatsApp ou SMS')}catch(e){prompt('Copie ce lien :',url)}return}
     if(a==='jj'){const x=S.d.acts.find(v=>v.id===S.aid);if(!x)return;const nm=nameOf(S.me.id),t={go:'🚗 '+nm+' est en route',10:'⏱️ '+nm+' arrive dans 10 min',here:'📍 '+nm+' est sur place',late:'😅 '+nm+' aura un peu de retard'}[btn.dataset.k];
       const {error}=await L.from('messages').insert({project_id:x.project_id,activity_id:x.id,user_id:S.me.id,body:t,kind:'status'});if(error)throw error;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}toast('👍 Le groupe est prévenu');return refresh()}
     if(a==='recStart'){Rec.start();return}
