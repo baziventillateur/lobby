@@ -557,6 +557,7 @@ html[data-th=light] .shw{background:rgba(40,30,20,.35)}
 .anim .gc,.anim .ac{animation:up .35s calc(var(--i,0)*.05s) both}
 .onb.nofx,.onb.nofx .pn{animation:none!important}
 .dfsum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--gbg);border:1px solid var(--gold);color:var(--txt);font-size:14px;font-weight:900;text-align:center}
+.sh #stBets>.sec{display:none}
 .phz{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 14px}
 .phz img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
 .phz label.btn{height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
@@ -827,14 +828,15 @@ function actState(a){
   const best=open.map(s=>yesOf(s.id).length).sort((x,y)=>y-x)[0]||0;
   const ready=!!locked;
   const going=locked?yesOf(locked.id):[];
-  const bt=S.d.bets.filter(b=>b.activity_id===a.id&&b.kind!=='draw').find(b=>(b.status==='open'&&!S.d.picks.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))||(b.status==='judging'&&!S.d.vd.some(x=>x.bet_id===b.id&&x.user_id===S.me.id)));
+  const bts=S.d.bets.filter(b=>b.activity_id===a.id).filter(b=>b.kind==='draw'?(admin&&b.status!=='resolved'):((b.status==='open'&&!S.d.picks.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))||(b.status==='judging'&&!S.d.vd.some(x=>x.bet_id===b.id&&x.user_id===S.me.id))));
+  const bt=bts[0],nbt=bts.length;
   let todo=null;
   if(canVote&&!out&&!locked){
     if(!open.length) todo={k:'propose',ic:'📅',tx:'Propose une date'};
     else if(unv.length) todo={k:'vote',ic:'🗳️',tx:'À toi de répondre'};
   }
-  if(!todo&&bt) todo={k:'bet',ic:'🎲',tx:'Un pari t’attend'};
-  return {p,admin,members,invited,canVote,voters,myAv,out,slots,shown,open,locked,unv,yesOf,best,ready,going,todo,bt};
+  if(!todo&&bt) todo={k:'bet',ic:'🎲',tx:nbt>1?nbt+' paris t’attendent':'Un pari t’attend'};
+  return {p,admin,members,invited,canVote,voters,myAv,out,slots,shown,open,locked,unv,yesOf,best,ready,going,todo,bt,nbt};
 }
 function foldCard(k,title,body,right,cls){const o=!!S.fold[k];return '<div class="card cmp fold'+(cls||'')+'"><button class="fh" data-a="fold" data-k="'+esc(k)+'"><b class="ttl">'+title+'</b>'+(right||'')+'<span class="chev'+(o?' o':'')+'">⌄</span></button>'+(o?'<div class="fb">'+body+'</div>':'')+'</div>'}
 const names=us=>{const n=us.map(nameOf);return n.length>3?n.slice(0,3).join(', ')+' +'+(n.length-3):n.join(', ')};
@@ -845,7 +847,7 @@ function actStatus(a,s){
   if(s.out) return ['mut','🙅 Tu ne viens pas'];
   if(s.todo&&s.todo.k==='vote') return ['coral','🗳️ À toi de répondre'];
   if(s.todo&&s.todo.k==='propose') return ['coral','📅 Aucune date · propose-en une'];
-  if(s.todo&&s.todo.k==='bet') return ['coral','🎲 Un pari t’attend'];
+  if(s.todo&&s.todo.k==='bet') return ['coral','🎲 '+s.todo.tx];
   return ['mut','⏳ '+s.best+'/'+a.quorum+' oui · on attend les autres'];
 }
 
@@ -923,7 +925,7 @@ function sheetHTML(){
        +'<div class="shs">Qui est invité ?</div><div class="sub" style="margin-bottom:6px">Aucun coché = tout le groupe.</div><div class="row g6" style="flex-wrap:wrap;justify-content:flex-start">'+s.members.map(u=>'<button class="btn sm'+(s.invited.includes(u)?' on':'')+'" data-a="inv" data-u="'+u+'">'+esc(nameOf(u))+'</button>').join('')+'</div>':'')
      +'<div class="shs">Historique</div>'+histHTML('a'+a.id,S.d.log.filter(e=>e.activity_id===a.id),false)
      +(s.admin?'<button class="btn ghost red mt12" data-a="delA" style="padding:0">🗑 Supprimer la sortie</button>':'')}
-  else if(sh.k==='bets'&&a){t='🎲 Paris';b=betsHTML(a,actState(a).admin,null)||'<div class="empty">Aucun pari pour l’instant.</div>'}
+  else if(sh.k==='bets'&&a){const bs=S.d.bets.filter(b=>b.activity_id===a.id),bo=bs.filter(b=>b.status!=='resolved').length;t='🎲 Paris'+(bs.length?' · '+bs.length+(bo?' ('+bo+' en cours)':''):'');b=betsHTML(a,actState(a).admin,null)||'<div class="empty">Aucun pari pour l’instant.</div>'}
   else if(sh.k==='newGroup'){t='➕ Nouveau groupe';b='<div class="sub" style="margin-bottom:8px">Un groupe = tes potes, ta famille, tes collègues… '+ii('groupe')+'</div><input class="in" id="pt" placeholder="Nom du groupe (ex : Les copains)" maxlength="60"><button class="btn gold xl mt8" data-a="newProject">Créer le groupe</button>'}
   else if(sh.k==='join'){t='🔑 Rejoindre un groupe';b='<div class="sub" style="margin-bottom:8px">Entre le code à 6 caractères reçu d’un ami.</div><input class="in" id="jc" placeholder="Ex : K7M2QX" maxlength="6" style="text-transform:uppercase;letter-spacing:.25em;font-weight:900;font-size:20px;text-align:center"><button class="btn gold xl mt8" data-a="join">Rejoindre</button><div class="msg'+(S.err?' err':'')+'">'+esc(S.msg)+'</div>'}
   else if(sh.k==='quick'){t='⚡ Sortie rapide à deux';b='<div class="sub" style="margin-bottom:8px">Pour caler une date avec une seule personne. '+ii('rapide')+'</div><input class="in" id="qt" placeholder="Titre (ex : Dîner avec Sam)" maxlength="60"><div id="qd">'+quickRow()+'</div><button class="lnkb" data-a="qAdd">➕ une autre date</button><button class="btn gold xl mt8" data-a="quick">Créer et obtenir le code</button>'}
@@ -1015,7 +1017,7 @@ function viewActivity(){
   h+='<div class="sec">Et aussi</div>';
   h+=chatRow(p.id,a.id,'Discussion de la sortie');
   const bs=S.d.bets.filter(b=>b.activity_id===a.id),bo=bs.filter(b=>b.status!=='resolved').length;
-  if(bs.length||s.admin) h+=lineRow('sheet','🎲','Paris entre amis',s.bt?'<b style="color:var(--coral)">Un pari t’attend !</b>':bs.length?bs.length+' pari'+pl(bs.length)+(bo?' · '+bo+' en cours':''):'Qui sera en retard ? Qui paie ? 😄',s.bt?'<span class="chip coral">1</span>':'',' data-k="bets"');
+  if(bs.length||s.admin) h+=lineRow('sheet','🎲','Paris entre amis',s.nbt?'<b style="color:var(--coral)">'+(s.nbt>1?s.nbt+' paris t’attendent !':'Un pari t’attend !')+'</b>':bs.length?bs.length+' pari'+pl(bs.length)+(bo?' · '+bo+' en cours':''):'Qui sera en retard ? Qui paie ? 😄',s.nbt?'<span class="chip coral">'+s.nbt+'</span>':'',' data-k="bets"');
   return h;
 }
 
@@ -1128,8 +1130,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.4';
+const VERSION='2.5';
 const VERSIONS=[
+ ['2.5','08/12/2026 23:59','Correctif : la pastille « Paris » compte tous les paris qui t’attendent (mises, verdicts, tirages à lancer) ; en-tête des paris simplifié'],
  ['2.4','08/12/2026 23:55','Correctifs : les fenêtres ne se ferment/rouvrent plus à chaque clic (+, −, choix…) ; « Proposer une date » affiche clairement la date choisie et les raccourcis suivent ta saisie ; photos des sorties envoyées depuis le téléphone (galerie ou appareil photo) au lieu d’un lien'],
  ['2.3','08/12/2026 23:45','Refonte complète, façon Doodle : une sortie = des dates avec deux gros boutons Oui / Non, un gros bouton « Proposer une date », statut clair sur chaque groupe et chaque sortie ; réglages, historique, code et paris rangés derrière ⚙️ ; formulaires en fenêtres qui glissent du bas ; répondre Oui à une date compte comme partant'],
  ['2.2','01/12/2026 23:00','Refonte claire : une seule grande action « À toi de jouer » en haut de chaque écran, étape suivante directement sur chaque groupe, menu ☰ pour le thème, les mises à jour, les notifications et la déconnexion, boutons ⓘ qui expliquent chaque élément, détails repliés'],
