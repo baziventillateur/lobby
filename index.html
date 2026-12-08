@@ -561,6 +561,30 @@ html[data-th=light] .shw{background:rgba(40,30,20,.35)}
 .phz{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 14px}
 .phz img{width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
 .phz label.btn{height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0}
+
+/* v2.6 propositions : autre date / autre plan */
+.drd .by{display:block;font-size:11px;font-weight:800;color:var(--mut);margin-bottom:2px}
+.plh{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line2)}
+.plh .thumb.sm{flex:0 0 42px;width:42px;height:42px;font-size:21px}
+.plh .by{display:block;font-size:11px;font-weight:800;color:var(--sky)}
+.plt{display:block;font-size:17px;font-weight:900;line-height:1.2}
+.plimg{height:110px;border-radius:12px;background:var(--surf) center/cover no-repeat;margin-bottom:10px;border:1px solid var(--line)}
+.plimg.big{height:140px;margin:8px 0 4px}
+.dr.plan{border-style:solid}
+.fin{margin-top:6px;font-size:14px;font-weight:800}
+.plc{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13.5px;font-weight:800;color:var(--sky);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plc.big{font-size:15px;margin-top:10px}.plc span{color:var(--mut);font-weight:700}
+.nte{margin-top:6px;font-size:13px;color:var(--txt);opacity:.9;line-height:1.4}
+.qq{margin-top:12px;font-size:14px;font-weight:900}
+.qq.td{color:var(--coral)}
+.yn{margin-top:8px}
+.yb{font-size:14.5px}
+.shs em{font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;margin-left:6px;opacity:.8}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surf2);color:var(--txt);font:inherit;cursor:pointer}
+.seg2 button b{font-size:14px;font-weight:900}.seg2 button small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.seg2 button.on{border-color:var(--gold);background:var(--gbg)}
+.sh textarea.in{height:64px}
 @media(max-width:900px){
  .cols,.cols.eq{grid-template-columns:1fr}
  .board{grid-template-columns:1fr}
@@ -791,7 +815,7 @@ const quickRow=()=>'<input class="in qdt" type="datetime-local" aria-label="Date
 const pl=n=>n>1?'s':'';
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const INFO={
- dates:['Comment ça marche ?','Réponds Oui ou Non pour chaque date. Dès qu’une date a assez de « oui » (le seuil), elle est retenue et la sortie est calée 🎉.'],
+ dates:['Comment ça marche ?','Chacun peut proposer une autre date, ou carrément un autre plan (activité, lieu, photo). Réponds « Oui, je viens » ou « Pas dispo » à chaque proposition : dès qu’une proposition a assez de oui (le seuil), elle est retenue 🎉.'],
  seuil:['Seuil','Nombre de « oui » nécessaires sur une même date pour la retenir.'],
  inviter:['Inviter','Envoie le lien par WhatsApp ou SMS : tes amis rejoignent le groupe en un clic.'],
  code:['Code d’invitation','À donner si ton ami ouvre Lobby lui-même (bouton « Rejoindre »). Il expire à la date affichée.'],
@@ -883,8 +907,8 @@ function dayChips(){
   for(let i=2;i<9&&out.length<6;i++){const d=addD(t,i),w=d.getDay();if(w===5||w===6||w===0)out.push([iso(d),cap(d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))])}
   return out;
 }
-const dfTxt=()=>{const f=S.df||{};if(!f.d)return '🕓 Pas de date pour l’instant';if(!f.t)return 'Choisis une heure';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'':'📅 '+dLong(d.toISOString())+' à '+f.t.slice(0,5)};
-const dfGo=()=>{const f=S.df||{};if(!f.d||!f.t)return 'Proposer cette date';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'Proposer cette date':'✅ Proposer · '+dShort(d.toISOString())+' à '+f.t.slice(0,5)};
+const dfTxt=()=>{const f=S.df||{},v=id=>{const e=$(id);return e?e.value.trim():''},ti=S.pmode==='plan'?v('sti'):'',pv=S.pmode==='plan'?v('spl'):'';if(!f.d)return '🕓 Pas de date pour l’instant';if(!f.t)return 'Choisis une heure';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'':(ti?'🔄 '+ti+' · ':'')+'📅 '+dLong(d.toISOString())+' à '+f.t.slice(0,5)+(pv?' · 📍 '+pv:'')};
+const dfGo=()=>{const f=S.df||{};if(S.sheet&&S.sheet.k==='propose'&&S.pmode==='plan')return '✅ Proposer ce plan';if(!f.d||!f.t)return 'Proposer cette date';const d=new Date(f.d+'T'+f.t);return isNaN(d)?'Proposer cette date':'✅ Proposer · '+dShort(d.toISOString())+' à '+f.t.slice(0,5)};
 function syncDF(){const f=S.df||{};
   document.querySelectorAll('.chp[data-a=pickD]').forEach(c=>c.classList.toggle('on',c.dataset.v===(f.d||'')));
   document.querySelectorAll('.chp[data-a=pickT]').forEach(c=>c.classList.toggle('on',c.dataset.v===(f.t||'').slice(0,5)));
@@ -894,13 +918,25 @@ function dateFields(later){
   return '<div class="chips2">'+(later?'<button class="chp'+(f.d===''?' on':'')+'" data-a="pickD" data-v="">Plus tard</button>':'')+dayChips().map(([v,l])=>'<button class="chp'+(v===f.d?' on':'')+'" data-a="pickD" data-v="'+v+'">'+esc(l)+'</button>').join('')+'</div>'
    +'<div class="dt2 mt8"><input class="in" id="sd" type="date" min="'+iso(t)+'" value="'+esc(f.d)+'" aria-label="Jour"><input class="in" id="st" type="time" value="'+esc(f.t)+'" aria-label="Heure"></div>'
    +'<div class="chips2">'+['12:00','19:00','20:00','21:00'].map(v=>'<button class="chp tm'+(v===(f.t||'').slice(0,5)?' on':'')+'" data-a="pickT" data-v="'+v+'">'+v.replace(':00',' h')+'</button>').join('')+'</div>'
-   +'<div class="dfsum" id="dfsum">'+esc(dfTxt())+'</div>';
+   ;
+}
+function planFields(x){
+  const img=S.slotImg!==undefined?S.slotImg:safeUrl(x&&x.image);
+  return '<div class="shs">🎯 Quoi ?</div><div class="chips2">'+[['🍽️','Resto'],['🎬','Ciné'],['🎳','Bowling'],['🎉','Soirée'],['⚽','Foot'],['🏖️','Week-end']].map(v=>'<button class="chp" data-a="pickPT" data-v="'+v[1]+'">'+v[0]+' '+v[1]+'</button>').join('')+'</div>'
+   +'<input class="in mt8" id="sti" maxlength="80" placeholder="Ex : Bowling Star, Resto italien…" value="'+esc(x&&x.title||'')+'">'
+   +'<div class="shs">📍 Où ? <em>facultatif</em></div><input class="in" id="spl" maxlength="120" placeholder="Lieu ou adresse (ex : UGC Bercy, Paris 12e)" value="'+esc(x&&x.place||'')+'">'
+   +'<div class="shs">📝 Description <em>facultatif</em></div><textarea class="in" id="snt" maxlength="200" placeholder="Ex : film Dune 3, places à 12 €">'+esc(x&&x.note||'')+'</textarea>'
+   +'<div class="shs">📷 Photo <em>facultatif</em></div><div class="phz" style="margin-top:0">'+(img?'<img src="'+esc(img)+'" alt=""><button class="lnkb" data-a="spRm">✕ Retirer</button>':'')+'<label class="btn wide">'+(S.imgBusy?'⏳ Envoi…':img?'📷 Changer de photo':'📷 Ajouter une photo')+'<input type="file" accept="image/*" id="spf" hidden></label></div>';
 }
 function sheetHTML(){
   const sh=S.sheet;if(!sh)return '';
   const p=S.d.projects.find(x=>x.id===S.pid),a=S.d.acts.find(x=>x.id===S.aid);
   let t='',b='';
-  if(sh.k==='propose'&&a){t='📅 Proposer une date';b='<div class="sub" style="margin-bottom:10px">Pour « '+esc(a.title)+' ». Tu seras compté(e) dispo à cette date.</div>'+dateFields()+'<button class="btn gold xl mt12" id="dfgo" data-a="newSlot2">'+esc(dfGo())+'</button>'}
+  if(sh.k==='propose'&&a){const m=S.pmode||'date';t='➕ Nouvelle proposition';
+    b='<div class="shs" style="margin-top:4px">Que veux-tu proposer ?</div><div class="seg2"><button class="'+(m==='date'?'on':'')+'" data-a="pmode" data-m="date"><b>📅 Une autre date</b><small>On garde « '+esc(a.title)+' »</small></button><button class="'+(m==='plan'?'on':'')+'" data-a="pmode" data-m="plan"><b>🔄 Un autre plan</b><small>Autre activité, lieu, photo…</small></button></div>'
+     +(m==='plan'?planFields(null):'')+'<div class="shs">📅 Quand ?</div>'+dateFields()
+     +'<div class="dfsum" id="dfsum">'+esc(dfTxt())+'</div><div class="sub mt8" style="text-align:center">Tu seras compté(e) partant(e) pour cette proposition.</div><button class="btn gold xl mt8" id="dfgo" data-a="newSlot2">'+esc(dfGo())+'</button>'}
+  else if(sh.k==='editSlot'&&a){const x=S.d.slots.find(v=>v.id===sh.id);if(!x)return '';t='✏️ Modifier le plan';b='<div class="sub">Proposition du '+esc(dLong(x.starts_at))+' à '+esc(fmtTime(x.starts_at))+'</div>'+planFields(x)+'<button class="btn gold xl mt12" data-a="saveSlot" data-id="'+x.id+'">Enregistrer</button>'}
   else if(sh.k==='newAct'&&p){t='➕ Nouvelle sortie';
     b='<div class="shs">C’est quoi ?</div><div class="chips2">'+[['🍽️','Resto'],['🎬','Ciné'],['🎳','Bowling'],['🎉','Soirée'],['⚽','Foot'],['🏖️','Week-end']].map(x=>'<button class="chp" data-a="pickTitle" data-v="'+x[1]+'">'+x[0]+' '+x[1]+'</button>').join('')+'</div>'
      +'<input class="in mt8" id="at" placeholder="Titre (ex : Resto italien)" maxlength="80">'
@@ -982,14 +1018,20 @@ function viewProject(){
 }
 
 // ---------- sortie ----------
+const mapUrl=pl=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(pl);
+const byName=x=>!x.created_by?'':x.created_by===S.me.id?'toi':esc(nameOf(x.created_by));
+function planHead(x,big){const img=safeUrl(x.image);return (img?'<div class="plimg'+(big?' big':'')+'" style="background-image:url(\''+esc(img)+'\')"></div>':'')+'<div class="plh">'+(img?'':thumb({id:x.id,title:x.title,images:[]},'sm'))+'<div><small class="by">🔄 Autre plan'+(byName(x)?' · proposé par '+byName(x):'')+'</small><b class="plt">'+esc(x.title)+'</b></div></div>'}
 function slotRow(a,s,x){
   const yes=s.yesOf(x.id),mine=S.d.sv.find(v=>v.slot_id===x.id&&v.user_id===S.me.id),todo=s.unv.includes(x),dis=!(x.available&&s.canVote);
-  const st=mine?' '+mine.choice:(todo?' todo':'');
-  return '<div class="dr'+st+(x.available?'':' na')+'"><div class="drh"><div class="drd"><b>'+esc(dShort(x.starts_at))+'</b><span>'+esc(fmtTime(x.starts_at))+(todo?' · <em class="tag">Réponds</em>':'')+'</span></div><div class="drc"><b>'+yes.length+'</b>/'+a.quorum+' oui</div>'+(s.admin?'<button class="dmore" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options de la date">⋯</button>':'')+'</div>'
-   +(x.available?'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>':'')
-   +(yes.length&&x.available?'<div class="drw"><span class="avs">'+avs(yes)+'</span><small>'+esc(names(yes))+'</small></div>':'')
-   +(x.available?'<div class="yn"><button class="yb yes'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+'>✅ Oui</button><button class="yb no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+'>❌ Non</button></div>':'<div class="sub mt4">🚫 Plus possible (visible par toi seul)</div>')
-   +(s.admin&&S.slotMenu===x.id?'<div class="row g6 mt8" style="justify-content:flex-start"><button class="btn sm" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Plus possible':'✅ Rendre possible')+'</button><button class="btn sm ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'')
+  const canEd=s.admin||x.created_by===S.me.id,st=mine?' '+mine.choice:(todo?' todo':''),plan=!!x.title;
+  return '<div class="dr'+st+(plan?' plan':'')+(x.available?'':' na')+'">'+(plan?planHead(x):'')
+   +'<div class="drh"><div class="drd">'+(plan?'':'<small class="by">📅 Date'+(byName(x)?' proposée par '+byName(x):'')+'</small>')+'<b>'+esc(dShort(x.starts_at))+' · '+esc(fmtTime(x.starts_at))+'</b></div><div class="drc"><b>'+yes.length+'</b>/'+a.quorum+' ✅</div>'+(canEd?'<button class="dmore" data-a="slotMenu" data-id="'+x.id+'" aria-label="Options de la proposition">⋯</button>':'')+'</div>'
+   +(x.place?'<a class="plc" href="'+esc(mapUrl(x.place))+'" target="_blank" rel="noopener">📍 '+esc(x.place)+'</a>':'')
+   +(x.note?'<div class="nte">📝 '+esc(x.note)+'</div>':'')
+   +(x.available?'<div class="bar"><i style="width:'+pct(yes.length,a.quorum)+'%"></i></div>'+(yes.length?'<div class="drw"><span class="avs">'+avs(yes)+'</span><small>'+esc(names(yes))+' '+(yes.length>1?'viennent':'vient')+'</small></div>':'')
+     +'<div class="qq'+(todo?' td':'')+'">'+(todo?'👉 ':'')+(plan?'Tu viens à ce plan ?':'Tu viens à cette date ?')+'</div><div class="yn"><button class="yb yes'+(mine&&mine.choice==='oui'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="oui"'+(dis?' disabled':'')+'>✅ Oui, je viens</button><button class="yb no'+(mine&&mine.choice==='non'?' on':'')+'" data-a="vS" data-id="'+x.id+'" data-c="non"'+(dis?' disabled':'')+'>❌ Pas dispo</button></div>'
+     :'<div class="sub mt4">🚫 Plus possible (visible par toi seul)</div>')
+   +(canEd&&S.slotMenu===x.id?'<div class="row g6 mt8" style="justify-content:flex-start;flex-wrap:wrap">'+(plan?'<button class="btn sm" data-a="editSlot" data-id="'+x.id+'">✏️ Modifier le plan</button>':'')+(s.admin?'<button class="btn sm" data-a="avail" data-id="'+x.id+'">'+(x.available?'🚫 Plus possible':'✅ Rendre possible')+'</button>':'')+'<button class="btn sm ghost red" data-a="delS" data-id="'+x.id+'">🗑 Supprimer</button></div>':'')
    +'</div>';
 }
 function viewActivity(){
@@ -997,20 +1039,20 @@ function viewActivity(){
   const s=actState(a),p=s.p;
   let h='<button class="back" data-a="back">‹ '+esc(p.title)+'</button><div class="pht">'+thumb(a)+'<h1>'+esc(a.title)+'</h1><button class="gear" data-a="sheet" data-k="aset" aria-label="Réglages de la sortie">⚙️</button></div>';
   if(s.ready){const cc=['#e8b75c','#e0765c','#8fbf8f','#8ab4d8','#c59ad6'];
-    h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div><div class="hdate">'+esc(dLong(s.locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+'</div>'
+    const L0=s.locked;h+='<div class="card mc ok"><div class="mck">🎉 C’EST CALÉ !</div>'+(L0.title?'<div class="fin">🔄 Finalement : <b>'+esc(L0.title)+'</b></div>'+(safeUrl(L0.image)?'<div class="plimg big" style="background-image:url(\''+esc(safeUrl(L0.image))+'\')"></div>':''):'')+'<div class="hdate">'+esc(dLong(s.locked.starts_at))+'</div><div class="htime">à '+esc(fmtTime(s.locked.starts_at))+'</div>'+(L0.place?'<a class="plc big" href="'+esc(mapUrl(L0.place))+'" target="_blank" rel="noopener">📍 '+esc(L0.place)+' <span>· Itinéraire ›</span></a>':'')+(L0.note?'<div class="nte">📝 '+esc(L0.note)+'</div>':'')
      +'<div class="drw mt8"><span class="avs">'+avs(s.going)+'</span><small>'+s.going.length+' personne'+pl(s.going.length)+' : '+esc(names(s.going))+'</small></div>'
      +'<button class="btn gold xl mt12" data-a="ics">📅 Ajouter à mon agenda</button>'
      +(s.going.includes(S.me.id)?'<button class="lnkb mt8" data-a="notComing">Je ne peux plus venir</button>':'')
      +(S._cfA!==a.id?[...Array(18)].map((_,i)=>'<span class="cf" style="left:'+(i*5.6+2)+'%;background:'+cc[i%5]+';animation-delay:'+((i%6)*.12)+'s"></span>').join(''):'')+'</div>';S._cfA=a.id;
   }else{
     const url=location.origin+location.pathname+'?t='+a.project_id+':'+a.id;
-    h+='<div class="card mc'+(s.todo&&s.todo.k!=='bet'?' hl':'')+'"><div class="mct">Quand es-tu dispo ?'+ii('dates')+'</div><div class="sub">Une date est retenue dès que <b style="color:var(--txt)">'+a.quorum+' personne'+pl(a.quorum)+'</b> disent oui.</div>';
+    h+='<div class="card mc'+(s.todo&&s.todo.k!=='bet'?' hl':'')+'"><div class="mct">Quand es-tu dispo ?'+ii('dates')+'</div><div class="sub">Réponds à chaque proposition. Elle est retenue dès que <b style="color:var(--txt)">'+a.quorum+' personne'+pl(a.quorum)+'</b> vien'+(a.quorum>1?'nent':'t')+'.</div>';
     if(!s.canVote) h+='<div class="note">🚫 Tu n’es pas invité(e) à cette sortie.</div>';
     if(s.out) h+='<div class="note">🙅 Tu as dit que tu ne viens pas. <button class="lnkb" style="padding:0" data-a="comeBack">Changer d’avis</button></div>';
-    if(!s.shown.length) h+='<div class="note">Aucune date pour l’instant. Propose la première 👇</div>';
+    if(!s.shown.length) h+='<div class="note">Aucune proposition pour l’instant. Lance la première 👇</div>';
     h+=s.shown.filter(x=>x.available||s.admin).map(x=>slotRow(a,s,x)).join('');
-    h+='<button class="btn '+(s.todo&&s.todo.k==='propose'?'gold pulse ':'')+'xl mt12" data-a="sheet" data-k="propose">➕ Proposer une date</button>';
-    if(s.canVote&&!s.out&&s.shown.length&&!s.unv.length) h+='<div class="answered">✅ Merci, tu as répondu ! On attend les autres.<button class="lnkb" data-a="share" data-t="'+esc(url)+'" data-n="'+esc(a.title)+'">📤 Relancer le groupe</button></div>';
+    h+='<button class="btn '+(s.todo&&s.todo.k==='propose'?'gold pulse ':'')+'xl mt12" data-a="sheet" data-k="propose">'+(s.shown.length?'➕ Faire une autre proposition':'➕ Proposer une date')+'</button>';
+    if(s.canVote&&!s.out&&s.shown.length&&!s.unv.length) h+='<div class="answered">✅ Merci, tu as répondu à tout ! On attend les autres.<button class="lnkb" data-a="share" data-t="'+esc(url)+'" data-n="'+esc(a.title)+'">📤 Relancer le groupe</button></div>';
     if(s.canVote&&!s.out) h+='<button class="lnkb mt8" data-a="notComing">🙅 Je ne viens pas à cette sortie</button>';
     h+='</div>';
   }
@@ -1112,7 +1154,7 @@ async function uploadImg(file,pid){
 async function pickActImg(file,which){
   if(!file)return;S.imgBusy=true;render();
   try{const a=which==='look'?S.d.acts.find(x=>x.id===S.look):null,pid=a?a.project_id:S.pid;
-    const url=await uploadImg(file,pid);if(which==='look')S.lookImg=url;else S.newActImg=url;toast('📷 Photo ajoutée')}
+    const url=await uploadImg(file,pid);if(which==='look')S.lookImg=url;else if(which==='slot')S.slotImg=url;else S.newActImg=url;toast('📷 Photo ajoutée')}
   catch(e){console.error(e);toast('Photo impossible à envoyer')}
   S.imgBusy=false;render();
 }
@@ -1130,8 +1172,9 @@ async function pickImage(file){
 }
 
 // ---------- versions & mises à jour ----------
-const VERSION='2.5';
+const VERSION='2.6';
 const VERSIONS=[
+ ['2.6','09/12/2026 00:15','Propositions plus claires : vraie question « Tu viens à cette date ? » avec « ✅ Oui, je viens » / « ❌ Pas dispo » ; « Nouvelle proposition » en 2 choix : 📅 une autre date (par défaut) ou 🔄 un autre plan avec titre, lieu (Itinéraire), description et photo ; le plan retenu s’affiche en grand et part dans l’agenda'],
  ['2.5','08/12/2026 23:59','Correctif : la pastille « Paris » compte tous les paris qui t’attendent (mises, verdicts, tirages à lancer) ; en-tête des paris simplifié'],
  ['2.4','08/12/2026 23:55','Correctifs : les fenêtres ne se ferment/rouvrent plus à chaque clic (+, −, choix…) ; « Proposer une date » affiche clairement la date choisie et les raccourcis suivent ta saisie ; photos des sorties envoyées depuis le téléphone (galerie ou appareil photo) au lieu d’un lien'],
  ['2.3','08/12/2026 23:45','Refonte complète, façon Doodle : une sortie = des dates avec deux gros boutons Oui / Non, un gros bouton « Proposer une date », statut clair sur chaque groupe et chaque sortie ; réglages, historique, code et paris rangés derrière ⚙️ ; formulaires en fenêtres qui glissent du bas ; répondre Oui à une date compte comme partant'],
@@ -1420,17 +1463,24 @@ async function act(btn){
     if(a==='menu'){S.menu=!S.menu;S.menuFresh=S.menu;S.bell=false;if(!S.menu)S.verOpen=false;return render()}
     if(a==='info'){showInfo(btn);return}
     if(a==='noop')return;
-    if(a==='sheet'){const k=btn.dataset.k;S.menu=false;S.bell=false;S.msg='';S.err=false;S.slotMenu=null;S.sheet={k,v:S.view+(S.pid||'')+(S.aid||''),fresh:true};if(k==='newAct')S.newActImg='';if(k==='propose'||k==='newAct')S.df={d:iso(addD(new Date(),1)),t:'20:00'};if(k==='gset')S.hist['p'+S.pid]=true;if(k==='aset')S.hist['a'+S.aid]=true;if(k==='hist')S.hist.home=true;render();setTimeout(()=>{const f=document.querySelector('.sh #pt,.sh #jc,.sh #qt');if(f)f.focus()},60);return}
+    if(a==='sheet'){const k=btn.dataset.k;S.menu=false;S.bell=false;S.msg='';S.err=false;S.slotMenu=null;S.sheet={k,v:S.view+(S.pid||'')+(S.aid||''),fresh:true};if(k==='newAct')S.newActImg='';if(k==='propose'||k==='newAct')S.df={d:iso(addD(new Date(),1)),t:'20:00'};if(k==='propose'){S.pmode='date';S.slotImg=undefined}if(k==='gset')S.hist['p'+S.pid]=true;if(k==='aset')S.hist['a'+S.aid]=true;if(k==='hist')S.hist.home=true;render();setTimeout(()=>{const f=document.querySelector('.sh #pt,.sh #jc,.sh #qt');if(f)f.focus()},60);return}
     if(a==='sheetX'){S.sheet=null;return render()}
     if(a==='naRm'){S.newActImg='';return render()}
     if(a==='pickD'||a==='pickT'){const v=btn.dataset.v,el=$(a==='pickD'?'sd':'st');if(el)el.value=v;S.df=S.df||{};S.df[a==='pickD'?'d':'t']=v;syncDF();return}
     if(a==='pickTitle'){const el=$('at');if(el)el.value=btn.dataset.v;btn.parentNode.querySelectorAll('.chp').forEach(c=>c.classList.toggle('on',c===btn));return}
+    if(a==='pmode'){S.pmode=btn.dataset.m;return render()}
+    if(a==='pickPT'){const e=$('sti');if(e){e.value=btn.dataset.v;syncDF()}btn.parentNode.querySelectorAll('.chp').forEach(c=>c.classList.toggle('on',c===btn));return}
+    if(a==='spRm'){S.slotImg='';return render()}
+    if(a==='editSlot'){S.slotMenu=null;S.slotImg=undefined;S.sheet={k:'editSlot',id,v:S.view+(S.pid||'')+(S.aid||''),fresh:true};return render()}
+    if(a==='saveSlot'){const v=k=>(($(k)||{}).value||'').trim(),ti=v('sti');if(!ti)return toast('Dis quel est le plan (ex : Bowling)');const x=S.d.slots.find(z=>z.id===id);
+      const {error}=await L.from('slots').update({title:ti,place:v('spl')||null,note:v('snt')||null,image:(S.slotImg!==undefined?S.slotImg:(x&&x.image))||null}).eq('id',id);if(error)throw error;S.sheet=null;S.slotImg=undefined;toast('Plan modifié');return refresh()}
     if(a==='newSlot2'){const d=($('sd')||{}).value,t=($('st')||{}).value;if(!d||!t)return toast('Choisis un jour et une heure');
       const dt=new Date(d+'T'+t);if(dt<new Date())return toast('Cette date est déjà passée');
       if(S.d.slots.some(x=>x.activity_id===S.aid&&Math.abs(new Date(x.starts_at)-dt)<60000))return toast('Cette date est déjà proposée');
-      const sid=uuid();let r=await L.from('slots').insert({id:sid,activity_id:S.aid,created_by:S.me.id,starts_at:dt.toISOString()});if(r.error)throw r.error;
+      const v=k=>(($(k)||{}).value||'').trim(),plan=S.pmode==='plan',ti=plan?v('sti'):'';if(plan&&!ti)return toast('Dis quel est le plan (ex : Bowling)');
+      const sid=uuid();let r=await L.from('slots').insert({id:sid,activity_id:S.aid,created_by:S.me.id,starts_at:dt.toISOString(),title:ti||null,place:plan?(v('spl')||null):null,note:plan?(v('snt')||null):null,image:plan?(S.slotImg||null):null});if(r.error)throw r.error;
       r=await L.from('slot_votes').upsert({slot_id:sid,user_id:S.me.id,choice:'oui'});
-      S.sheet=null;toast('📅 Date proposée, tu es compté(e) dispo');return refresh()}
+      S.sheet=null;S.slotImg=undefined;toast(plan?'🔄 Plan proposé, tu es compté(e) partant(e)':'📅 Date proposée, tu es compté(e) partant(e)');return refresh()}
     if(a==='invite'){const p=S.d.projects.find(x=>x.id===S.pid);if(!p)return;
       if(new Date(p.invite_expires_at)<=new Date()&&p.admin_id===S.me.id){const {error}=await L.rpc('regenerate_invite',{pid:p.id,expires:new Date(Date.now()+168*36e5).toISOString()});if(error)throw error;await load()}
       S.sheet={k:'invite',v:S.view+(S.pid||'')+(S.aid||''),fresh:true};return render()}
@@ -1478,7 +1528,7 @@ async function act(btn){
       try{await navigator.clipboard.writeText(url);toast('Lien copié 📋 Colle-le à tes amis')}catch(e){prompt('Copie ce lien :',url)}return}
     if(a==='ics'){const x=S.d.acts.find(v=>v.id===S.aid),sl=x&&S.d.slots.find(v=>v.id===x.locked_slot_id);if(!sl)return;
       const f=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const st=new Date(sl.starts_at),en=new Date(st.getTime()+2*36e5);
-      const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lobby//FR','BEGIN:VEVENT','UID:'+sl.id+'@lobby.paceapp.fr','DTSTAMP:'+f(new Date()),'DTSTART:'+f(st),'DTEND:'+f(en),'SUMMARY:'+String(x.title).replace(/[,;\\]/g,' '),'URL:'+location.origin+location.pathname+'?t='+x.project_id+':'+x.id,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+      const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lobby//FR','BEGIN:VEVENT','UID:'+sl.id+'@lobby.paceapp.fr','DTSTAMP:'+f(new Date()),'DTSTART:'+f(st),'DTEND:'+f(en),'SUMMARY:'+String(sl.title||x.title).replace(/[,;\\]/g,' '),...(sl.place?['LOCATION:'+String(sl.place).replace(/[,;\\]/g,' ')]:[]),...(sl.note?['DESCRIPTION:'+String(sl.note).replace(/[,;\\\n]/g,' ')]:[]),'URL:'+location.origin+location.pathname+'?t='+x.project_id+':'+x.id,'END:VEVENT','END:VCALENDAR'].join('\r\n');
       const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=(x.title||'sortie')+'.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return toast('📅 Ajouté : ouvre le fichier pour l’enregistrer')}
     if(a==='theme'){const t=btn.dataset.t;if(t==='std')document.documentElement.removeAttribute('data-th');else document.documentElement.setAttribute('data-th',t);try{localStorage.setItem('lobby_th',t==='std'?'':t)}catch(e){}
       const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content={std:'#16141f',dark:'#09090e',light:'#f4efe4'}[t];return render()}
@@ -1586,10 +1636,10 @@ async function act(btn){
   }catch(e){err(e)}
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-a=info]'))document.querySelectorAll('.tipb').forEach(x=>x.remove());if(S.menu&&!e.target.closest('.menup')&&!e.target.closest('[data-a=menu]')){S.menu=false;S.verOpen=false;render();return}if(S.bell&&!e.target.closest('.bellp')&&!e.target.closest('[data-a=bell]')){S.bell=false;render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b)});
-['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&(t.id==='sd'||t.id==='st')){S.df=S.df||{};S.df[t.id==='sd'?'d':'t']=t.value;syncDF()}}));
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&(t.id==='sd'||t.id==='st')){S.df=S.df||{};S.df[t.id==='sd'?'d':'t']=t.value;syncDF()}else if(t&&(t.id==='spl'||t.id==='sti'))syncDF()}));
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mb'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();sendMsg()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mb'){e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'}});
-document.addEventListener('change',e=>{const t=e.target;if(!t||t.type!=='file')return;const f=t.files&&t.files[0];t.value='';if(t.id==='mf')pickImage(f);else if(t.id==='lkf')pickActImg(f,'look');else if(t.id==='naf')pickActImg(f,'new')});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.type!=='file')return;const f=t.files&&t.files[0];t.value='';if(t.id==='mf')pickImage(f);else if(t.id==='lkf')pickActImg(f,'look');else if(t.id==='naf')pickActImg(f,'new');else if(t.id==='spf')pickActImg(f,'slot')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&S.d)refresh()});
 Maj.init();Nudge.init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
